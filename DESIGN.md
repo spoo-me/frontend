@@ -114,7 +114,7 @@ A monochrome instrument field with two locked signal hues; nothing else may carr
 - **Hairline** (oklch(1 0 0 / 10%) dark / oklch(0.922 0 0) light): borders, rings, dividers, and the ink for dot/hatch patterns.
 
 ### Named Rules
-**The Accent Lock Rule.** Violet is brand (aurora, charts, rare emphasis); emerald is live/success semantics only. No third hue may appear outside the chart ink ramp, and the two never trade jobs. One named exception, the Aurora: the hero glow may layer adjacent-hue blobs (indigo, rose) around the violet core; nowhere else.
+**The Accent Lock Rule.** Violet is brand (aurora, charts, rare emphasis); emerald is live/success semantics only. No third hue may appear outside the chart ink ramp, and the two never trade jobs. One named exception, the Aurora: the hero glow may layer adjacent-hue blobs (indigo, rose) around the violet core; nowhere else. A second named exception, the Deal tint: a discount pill (sentence-case sans, `text-xs`, blue at 10% fill) so a price offer never reads as a plan label.
 
 **The Monochrome Controls Rule.** Primary actions are ink-colored, not violet. The brand color never fills a button; conviction is carried by contrast and bevel, not hue.
 

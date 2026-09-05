@@ -79,7 +79,7 @@ export function UpsellDialog({
     queryFn: getPlans,
     enabled: open,
   })
-  const [cadence, setCadence] = React.useState<Cadence>("monthly")
+  const [cadence, setCadence] = React.useState<Cadence>("year")
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
 
@@ -202,7 +202,7 @@ export function UpsellDialog({
               onChange={setCadence}
               options={[
                 { value: "monthly", label: "Monthly" },
-                { value: "year", label: "One year" },
+                { value: "year", label: "Yearly" },
               ]}
             />
 
@@ -210,21 +210,21 @@ export function UpsellDialog({
               {shown ? (
                 <>
                   {foundingOpen && list && (
-                    <span className="font-mono text-muted-foreground text-sm tabular-nums line-through">
-                      ${list.amount}
+                    <span className="text-muted-foreground text-sm tabular-nums line-through">
+                      US${list.amount}
                     </span>
                   )}
-                  <span className="font-semibold text-2xl text-foreground tabular-nums tracking-tight">
-                    ${shown.amount}
+                  <span className="font-medium text-2xl text-foreground tabular-nums tracking-tight">
+                    US${shown.amount}
                   </span>
-                  <span className="pb-1 font-mono text-[11px] text-muted-foreground">
+                  <span className="pb-1 text-[13px] text-muted-foreground">
                     {cadence === "monthly"
-                      ? "/ month"
-                      : `one time, about $${perMonth} / month`}
+                      ? "/month"
+                      : `/year, about US$${perMonth}/month`}
                   </span>
                 </>
               ) : (
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   {plans.isPending ? "loading" : "Prices unavailable"}
                 </span>
               )}
