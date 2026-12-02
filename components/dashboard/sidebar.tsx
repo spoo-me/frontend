@@ -7,6 +7,7 @@ import { motion } from "motion/react"
 import {
   BookOpen,
   ChevronsUpDown,
+  Crown,
   LogOut,
   PanelLeft,
   Search,
@@ -34,7 +35,10 @@ import {
 } from "@/components/dashboard/nav"
 import { openDashboardCommandMenu } from "@/components/dashboard/command-menu"
 import { useFeatures } from "@/hooks/use-features"
-import { ProMark } from "@/components/plan/pro-mark"
+import { PRO_BUTTON, ProMark } from "@/components/plan/pro-mark"
+import { Button } from "@/components/ui/button"
+import { usePlan } from "@/hooks/use-entitlements"
+import { PRICING_ENABLED } from "@/lib/flags"
 
 const COLLAPSE_KEY = "spoo:sidebar-collapsed"
 
@@ -85,6 +89,23 @@ function NavRow({
       {!collapsed && <span className="relative flex-1">{item.title}</span>}
       {!collapsed && locked && <ProMark className="relative" />}
     </Link>
+  )
+}
+
+function UpgradeButton({ collapsed }: { collapsed: boolean }) {
+  const plan = usePlan()
+  if (!PRICING_ENABLED || plan?.name !== "free") return null
+  return (
+    <Button asChild variant="outline" className={cn("mb-3 w-full", PRO_BUTTON)}>
+      <Link
+        href="/upgrade?from=sidebar&return=/dashboard"
+        aria-label={collapsed ? "Upgrade to Pro" : undefined}
+        title={collapsed ? "Upgrade to Pro" : undefined}
+      >
+        <Crown data-icon="inline-start" />
+        {!collapsed && "Upgrade to Pro"}
+      </Link>
+    </Button>
   )
 }
 
@@ -304,6 +325,7 @@ export function SidebarContent({
           collapsed ? "-mx-2.5 px-2.5" : "-mx-4 px-4"
         )}
       >
+        <UpgradeButton collapsed={collapsed} />
         <div className="mb-3 space-y-0.5">
           <ResourceRow
             href="https://spoo.me/docs"
