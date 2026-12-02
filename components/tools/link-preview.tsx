@@ -178,7 +178,7 @@ export function LinkPreviewChecker({ demo }: { demo: UrlMetadata | null }) {
             className="mt-6"
           >
             {state.demo && (
-              <p className="mb-2.5 font-mono text-[11px] text-muted-foreground/70">
+              <p className="mb-2.5 text-[13px] text-muted-foreground/70">
                 example: previewing spoo.me. Paste any link above to check your
                 own.
               </p>
@@ -373,9 +373,7 @@ function TagRow({
         </div>
       )}
       {warning && (
-        <p className="mt-1 font-mono text-[11px] text-destructive/90">
-          {warning}
-        </p>
+        <p className="mt-1 text-[13px] text-destructive/90">{warning}</p>
       )}
     </div>
   )

@@ -132,10 +132,15 @@ A monochrome instrument field with two locked signal hues; nothing else may carr
 - **Headline** (600, 1.5rem, −0.015em): section and article headings.
 - **Body** (400, 1rem–1.125rem, 1.6–1.8 line-height): muted-ink paragraphs, max ~65ch (`max-w-xl` in heroes).
 - **Label** (500, 11px, +0.16em, UPPERCASE, Geist Mono): the `label-mono` utility — the one way small caps labels are set, everywhere.
-- **Dense** (400, 13px): code samples and data-dense demo panels only; never running body copy. (Sub-11px sizes are permitted solely inside miniaturized product mockups, where true scale would break the illusion.)
+- **Dense** (400, 13px): code samples and data-dense demo panels only; never running body copy.
+- **Subtext** (400, 13px, Geist, muted ink): notes under prices, empty-state chips, helper and error lines, "created" dates. Any sentence or phrase smaller than body copy is set here, in sans. (Sub-11px sizes are permitted solely inside miniaturized product mockups, where true scale would break the illusion.)
 
 ### Named Rules
-**The One Label Rule.** `label-mono` (Geist Mono 11px / 500 / 0.16em / uppercase) is the only permitted micro-label treatment. No ad-hoc tracked-caps text, and mono never expands beyond labels and code into an aesthetic.
+**The One Label Rule.** `label-mono` (Geist Mono 11px / 500 / 0.16em / uppercase) is the only permitted micro-label treatment. No ad-hoc tracked-caps text.
+
+**The Data Not Prose Rule.** Small mono (10 to 11px) sets data only: ids, aliases, keys, codes, counts, timestamps, kbd hints. Words and sentences at that size read cramped and go to Subtext instead. `components/ui/small-mono.test.ts` holds each file's count of small-mono classes and fails when one grows.
+
+**The Price Rule.** Prices read `US$9 /month`: the currency in the figure, the unit in muted sans at the same baseline. No separate "prices in USD" footnote.
 
 **The One Flourish Rule.** Instrument Serif appears only as an italic, muted phrase within a display heading — and on any single page, only in the hero and the closing CTA. It never sets whole headings, body copy, or UI text.
 

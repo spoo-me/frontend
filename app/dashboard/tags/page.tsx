@@ -107,7 +107,7 @@ export default function TagsPage() {
           </div>
         ) : !items.length ? (
           <div className="pattern-dots m-4 flex h-48 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
               No tags yet
             </span>
             <Button onClick={openNew}>
@@ -116,7 +116,7 @@ export default function TagsPage() {
             </Button>
           </div>
         ) : !shown.length ? (
-          <div className="flex h-24 items-center justify-center font-mono text-[11px] text-muted-foreground/70">
+          <div className="flex h-24 items-center justify-center text-[13px] text-muted-foreground/70">
             No tags match
           </div>
         ) : (

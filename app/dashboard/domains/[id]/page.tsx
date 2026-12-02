@@ -354,7 +354,7 @@ export default function DomainDetailPage() {
             </Button>
           )}
         </div>
-        <p className="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+        <p className="mt-1.5 flex items-center gap-2 text-[13px] text-muted-foreground/60 tabular-nums">
           <span>added {formatWhen(dom.created_at)}</span>
           {dom.status === "ACTIVE" && (
             <>
@@ -605,7 +605,7 @@ export default function DomainDetailPage() {
         <Enter i={0}>
           <Panel className="mt-8">
             <div className="pattern-dots m-4 flex h-44 flex-col items-center justify-center gap-3 rounded-lg">
-              <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+              <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
                 domain revoked
               </span>
               <p className="max-w-sm text-center text-muted-foreground text-xs">

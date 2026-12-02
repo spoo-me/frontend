@@ -310,7 +310,7 @@ export default function AppsPage() {
           </div>
         ) : !items.length ? (
           <div className="pattern-dots m-4 flex h-40 items-center justify-center rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
               Nothing connected yet
             </span>
           </div>

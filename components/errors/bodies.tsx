@@ -104,7 +104,7 @@ export function ServerErrorBody({ status }: { status: string }) {
           ? "spoo.me is up, but this request didn't make it through. It usually passes in moments."
           : "An error on our side stopped this page. We log every one of these; try again in a minute."}
       </p>
-      <p className="mt-8 font-mono text-[11px] text-muted-foreground/70">
+      <p className="mt-8 text-[13px] text-muted-foreground/70">
         live status at{" "}
         <a
           href="https://status.spoo.me"

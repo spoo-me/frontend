@@ -107,7 +107,7 @@ export default function LinkDetailPage() {
     return (
       <div className="mx-auto w-full max-w-5xl">
         <div className="pattern-dots flex h-64 flex-col items-center justify-center gap-3 rounded-xl">
-          <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+          <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
             no link at {domain}/{alias}
           </span>
           <Link

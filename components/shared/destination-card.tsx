@@ -89,7 +89,7 @@ export function DestinationCard({
             {url}
           </p>
           {!isHttps && (
-            <p className="mt-1 font-mono text-[11px] text-destructive">
+            <p className="mt-1 text-[13px] text-destructive">
               not https, the connection is unencrypted
             </p>
           )}

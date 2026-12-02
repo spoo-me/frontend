@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 export function PreviewMissing({ code }: { code: string }) {
   return (
     <div className="pattern-dots flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl px-6 py-16 text-center">
-      <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+      <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
         no link at spoo.me/{code}
       </span>
       <p className="max-w-sm text-muted-foreground text-xs">

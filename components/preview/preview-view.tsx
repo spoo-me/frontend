@@ -80,7 +80,7 @@ export function PreviewView({ data }: { data: PublicPreview }) {
           <CopyButton value={data.short_url} label="Copy short link" />
         </div>
         {data.created_at && (
-          <p className="shrink-0 font-mono text-[11px] text-muted-foreground/70 tabular-nums">
+          <p className="shrink-0 text-[13px] text-muted-foreground/70 tabular-nums">
             created {formatDate(data.created_at)}
           </p>
         )}
@@ -218,7 +218,7 @@ export function PreviewView({ data }: { data: PublicPreview }) {
                       key={`${i}-${dest.url}`}
                       className="flex items-center gap-3 p-3.5"
                     >
-                      <span className="min-w-14 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
+                      <span className="min-w-14 shrink-0 text-[13px] text-muted-foreground tabular-nums">
                         {dest.weight}% of visitors
                       </span>
                       <DestinationRow destination={dest} compact />
@@ -291,7 +291,7 @@ function DestinationRow({
           {destination.url}
         </p>
         {!destination.is_https && (
-          <p className="mt-1 font-mono text-[11px] text-destructive">
+          <p className="mt-1 text-[13px] text-destructive">
             not https, the connection is unencrypted
           </p>
         )}

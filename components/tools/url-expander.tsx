@@ -212,13 +212,13 @@ export function UrlExpander() {
                 </div>
               ))}
               {state.data.truncated && (
-                <p className="mt-1 py-1.5 font-mono text-[11px] text-destructive">
+                <p className="mt-1 py-1.5 text-[13px] text-destructive">
                   stopped after {state.data.hops.length} hops; the chain kept
                   redirecting
                 </p>
               )}
             </div>
-            <p className="mt-2 font-mono text-[11px] text-muted-foreground/70">
+            <p className="mt-2 text-[13px] text-muted-foreground/70">
               checked: redirect chain, https on every hop, spoo.me's abuse
               blocklist{state.data.web_risk?.checked && ", Google Web Risk"},
               domain records below

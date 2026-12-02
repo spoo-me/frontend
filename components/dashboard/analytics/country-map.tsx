@@ -238,7 +238,7 @@ export function CountryMap({
           floats over it — siblings say the same thing in the same words. */}
       {world && !rows.length && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <span className="rounded-lg border border-border border-dashed bg-background/70 px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+          <span className="rounded-lg border border-border border-dashed bg-background/70 px-3 py-1.5 text-[13px] text-muted-foreground/70">
             No data in this range
           </span>
         </div>

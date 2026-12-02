@@ -487,7 +487,7 @@ export default function AnalyticsPage() {
       {widgets.length === 0 ? (
         <div className="mt-5 rounded-2xl border border-border/60 bg-card">
           <div className="pattern-dots m-4 flex h-56 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
               this dashboard is empty
             </span>
             {isLgUp ? (

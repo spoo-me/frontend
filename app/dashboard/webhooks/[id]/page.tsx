@@ -122,7 +122,7 @@ function DeliveryStatusText({ status }: { status: WebhookDelivery["status"] }) {
   return (
     <span
       className={cn(
-        "font-mono text-[11px]",
+        "text-[13px]",
         status === "failed" ? "text-destructive" : "text-muted-foreground"
       )}
     >
@@ -211,7 +211,7 @@ function DeliverySheet({
                 </span>
                 <div className="mt-1.5 divide-y divide-border/60 rounded-lg border border-border/60">
                   {delivery.attempts.length === 0 && (
-                    <p className="px-3 py-2.5 font-mono text-[11px] text-muted-foreground/60">
+                    <p className="px-3 py-2.5 text-[13px] text-muted-foreground/60">
                       none yet
                       {delivery.next_attempt_at &&
                         ` · next ${formatWhen(delivery.next_attempt_at)}`}
@@ -264,7 +264,7 @@ function DeliverySheet({
                           {attempt.error &&
                             attempt.error !==
                               `status ${attempt.status_code}` && (
-                              <p className="mt-1 font-mono text-[11px] text-destructive">
+                              <p className="mt-1 text-[13px] text-destructive">
                                 {attempt.error}
                               </p>
                             )}
@@ -487,7 +487,7 @@ export default function WebhookDetailPage() {
           </div>
         </div>
         {/* The Deliveries list below already timestamps the latest one. */}
-        <p className="mt-1.5 font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+        <p className="mt-1.5 text-[13px] text-muted-foreground/60 tabular-nums">
           created {formatWhen(ep.created_at)}
         </p>
       </div>
@@ -536,7 +536,7 @@ export default function WebhookDetailPage() {
               </div>
             ) : !rows.length ? (
               <div className="pattern-dots m-4 flex h-28 flex-col items-center justify-center gap-2 rounded-lg">
-                <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+                <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
                   No deliveries yet
                 </span>
               </div>

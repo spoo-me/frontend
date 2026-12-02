@@ -78,7 +78,7 @@ export function RecentLinks({
           </div>
         ) : (
           <div className="pattern-dots m-2 flex h-40 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
               No links yet
             </span>
             <Button onClick={() => openLinkComposer()}>

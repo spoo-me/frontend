@@ -268,7 +268,7 @@ export function TagPicker({
                 </span>
               )}
               {full && variant === "field" && (
-                <span className="font-mono text-[10px] text-muted-foreground/60">
+                <span className="text-muted-foreground/60 text-xs">
                   {max} tags max
                 </span>
               )}

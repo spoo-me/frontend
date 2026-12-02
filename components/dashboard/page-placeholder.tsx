@@ -25,7 +25,7 @@ export function PagePlaceholder({
         {description}
       </p>
       <div className="pattern-dots mt-8 flex h-64 items-center justify-center rounded-xl border border-border/60 opacity-90">
-        <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+        <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
           under construction
         </span>
       </div>

@@ -211,9 +211,7 @@ function NameRow({ user }: { user: AuthUser }) {
 
   return (
     <span className="flex items-center gap-2.5">
-      {error && (
-        <span className="font-mono text-[11px] text-destructive">{error}</span>
-      )}
+      {error && <span className="text-[13px] text-destructive">{error}</span>}
       <input
         autoFocus
         value={draft}
@@ -421,7 +419,7 @@ function AvatarRow({ user }: { user: AuthUser }) {
         </div>
         <p
           className={cn(
-            "mt-3 font-mono text-[10px]",
+            "mt-3 text-xs",
             uploadError ? "text-destructive" : "text-muted-foreground/70"
           )}
         >
@@ -765,9 +763,7 @@ function DeleteAccountRow({ user }: { user: AuthUser }) {
                   aria-invalid={!!error || undefined}
                 />
                 {error && (
-                  <span className="font-mono text-[11px] text-destructive">
-                    {error}
-                  </span>
+                  <span className="text-[13px] text-destructive">{error}</span>
                 )}
               </div>
               <AlertDialogFooter>

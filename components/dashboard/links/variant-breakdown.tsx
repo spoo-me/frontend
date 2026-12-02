@@ -116,7 +116,7 @@ export function VariantBreakdown({
               {slot.url ? displayUrl(slot.url) : "removed variant"}
             </span>
             {slot.key === "(default)" && (
-              <span className="shrink-0 font-mono text-[11px] text-muted-foreground/70">
+              <span className="shrink-0 text-[13px] text-muted-foreground/70">
                 default
               </span>
             )}

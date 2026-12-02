@@ -82,7 +82,7 @@ export function StatsLookup() {
         </Button>
       </div>
       {/* Fixed slot so the hint never shifts the layout. */}
-      <p className="mt-2 h-4 text-left font-mono text-[11px] text-muted-foreground/70">
+      <p className="mt-2 h-4 text-left text-[13px] text-muted-foreground/70">
         {foreignHost ? `no public stats for links on ${foreignHost}` : ""}
       </p>
     </form>

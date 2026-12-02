@@ -161,7 +161,7 @@ export function PublicStatsView({
               visitors now go to {displayUrl(link.expired_redirect_url)}
             </p>
           )}
-          <p className="mt-2 font-mono text-[11px] text-muted-foreground/70 tabular-nums">
+          <p className="mt-2 text-[13px] text-muted-foreground/70 tabular-nums">
             created {formatDate(link.created_at)}
             {link.status !== "active" && (
               <>
