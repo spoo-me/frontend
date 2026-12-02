@@ -28,7 +28,7 @@ export function PlanRow() {
   const pro = plan.name === "pro"
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <span className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground uppercase">
+      <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
         {pro ? <ProMark /> : <span className="text-foreground">free</span>}
         {plan.status && plan.until && DATED_STATUS[plan.status] && (
           <span className="normal-case">

@@ -733,7 +733,7 @@ export function LinkComposer() {
   ) => (
     <TabsTrigger
       value={value}
-      className="text-[15px] data-active:bg-transparent data-active:shadow-none dark:data-active:border-transparent dark:data-active:bg-transparent"
+      className="text-sm data-active:bg-transparent data-active:shadow-none dark:data-active:border-transparent dark:data-active:bg-transparent"
     >
       {activeTab === value && (
         <motion.span
@@ -970,7 +970,7 @@ export function LinkComposer() {
             setTab(t)
           }}
         >
-          <TabsList className="w-full p-1 group-data-horizontal/tabs:h-11">
+          <TabsList className="w-full p-1 group-data-horizontal/tabs:h-10">
             {tabTrigger("basic", Link2, "Basic", basicSet)}
             {showLifetime &&
               tabTrigger("lifetime", CalendarClock, "Lifetime", lifetimeSet)}
@@ -1017,8 +1017,8 @@ export function LinkComposer() {
                     spellCheck={false}
                     autoComplete="off"
                     autoFocus
-                    rows={4}
-                    className="min-h-28 resize-none font-mono text-[13px] leading-relaxed"
+                    rows={1}
+                    className="field-sizing-content max-h-32 min-h-9 resize-none font-mono text-[13px] leading-5"
                   />
                 </Field>
 

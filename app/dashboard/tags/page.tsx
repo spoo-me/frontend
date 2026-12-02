@@ -71,7 +71,7 @@ export default function TagsPage() {
       <div className="flex items-center justify-between">
         <div>
           <span className="label-mono text-muted-foreground/60">Tags</span>
-          <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
+          <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
             Tags
           </h1>
           <p className="mt-1 text-muted-foreground text-sm">
@@ -106,9 +106,9 @@ export default function TagsPage() {
             <Skeleton className="h-12 w-full" />
           </div>
         ) : !items.length ? (
-          <div className="pattern-dots m-4 flex h-48 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
-              No tags yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              No tags yet.
             </span>
             <Button onClick={openNew}>
               <Plus data-icon="inline-start" />

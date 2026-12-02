@@ -27,7 +27,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "What does the founding price mean?",
-    a: "Pro is discounted for the first 100 accounts or until the date shown on the plan, whichever comes first. The price you join at stays yours for as long as you stay subscribed. If the subscription lapses, the regular price applies when you come back.",
+    a: "Pro is discounted for the first 100 accounts, while the offer lasts. The price you join at stays yours for as long as you stay subscribed. If the subscription lapses, the regular price applies when you come back.",
   },
   {
     q: "Does the one year option renew?",
@@ -43,7 +43,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "When does Business open?",
-    a: "There is no date yet. Business adds team seats and conversion tracking on top of Pro. Join the waitlist and we email you the day it opens.",
+    a: "There is no date yet. Business adds team seats, SSO, audit logs and Slack support on top of Pro. Join the waitlist and we email you the day it opens.",
   },
 ]
 

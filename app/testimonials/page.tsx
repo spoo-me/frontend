@@ -41,14 +41,7 @@ export default function TestimonialsIndexPage() {
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <SectionHeading
                 level={1}
-                title={
-                  <>
-                    Built by us, shaped by{" "}
-                    <span className="font-normal font-serif text-muted-foreground italic">
-                      the people using it.
-                    </span>
-                  </>
-                }
+                title="Built by us, shaped by the people using it"
                 description="Honest, unedited stories from teams running spoo.me in production. No paid placements, no marketing fluff."
               />
             </div>
@@ -88,7 +81,7 @@ export default function TestimonialsIndexPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="max-w-[55%] truncate text-right font-mono font-semibold text-[11px] text-foreground/70 uppercase tracking-[0.16em]">
+                    <div className="max-w-[55%] truncate text-right font-medium text-[13px] text-foreground/70">
                       {t.company.name}
                     </div>
                   </header>
@@ -121,7 +114,7 @@ export default function TestimonialsIndexPage() {
                   >
                     +
                   </div>
-                  <div className="font-mono font-semibold text-[11px] text-foreground/70 uppercase tracking-[0.16em]">
+                  <div className="font-medium text-[13px] text-foreground/70">
                     Your team here
                   </div>
                 </header>

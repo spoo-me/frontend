@@ -74,7 +74,7 @@ export default function DomainsPage() {
             <span className="label-mono text-muted-foreground/60">Domains</span>
             <LimitCounter limit="custom_domains_max" />
           </span>
-          <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
+          <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
             Custom domains
           </h1>
           <p className="mt-1 text-muted-foreground text-sm">
@@ -98,9 +98,9 @@ export default function DomainsPage() {
             <Skeleton className="h-12 w-full" />
           </div>
         ) : !items.length ? (
-          <div className="pattern-dots m-4 flex h-48 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
-              No custom domains yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              No custom domains yet.
             </span>
             <Limited
               limit="custom_domains_max"

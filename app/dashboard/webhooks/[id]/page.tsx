@@ -437,7 +437,7 @@ export default function WebhookDetailPage() {
           Webhooks
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <h1 className="truncate font-semibold text-foreground text-xl tracking-tight">
+          <h1 className="truncate font-medium text-foreground text-xl tracking-tight">
             {name}
           </h1>
           <StatusPill status={ep.status} kind="webhook" explain />
@@ -535,9 +535,9 @@ export default function WebhookDetailPage() {
                 <Skeleton className="h-8 w-full" />
               </div>
             ) : !rows.length ? (
-              <div className="pattern-dots m-4 flex h-28 flex-col items-center justify-center gap-2 rounded-lg">
-                <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
-                  No deliveries yet
+              <div className="flex flex-col items-center justify-center gap-3 py-10">
+                <span className="text-[13px] text-muted-foreground">
+                  No deliveries yet.
                 </span>
               </div>
             ) : (

@@ -39,7 +39,7 @@ export default function WelcomePage() {
         <Logo
           withText={false}
           href={null}
-          className="relative size-20 drop-shadow-[0_8px_30px_rgba(139,92,246,0.35)] [&_img]:size-20"
+          className="relative size-20 drop-shadow-card [&_img]:size-20"
         />
       </motion.div>
 

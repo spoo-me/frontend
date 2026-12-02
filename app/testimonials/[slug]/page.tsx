@@ -85,7 +85,7 @@ export default async function TestimonialDetailPage({
             </Link>
 
             <div className="mt-10">
-              <h1 className="font-mono font-semibold text-[11px] text-foreground/80 uppercase tracking-[0.18em]">
+              <h1 className="font-medium text-[13px] text-foreground/80">
                 {t.company.name}
               </h1>
             </div>
@@ -142,7 +142,7 @@ export default async function TestimonialDetailPage({
           <div className="mx-auto grid max-w-5xl gap-6 px-4 sm:px-6 md:grid-cols-2">
             {/* Person panel */}
             <div className="flex flex-col rounded-2xl border border-border/60 bg-card/30 p-7 sm:p-9">
-              <div className="font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
+              <div className="font-medium text-[13px] text-muted-foreground">
                 About the person
               </div>
               <div className="mt-6 flex items-center gap-4">
@@ -191,7 +191,7 @@ export default async function TestimonialDetailPage({
                 className="pointer-events-none absolute -right-20 -bottom-20 size-56 rounded-full opacity-20 blur-3xl"
                 style={{ backgroundColor: t.accent }}
               />
-              <div className="relative font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
+              <div className="relative font-medium text-[13px] text-muted-foreground">
                 About the company
               </div>
               <div className="relative mt-6 flex items-center gap-4">
@@ -288,7 +288,7 @@ export default async function TestimonialDetailPage({
         {others.length > 0 && (
           <section className="border-border/60 border-t py-24 sm:py-32">
             <div className="mx-auto max-w-5xl px-4 sm:px-6">
-              <div className="font-mono font-semibold text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
+              <div className="font-medium text-[13px] text-muted-foreground">
                 More stories
               </div>
               <div className="mt-8 grid gap-5 md:grid-cols-2">
@@ -331,10 +331,7 @@ export default async function TestimonialDetailPage({
         <section className="relative py-24 sm:py-32">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
             <h2 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl">
-              Ship your links the{" "}
-              <span className="font-normal font-serif text-muted-foreground italic">
-                spoo way.
-              </span>
+              Ship your links the spoo way
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-balance text-base text-muted-foreground sm:text-lg">
               Open source, analytics-first, and built to grow with you.

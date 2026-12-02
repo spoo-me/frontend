@@ -24,13 +24,10 @@ export default function StatsLookupPage() {
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption="Link stats">
+          <Section>
             <div className="flex flex-col items-center px-5 pt-28 pb-32 text-center sm:px-9">
               <h1 className="max-w-2xl text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
-                Stats for{" "}
-                <span className="font-normal font-serif text-muted-foreground italic">
-                  any short link.
-                </span>
+                Link statistics
               </h1>
               <p className="mt-5 max-w-md text-base text-muted-foreground leading-relaxed sm:text-lg">
                 Paste a spoo.me link or its code: clicks over time, countries,

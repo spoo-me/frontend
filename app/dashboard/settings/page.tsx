@@ -794,7 +794,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto w-full max-w-4xl pb-12">
       <span className="label-mono text-muted-foreground/60">Settings</span>
-      <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
+      <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
         Account
       </h1>
 

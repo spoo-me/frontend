@@ -47,7 +47,7 @@ export default async function LinkPreviewPage({ params }: Params) {
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption="Link preview">
+          <Section>
             <div className="px-5 py-16 sm:px-9 sm:py-24">
               {state === "missing" ? (
                 <PreviewMissing code={code} />

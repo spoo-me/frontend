@@ -18,7 +18,7 @@ export function PagePlaceholder({
   return (
     <div className={cn("mx-auto w-full max-w-5xl", className)}>
       <span className="label-mono text-muted-foreground/60">{eyebrow}</span>
-      <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
+      <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
         {title}
       </h1>
       <p className="mt-1.5 max-w-md text-muted-foreground text-sm leading-relaxed">

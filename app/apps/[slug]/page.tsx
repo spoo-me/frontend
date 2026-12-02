@@ -79,7 +79,7 @@ export default async function AppDetailPage({
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption={app.category}>
+          <Section>
             <div className="px-5 pt-14 pb-20 sm:px-9">
               <Link
                 href="/apps"

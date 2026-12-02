@@ -226,10 +226,7 @@ export default async function LinkPreviewPage() {
           <Section>
             <div className="mx-auto max-w-2xl px-5 py-20 text-center sm:px-9">
               <h2 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
-                Now watch who{" "}
-                <span className="font-normal font-serif text-muted-foreground italic">
-                  clicks.
-                </span>
+                Now watch who clicks
               </h2>
               <p className="mt-4 text-muted-foreground">
                 Every link you shorten on spoo.me has a live stats page: clicks,

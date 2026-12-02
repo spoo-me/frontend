@@ -257,10 +257,7 @@ export default function UrlExpanderPage() {
           <Section>
             <div className="mx-auto max-w-2xl px-5 py-20 text-center sm:px-9">
               <h2 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
-                Links with nothing to{" "}
-                <span className="font-normal font-serif text-muted-foreground italic">
-                  hide.
-                </span>
+                Links with nothing to hide
               </h2>
               <p className="mt-4 text-muted-foreground">
                 Every spoo.me link has a public preview page and live stats

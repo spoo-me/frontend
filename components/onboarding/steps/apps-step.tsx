@@ -44,10 +44,7 @@ export function AppsStep({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex w-full flex-col items-center text-center">
       <h1 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
-        spoo.me lives{" "}
-        <span className="font-normal font-serif text-muted-foreground italic">
-          wherever you do
-        </span>
+        spoo.me lives wherever you do
       </h1>
       <p className="mt-3 max-w-md text-muted-foreground text-sm leading-relaxed">
         Shorten from Raycast, your browser, Slack, or a bot in your group chat;

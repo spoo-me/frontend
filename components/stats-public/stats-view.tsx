@@ -335,7 +335,7 @@ function ExportRow({
   passwordProtected: boolean
 }) {
   const linkClass =
-    "font-mono text-muted-foreground text-xs uppercase underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+    " text-muted-foreground text-[13px] underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className="label-mono text-muted-foreground/70">export</span>

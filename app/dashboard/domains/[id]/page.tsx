@@ -337,7 +337,7 @@ export default function DomainDetailPage() {
           Domains
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <h1 className="truncate font-mono font-semibold text-foreground text-xl tracking-tight">
+          <h1 className="truncate font-medium font-mono text-foreground text-xl tracking-tight">
             {dom.fqdn}
           </h1>
           <StatusPill status={dom.status} kind="domain" explain />
@@ -604,8 +604,8 @@ export default function DomainDetailPage() {
       {dom.status === "REVOKED" && (
         <Enter i={0}>
           <Panel className="mt-8">
-            <div className="pattern-dots m-4 flex h-44 flex-col items-center justify-center gap-3 rounded-lg">
-              <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
+            <div className="flex flex-col items-center justify-center gap-3 py-10">
+              <span className="text-[13px] text-muted-foreground">
                 domain revoked
               </span>
               <p className="max-w-sm text-center text-muted-foreground text-xs">

@@ -8,16 +8,16 @@ import {
 } from "@/components/ui/tooltip"
 
 /**
- * Status tint map: dot + text in a soft tint, same hue both
+ * Status tint map: text in a soft tint, same hue both
  * themes — only the alpha math differs. Never solid fills.
  */
 const TONES = {
-  emerald: "bg-live/10 text-live dark:bg-live/15 [--dot:var(--live)]",
-  neutral: "bg-muted text-muted-foreground [--dot:currentColor]",
+  emerald: "bg-live/10 text-live dark:bg-live/15",
+  neutral: "bg-muted text-muted-foreground",
   amber:
-    "bg-amber-500/10 text-amber-700 dark:bg-amber-400/10 dark:text-amber-400 [--dot:currentColor]",
-  red: "bg-destructive/10 text-destructive dark:bg-destructive/15 [--dot:currentColor]",
-  blue: "bg-blue-500/10 text-blue-700 dark:bg-blue-400/10 dark:text-blue-400 [--dot:currentColor]",
+    "bg-amber-500/10 text-amber-700 dark:bg-amber-400/10 dark:text-amber-400",
+  red: "bg-destructive/10 text-destructive dark:bg-destructive/15",
+  blue: "bg-blue-500/10 text-blue-700 dark:bg-blue-400/10 dark:text-blue-400",
 } as const
 
 type Tone = keyof typeof TONES
@@ -85,6 +85,7 @@ export function StatusPill({
       : kind === "webhook"
         ? WEBHOOK_STATUS
         : LINK_STATUS
+  if (kind === "link" && status === "ACTIVE") return null
   const s = map[status ?? ""] ?? {
     tone: "neutral" as Tone,
     label: status ?? "–",
@@ -92,15 +93,11 @@ export function StatusPill({
   const pill = (
     <span
       className={cn(
-        "inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full px-2 font-medium text-xs",
+        "inline-flex h-[22px] shrink-0 items-center rounded-full px-2 font-medium text-xs",
         TONES[s.tone],
         className
       )}
     >
-      <span
-        aria-hidden
-        className="size-1.5 rounded-full bg-[color:var(--dot)] opacity-80"
-      />
       {s.label}
     </span>
   )

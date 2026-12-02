@@ -127,7 +127,7 @@ export function SetupChecklist() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="flex h-9 items-center gap-2 rounded-full border border-border/60 bg-popover/95 px-3.5 text-muted-foreground shadow-[0_4px_12px_rgba(0,0,0,0.06),0_18px_45px_-10px_rgba(0,0,0,0.22)] backdrop-blur-sm transition-colors duration-150 hover:text-foreground dark:shadow-[0_4px_12px_rgba(0,0,0,0.3),0_18px_45px_-10px_rgba(0,0,0,0.65)]"
+            className="flex h-9 items-center gap-2 rounded-full border border-border/60 bg-popover/95 px-3.5 text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05),0_4px_12px_-4px_rgba(0,0,0,0.1)] backdrop-blur-sm transition-colors duration-150 hover:text-foreground dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
           >
             <ListChecks className="size-3.5" strokeWidth={1.75} />
             <span className="font-mono text-[11px]">setup</span>
@@ -150,7 +150,7 @@ export function SetupChecklist() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="w-80 rounded-2xl border border-border/60 bg-popover/95 shadow-[0_4px_12px_rgba(0,0,0,0.06),0_18px_45px_-10px_rgba(0,0,0,0.22)] backdrop-blur-sm dark:shadow-[0_4px_12px_rgba(0,0,0,0.3),0_18px_45px_-10px_rgba(0,0,0,0.65)]"
+            className="w-80 rounded-2xl border border-border/60 bg-popover/95 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_4px_12px_-4px_rgba(0,0,0,0.1)] backdrop-blur-sm dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
           >
             <div className="flex h-10 items-center gap-2 px-4">
               <span className="label-mono flex-1 text-muted-foreground">

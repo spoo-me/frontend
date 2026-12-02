@@ -146,9 +146,7 @@ function CatalogueCard({
         </span>
       </span>
       {soon && (
-        <span className="label-mono shrink-0 text-[10px] text-muted-foreground/50">
-          soon
-        </span>
+        <span className="shrink-0 text-[13px] text-muted-foreground">Soon</span>
       )}
     </motion.button>
   )
@@ -295,7 +293,7 @@ export default function AppsPage() {
   return (
     <div className="mx-auto w-full max-w-4xl pb-8">
       <span className="label-mono text-muted-foreground/60">Apps</span>
-      <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
+      <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
         Connected apps
       </h1>
       <p className="mt-1 text-muted-foreground text-sm">
@@ -309,9 +307,9 @@ export default function AppsPage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : !items.length ? (
-          <div className="pattern-dots m-4 flex h-40 items-center justify-center rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
-              Nothing connected yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              Nothing connected yet.
             </span>
           </div>
         ) : (

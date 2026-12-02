@@ -48,7 +48,7 @@ export function KpiCard({
             a seven-figure count) wraps inside the card instead of pushing
             past its edge on a half-width phone tile. */}
         <div className="mt-2 flex min-w-0 items-baseline gap-1.5">
-          <span className="min-w-0 break-words font-mono font-semibold text-[26px] text-foreground tabular-nums leading-none tracking-tight">
+          <span className="min-w-0 break-words font-medium text-2xl text-foreground tabular-nums leading-none tracking-tight">
             {value}
           </span>
           {sub && (

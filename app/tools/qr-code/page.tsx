@@ -170,10 +170,7 @@ export default function QrCodePage() {
           <Section>
             <div className="mx-auto max-w-2xl px-5 py-20 text-center sm:px-9">
               <h2 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
-                Print it once. Change it{" "}
-                <span className="font-normal font-serif text-muted-foreground italic">
-                  anytime.
-                </span>
+                Print it once, change it anytime
               </h2>
               <p className="mt-4 text-muted-foreground">
                 A QR around a spoo.me link keeps working after you change the

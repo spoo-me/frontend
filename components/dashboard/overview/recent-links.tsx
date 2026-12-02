@@ -59,14 +59,14 @@ export function RecentLinks({
                   href={linkDetailPath(l)}
                   className="flex min-w-0 flex-1 items-baseline gap-2.5"
                 >
-                  <span className="shrink-0 font-mono text-[13px] text-foreground">
+                  <span className="shrink-0 text-foreground text-sm">
                     /{l.alias}
                   </span>
-                  <span className="min-w-0 truncate text-muted-foreground/70 text-xs">
+                  <span className="min-w-0 truncate text-[13px] text-muted-foreground">
                     {l.long_url ? displayUrl(l.long_url) : ""}
                   </span>
                 </Link>
-                <span className="shrink-0 font-mono text-[11px] text-muted-foreground/70">
+                <span className="shrink-0 text-[13px] text-muted-foreground">
                   {formatWhen(l.created_at)}
                 </span>
                 <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
@@ -77,9 +77,9 @@ export function RecentLinks({
             ))}
           </div>
         ) : (
-          <div className="pattern-dots m-2 flex h-40 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
-              No links yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              No links yet.
             </span>
             <Button onClick={() => openLinkComposer()}>
               <Plus data-icon="inline-start" />

@@ -106,8 +106,8 @@ export default function LinkDetailPage() {
   if (!url.isPending && !link) {
     return (
       <div className="mx-auto w-full max-w-5xl">
-        <div className="pattern-dots flex h-64 flex-col items-center justify-center gap-3 rounded-xl">
-          <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
+        <div className="flex flex-col items-center justify-center gap-3 py-10">
+          <span className="text-[13px] text-muted-foreground">
             no link at {domain}/{alias}
           </span>
           <Link

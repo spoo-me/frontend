@@ -37,10 +37,9 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
-    fontSize: "11px"
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
     fontWeight: 500
-    letterSpacing: "0.16em"
   dense:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "13px"
@@ -84,16 +83,16 @@ components:
 
 The system is a neutral instrument chassis on which color is reserved for signal. The entire surface — backgrounds, cards, controls, navigation — is a pure zero-chroma gray ramp, dark by default. Against that field, exactly two hues are permitted to speak: Aurora Violet where the brand comes alive (auroras, charts, rare emphasis), and Live Emerald where something is actually live (status, success, real-time activity). The visual claim mirrors the strategic one in PRODUCT.md: *"show the analytics, don't claim them"* — data is the only thing colorful enough to notice, so the analytics are what the eye finds.
 
-The finish is machined, not decorated. Depth comes from hairline rings fused with soft, layered shadows; controls are beveled with inset highlights and physically depress one pixel on press; engineering textures (24px dot grids, diagonal hatching) mark gutters and structural zones. The voice is confident, polished, approachable — a serious product company, never a hobby project. The one flourish the system allows itself is typographic: an Instrument Serif italic phrase set inside a Geist headline, muted rather than loud.
+The finish is machined, not decorated. Depth comes from hairline rings and background tiers, with at most a tight 1-2px edge shadow; controls are beveled with inset highlights and physically depress one pixel on press; engineering textures (24px dot grids, diagonal hatching) mark gutters and structural zones. The voice is confident, polished, approachable — a serious product company, never a hobby project. The one flourish the system allows itself is typographic: an Instrument Serif italic phrase set inside a Geist headline, muted rather than loud.
 
 This system explicitly rejects the Dub.co minimal black-and-white lookalike, hobby/side-project energy, and the terminal-and-code-everywhere developer costume. Mono type exists here only as an 11px micro-label discipline, not as an aesthetic.
 
 **Key Characteristics:**
 - Zero-chroma neutral ramp; color appears only as signal (violet = brand, emerald = live)
 - Dark-mode default with a full light counterpart; theme switch is a 240ms whole-page cross-fade
-- Hairline rings + soft stacked shadows carry all depth
+- Hairline rings + background tiers carry all depth; no large fade shadows
 - Tactile, machined controls (gradient bevel, inset highlight, 1px press)
-- Geist everywhere, with Instrument Serif italic as the single display flourish and Geist Mono locked to micro-labels
+- Geist everywhere, Geist Mono for data only; Instrument Serif italic as a landing-page flourish
 
 ## 2. Colors
 
@@ -107,7 +106,7 @@ A monochrome instrument field with two locked signal hues; nothing else may carr
 
 ### Neutral
 - **Ink** (oklch(0.985 0 0) dark theme / oklch(0.145 0 0) light theme): headings and primary text; also the fill of primary buttons.
-- **Muted Ink** (oklch(0.708 0 0) dark / oklch(0.556 0 0) light): body copy, supporting text, the serif italic display phrase.
+- **Muted Ink** (oklch(0.74 0 0) dark / oklch(0.5 0 0) light): supporting text only. Real content (rows, list items, values) is foreground ink.
 - **Background** (oklch(0.145 0 0) dark / oklch(1 0 0) light): the page field.
 - **Canvas / Shell** (oklch(0.115 0 0) / oklch(0.175 0 0) dark): app-chrome layers — canvas is the layer a floating content sheet sits on, shell is the sheet.
 - **Surface** (oklch(0.205 0 0) dark): cards and popovers.
@@ -122,40 +121,39 @@ A monochrome instrument field with two locked signal hues; nothing else may carr
 
 **Display Font:** Geist (with ui-sans-serif, system-ui fallback)
 **Body Font:** Geist (same family, lighter weights)
-**Serif Accent:** Instrument Serif 400 italic
 **Label/Mono Font:** Geist Mono
 
-**Character:** One geometric-precise sans doing nearly all the work, with a single romantic interruption — an Instrument Serif italic phrase set muted inside a bold headline. Confident without shouting; the serif keeps it approachable.
+**Character:** One geometric-precise sans doing nearly all the work. Landing-page headlines may carry a muted Instrument Serif italic phrase; every other page uses one plain sentence in medium weight.
 
 ### Hierarchy
-- **Display** (500, clamp ~2.25rem→4.5rem across breakpoints, tight tracking −0.025em, `text-balance`): hero headlines. The signature move is a muted Instrument Serif italic span inside the medium Geist line ("The link platform with *analytics worth paying for.*").
+- **Display** (500, clamp ~2.25rem→4.5rem across breakpoints, tight tracking −0.025em, `text-balance`): headlines. On the landing page a muted Instrument Serif italic span may close the line; elsewhere, one plain sentence.
 - **Headline** (500, 1.5rem, −0.015em): section and article headings.
 - **Body** (400, 1rem–1.125rem, 1.6–1.8 line-height): muted-ink paragraphs, max ~65ch (`max-w-xl` in heroes).
-- **Label** (500, 11px, +0.16em, UPPERCASE, Geist Mono): the `label-mono` utility — the one way small caps labels are set, everywhere.
+- **Label** (500, 13px, sentence case, Geist): the `label-mono` utility (the name is historical), used for section, card and column labels.
 - **Dense** (400, 13px): code samples and data-dense demo panels only; never running body copy.
 - **Subtext** (400, 13px, Geist, muted ink): notes under prices, empty-state chips, helper and error lines, "created" dates. Any sentence or phrase smaller than body copy is set here, in sans. (Sub-11px sizes are permitted solely inside miniaturized product mockups, where true scale would break the illusion.)
 
 ### Named Rules
-**The One Label Rule.** `label-mono` (Geist Mono 11px / 500 / 0.16em / uppercase) is the only permitted micro-label treatment. No ad-hoc tracked-caps text.
+**The One Label Rule.** `label-mono` (Geist 13px / 500, sentence case) is the only label treatment. No tracked caps anywhere; the one exception is the brand pill ("Most popular"). Data such as UTM keys, ids and codes stays in Geist Mono.
 
 **The Data Not Prose Rule.** Small mono (10 to 11px) sets data only: ids, aliases, keys, codes, counts, timestamps, kbd hints. Words and sentences at that size read cramped and go to Subtext instead. `components/ui/small-mono.test.ts` holds each file's count of small-mono classes and fails when one grows.
 
 **The Price Rule.** Prices read `US$9 /month`: the currency in the figure, the unit in muted sans at the same baseline. No separate "prices in USD" footnote.
 
-**The One Flourish Rule.** Instrument Serif appears only as an italic, muted phrase within a display heading — and on any single page, only in the hero and the closing CTA. It never sets whole headings, body copy, or UI text.
+**The Headline Rule.** Landing-page sections may close a headline with a muted Instrument Serif italic phrase. Every other page uses one plain sentence in Geist medium, as long as it needs to be: not a one-word label. Section lines carry no caption; the section's own heading names it.
 
 ## 4. Elevation
 
-Depth is hairline-fused: every shadow ships welded to a 1px ring or border, and neither carries depth alone. Surfaces also step tonally (canvas → shell → surface in dark mode), so elevation reads even where shadows are invisible on near-black. In dark mode, shadows largely give way to tonal steps and inset top highlights (`inset 0 1px 0 rgba(255,255,255,0.03)`); in light mode the soft stacked shadows do the work.
+Depth is hairline-fused: every shadow ships welded to a 1px ring or border, and neither carries depth alone. Surfaces also step tonally (canvas → shell → surface in dark mode), so elevation reads even where shadows are invisible on near-black. In dark mode, shadows largely give way to tonal steps and inset top highlights (`inset 0 1px 0 rgba(255,255,255,0.03)`); in light mode a tight 1px edge is the most a surface gets.
 
 ### Shadow Vocabulary
 - **Soft** (`0 1px 2px rgb(0 0 0 / 0.06), 0 3px 6px -3px rgb(0 0 0 / 0.08)`): controls — the tactile "modern SaaS button" edge on inputs and small elements.
-- **Card** (`0 1px 2px rgb(0 0 0 / 0.03), 0 8px 16px -4px rgb(0 0 0 / 0.04), 0 24px 48px -12px rgb(0 0 0 / 0.07)`): card-tier definition plus large diffused lift, fused with hairlines.
-- **Float** (`0 1px 2px rgb(0 0 0 / 0.05), 0 8px 20px -6px rgb(0 0 0 / 0.1)`): demo artifacts hovering over marketing canvases.
-- **Float-sm** (`0 1px 2px rgb(0 0 0 / 0.04), 0 4px 10px -4px rgb(0 0 0 / 0.08)`): smaller floating fragments.
+- **Card** (`0 1px 2px rgb(0 0 0 / 0.05)`): a tight edge under cards, fused with hairlines. A raised card may add `inset 0 1px 0` white at 90% as a bevel.
+- **Float** (`0 1px 2px rgb(0 0 0 / 0.05), 0 2px 6px -2px rgb(0 0 0 / 0.06)`): demo artifacts over marketing canvases.
+- **Float-sm** (`0 1px 2px rgb(0 0 0 / 0.05)`): smaller floating fragments.
 
 ### Named Rules
-**The Hairline Fusion Rule.** A shadow without a ring is forbidden, and a heavy shadow is always wrong: if an element looks like it's floating off a 2014 dashboard, the shadow is doing a hairline's job.
+**The Hairline Fusion Rule.** A shadow without a ring is forbidden, and any blur past a few pixels is wrong: if an element looks like it's floating off a 2014 dashboard, the shadow is doing a hairline's job.
 
 ## 5. Components
 
@@ -194,7 +192,7 @@ Charts announce data, not themselves: a 700ms left-to-right `clip-path` draw rev
 - **Do** keep the surface zero-chroma; when a screen needs energy, reach for Aurora Violet in a chart, glow, or single emphasis — never a broad fill.
 - **Do** fuse every shadow with a 1px ring (`ring-foreground/10` or `border-input`) and pick from the four named shadow tiers only.
 - **Do** use the Kumo bevel recipe and 1px press for anything clickable that matters; tactility is the brand's polish made physical.
-- **Do** set every micro-label with `label-mono` and every display flourish with the muted Instrument Serif italic span — one system, no variants.
+- **Do** set every label with `label-mono`, in sentence case — one system, no variants.
 - **Do** show product-real UI (dashboard fragments, live charts, the instant shortener) as proof, floating on `shadow-float` over the marketing canvas.
 - **Do** provide `prefers-reduced-motion` alternatives for every animation (marquee, chart draw, particles, globe).
 

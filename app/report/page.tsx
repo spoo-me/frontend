@@ -47,7 +47,7 @@ export default async function ReportPage({
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption="Report abuse">
+          <Section>
             <div className="grid lg:grid-cols-[1fr_1.2fr] lg:divide-x lg:divide-border/60">
               {/* Left — kept deliberately light: the form is the page. */}
               <div className="px-5 pt-28 pb-10 sm:px-9 lg:pb-20">

@@ -60,14 +60,7 @@ export default function AboutPage() {
                     <Building2 className="size-3" /> About spoo
                   </>
                 }
-                title={
-                  <>
-                    A link platform,{" "}
-                    <span className="font-normal font-serif text-muted-foreground italic">
-                      built in the open.
-                    </span>
-                  </>
-                }
+                title="A link platform, built in the open"
                 description="spoo.me is open-source link infrastructure. Every component, every endpoint, every native client is free to read, run, and self-host. This is what we&apos;re building, and why."
               />
             </div>
@@ -125,14 +118,7 @@ export default function AboutPage() {
           <section className="py-20 sm:py-24">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <SectionHeading
-                title={
-                  <>
-                    What spoo stands{" "}
-                    <span className="font-normal font-serif text-muted-foreground italic">
-                      for.
-                    </span>
-                  </>
-                }
+                title="What spoo stands for"
                 description="The principles that shape every release of the platform."
               />
               <div className="mt-12 grid gap-3 sm:grid-cols-2">
@@ -157,10 +143,7 @@ export default function AboutPage() {
           <section className="py-20 sm:py-24">
             <div className="mx-auto max-w-4xl px-4 sm:px-6">
               <h2 className="font-medium text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl">
-                Built by{" "}
-                <span className="font-normal font-serif text-muted-foreground italic">
-                  one person.
-                </span>
+                Built by one person
               </h2>
 
               <div className="mt-12 flex items-center gap-4">

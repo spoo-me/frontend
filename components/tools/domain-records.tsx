@@ -151,9 +151,7 @@ function RecordGroup({
 }) {
   return (
     <div className="px-5 py-3.5">
-      <div className="font-mono text-[10px] text-muted-foreground/60 uppercase tracking-widest">
-        {title}
-      </div>
+      <div className="text-[13px] text-muted-foreground/60">{title}</div>
       <div className="mt-1.5">{children}</div>
     </div>
   )

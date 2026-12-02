@@ -130,7 +130,7 @@ export default function UtmBuilderPage() {
               <dl className="mt-10 grid gap-x-10 gap-y-7 sm:grid-cols-2">
                 {PARAMS.map((param) => (
                   <div key={param.term}>
-                    <dt className="label-mono text-muted-foreground">
+                    <dt className="font-mono text-muted-foreground text-xs">
                       {param.term}
                     </dt>
                     <dd className="mt-1.5 text-[15px] text-muted-foreground leading-relaxed">
@@ -184,10 +184,7 @@ export default function UtmBuilderPage() {
           <Section>
             <div className="mx-auto max-w-2xl px-5 py-20 text-center sm:px-9">
               <h2 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
-                Links you can{" "}
-                <span className="font-normal font-serif text-muted-foreground italic">
-                  prove.
-                </span>
+                Links you can prove
               </h2>
               <p className="mt-4 text-muted-foreground">
                 Every link you shorten here has a live stats page. An account

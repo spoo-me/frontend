@@ -234,7 +234,7 @@ export default function DeveloperPage() {
       <div className="flex items-center justify-between">
         <div>
           <span className="label-mono text-muted-foreground/60">Developer</span>
-          <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
+          <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
             API keys
           </h1>
           <p className="mt-1 text-muted-foreground text-sm">
@@ -254,9 +254,9 @@ export default function DeveloperPage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : !items.length ? (
-          <div className="pattern-dots m-4 flex h-40 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
-              No API keys yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              No API keys yet.
             </span>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus data-icon="inline-start" />
