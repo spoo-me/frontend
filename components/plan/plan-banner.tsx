@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { CalendarClock, CreditCard } from "lucide-react"
+import { ArrowUpRight, CalendarClock, CreditCard } from "lucide-react"
 import { toast } from "sonner"
 
 import { createPortalSession, SpooApiError } from "@/lib/api"
@@ -47,8 +47,8 @@ export function PortalButton({
         }
       }}
     >
-      <CreditCard className="size-3.5" />
       {children}
+      <ArrowUpRight className="size-3.5 text-muted-foreground" />
     </Button>
   )
 }

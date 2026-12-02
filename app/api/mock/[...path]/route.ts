@@ -68,6 +68,69 @@ function isMockPlan(x: string | null): x is MockPlan {
   return x !== null && x in PLAN_STATUS
 }
 
+function mockUntil(s: MockState) {
+  return s.plan === "free"
+    ? null
+    : new Date(
+        Date.now() + (s.plan === "prepaid" ? 335 : 12) * 86_400_000
+      ).toISOString()
+}
+
+const DAY = 86_400_000
+const REFUNDABLE: MockPlan[] = ["pro", "cancel_at_period_end", "prepaid"]
+
+function billingSummaryBody(s: MockState) {
+  if (s.plan === "free")
+    return {
+      kind: null,
+      status: null,
+      price: null,
+      next_payment: null,
+      payment_method: null,
+      cancel_scheduled_for: null,
+      update_payment_method_url: null,
+      refund_eligible_until: null,
+    }
+  const until = mockUntil(s)
+  const prepaid = s.plan === "prepaid"
+  const card = { kind: "card", label: "Visa ending 4242" }
+  return {
+    kind: prepaid ? "prepaid" : "recurring",
+    status: PLAN_STATUS[s.plan],
+    price: prepaid
+      ? { amount: 9000, currency: "USD", interval: "year" }
+      : { amount: 900, currency: "USD", interval: "month" },
+    next_payment:
+      s.plan === "pro" ? { amount: 900, currency: "USD", date: until } : null,
+    payment_method: prepaid ? null : card,
+    cancel_scheduled_for: s.plan === "cancel_at_period_end" ? until : null,
+    update_payment_method_url:
+      s.plan === "pro" || s.plan === "past_due"
+        ? "/dashboard/settings?update-payment=mock"
+        : null,
+    refund_eligible_until: REFUNDABLE.includes(s.plan)
+      ? new Date(Date.now() + 9 * DAY).toISOString()
+      : null,
+  }
+}
+
+function invoicesBody(s: MockState) {
+  if (s.plan === "free") return { invoices: [] }
+  const prepaid = s.plan === "prepaid"
+  const ago = prepaid ? [5, 370, 735] : [5, 35, 65]
+  const statuses = ["paid", "paid", "refunded"]
+  return {
+    invoices: ago.map((days, i) => ({
+      id: `inv_mock_${i + 1}`,
+      date: new Date(Date.now() - days * DAY).toISOString(),
+      amount: prepaid ? 9000 : 900,
+      currency: "USD",
+      status: statuses[i],
+      description: prepaid ? "Pro, yearly" : "Pro, monthly",
+    })),
+  }
+}
+
 function entitlementsBody(s: MockState) {
   const pro = s.plan !== "free"
   const defaults = MOCK_PLAN_DEFAULTS[pro ? "pro" : "free"]
@@ -91,12 +154,7 @@ function entitlementsBody(s: MockState) {
   const limits = Object.fromEntries(
     LIMIT_KEYS.map((k) => [k, { max: defaults.limits[k], used: used[k] }])
   )
-  const until =
-    s.plan === "free"
-      ? null
-      : new Date(
-          Date.now() + (s.plan === "prepaid" ? 335 : 12) * 86_400_000
-        ).toISOString()
+  const until = mockUntil(s)
   return {
     version: s.entitlementsVersion,
     plan: {
@@ -2676,6 +2734,51 @@ async function handle(req: NextRequest, path: string[]) {
     if (s.plan === "free")
       return fail(404, "not_found", "no billing account for this user")
     return json({ url: "/dashboard/settings?portal=mock" })
+  }
+  if (path[0] === "v1" && path[1] === "billing" && path[2] === "summary")
+    return json(billingSummaryBody(s))
+  if (path[0] === "v1" && path[1] === "billing" && path[2] === "invoices") {
+    if (path[4] === "download" && req.method === "POST")
+      return json({ url: `/dashboard/settings?invoice=${path[3]}` })
+    return json(invoicesBody(s))
+  }
+  if (
+    path[0] === "v1" &&
+    path[1] === "billing" &&
+    path[2] === "cancel" &&
+    req.method === "POST"
+  ) {
+    if (s.plan !== "pro" && s.plan !== "past_due")
+      return fail(409, "not_cancellable", "There is nothing to cancel.")
+    s.plan = "cancel_at_period_end"
+    s.entitlementsVersion += 1
+    return json({ cancel_scheduled_for: mockUntil(s) })
+  }
+  if (
+    path[0] === "v1" &&
+    path[1] === "billing" &&
+    path[2] === "resume" &&
+    req.method === "POST"
+  ) {
+    if (s.plan !== "cancel_at_period_end")
+      return fail(409, "nothing_to_resume", "No cancellation is scheduled.")
+    s.plan = "pro"
+    s.entitlementsVersion += 1
+    return json({})
+  }
+  if (
+    path[0] === "v1" &&
+    path[1] === "billing" &&
+    path[2] === "refund-request" &&
+    req.method === "POST"
+  ) {
+    if (!REFUNDABLE.includes(s.plan))
+      return fail(
+        409,
+        "refund_window_closed",
+        "The 14-day refund window for your last payment has closed."
+      )
+    return json({}, { status: 202 })
   }
 
   if (

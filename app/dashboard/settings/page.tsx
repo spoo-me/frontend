@@ -29,7 +29,8 @@ import {
   type AuthUser,
   type OAuthProviderName,
 } from "@/lib/api"
-import { PlanRow } from "@/components/plan/plan-row"
+import { BillingRows } from "@/components/plan/plan-row"
+import { Row } from "@/components/dashboard/settings-row"
 import { cn } from "@/lib/utils"
 import { formatDate } from "@/lib/format"
 import { SESSION_KEY, useAuth } from "@/components/auth/auth-context"
@@ -75,32 +76,6 @@ const PROVIDER_LABELS: Record<OAuthProviderName, string> = {
 }
 
 const PICTURES_KEY = ["profile-pictures"] as const
-
-function Row({
-  label,
-  description,
-  children,
-}: {
-  label: React.ReactNode
-  description?: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2.5 font-medium text-foreground text-sm">
-          {label}
-        </div>
-        {description && (
-          <div className="mt-1 truncate text-[13px] text-muted-foreground">
-            {description}
-          </div>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-3">{children}</div>
-    </div>
-  )
-}
 
 /**
  * Settings grammar: the section's name and one dry sentence sit in a left
@@ -825,9 +800,13 @@ export default function SettingsPage() {
               </Tooltip>
             )}
           </Row>
-          <Row label="Billing" description="How this account pays.">
-            <PlanRow />
-          </Row>
+        </Section>
+
+        <Section
+          title="Billing"
+          description="Your plan, payments and invoices."
+        >
+          <BillingRows />
         </Section>
 
         <Section title="Preferences" description="Defaults for this browser.">
