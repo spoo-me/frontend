@@ -50,7 +50,7 @@ export function LegalDocPage({ doc }: { doc: LegalDoc }) {
                   </Link>
                 </nav>
                 <header className="mt-6 max-w-3xl lg:mt-0">
-                  <h1 className="text-balance font-semibold text-5xl text-foreground tracking-tight sm:text-6xl lg:text-7xl">
+                  <h1 className="text-balance font-medium text-5xl text-foreground tracking-tight sm:text-6xl lg:text-7xl">
                     {doc.title}
                   </h1>
                   <p className="mt-8 text-base text-muted-foreground">

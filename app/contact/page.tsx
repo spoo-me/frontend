@@ -73,7 +73,7 @@ export default function ContactPage() {
             <div className="grid lg:grid-cols-[1fr_1.2fr] lg:divide-x lg:divide-border/60">
               {/* Left — pitch */}
               <div className="px-5 pt-28 pb-10 sm:px-9 lg:pb-20">
-                <h1 className="text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-5xl">
+                <h1 className="text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
                   Talk to{" "}
                   <span className="font-normal font-serif text-muted-foreground italic">
                     a human.

@@ -126,7 +126,7 @@ export function ConnectedApps() {
 
             {/* Center anchor */}
             <div className={styles.anchor}>
-              <h3 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-5xl">
+              <h3 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-5xl">
                 One core,
                 <br />
                 <span className="font-normal font-serif text-muted-foreground italic">

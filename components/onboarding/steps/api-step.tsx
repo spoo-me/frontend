@@ -114,7 +114,7 @@ export function ApiStep({
 
   return (
     <div className="flex w-full flex-col items-center text-center [--code-surface:var(--card)] dark:[--code-surface:#09090b]">
-      <h1 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+      <h1 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
         {created ? "Your key is ready" : "Get your API key"}
       </h1>
       <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">

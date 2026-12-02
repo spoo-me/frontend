@@ -49,7 +49,7 @@ export function SectionHeading({
         viewport={{ once: true, amount: 0.5 }}
         transition={{ duration: 0.5, delay: 0.05 }}
         className={cn(
-          "text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl",
+          "text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl",
           align === "center" ? "max-w-2xl" : "max-w-3xl"
         )}
       >

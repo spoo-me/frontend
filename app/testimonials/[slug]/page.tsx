@@ -124,7 +124,7 @@ export default async function TestimonialDetailPage({
             <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
               <div className="flex items-baseline gap-3">
                 <span
-                  className="font-semibold text-5xl tracking-tight sm:text-6xl"
+                  className="font-medium text-5xl tracking-tight sm:text-6xl"
                   style={{ color: t.accent }}
                 >
                   {t.metric.value}
@@ -330,7 +330,7 @@ export default async function TestimonialDetailPage({
         {/* CTA */}
         <section className="relative py-24 sm:py-32">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-            <h2 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl">
+            <h2 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl">
               Ship your links the{" "}
               <span className="font-normal font-serif text-muted-foreground italic">
                 spoo way.

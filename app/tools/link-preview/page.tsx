@@ -104,7 +104,7 @@ export default async function LinkPreviewPage() {
         <PageFrame>
           <Section>
             <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-4xl flex-col justify-center px-5 py-16 text-center sm:px-9">
-              <h1 className="text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-5xl">
+              <h1 className="text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
                 Link preview checker
               </h1>
               <p className="mt-4 text-balance text-lg text-muted-foreground">
@@ -119,7 +119,7 @@ export default async function LinkPreviewPage() {
 
           <Section>
             <div className="mx-auto max-w-3xl px-5 py-20 sm:px-9 sm:py-24">
-              <h2 className="font-semibold text-3xl text-foreground tracking-tight">
+              <h2 className="font-medium text-3xl text-foreground tracking-tight">
                 What is a link preview?
               </h2>
               <p className="mt-4 max-w-2xl text-base text-muted-foreground leading-relaxed">
@@ -225,7 +225,7 @@ export default async function LinkPreviewPage() {
 
           <Section>
             <div className="mx-auto max-w-2xl px-5 py-20 text-center sm:px-9">
-              <h2 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+              <h2 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
                 Now watch who{" "}
                 <span className="font-normal font-serif text-muted-foreground italic">
                   clicks.

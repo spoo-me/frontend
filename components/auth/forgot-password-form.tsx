@@ -92,7 +92,7 @@ export function ForgotPasswordForm() {
             <CircleCheck className="size-5 text-live" aria-hidden />
           </div>
           <div className="space-y-2">
-            <h1 className="font-semibold text-2xl text-foreground tracking-tight">
+            <h1 className="font-medium text-2xl text-foreground tracking-tight">
               Password updated
             </h1>
             <p className="text-muted-foreground text-sm leading-relaxed">
@@ -109,7 +109,7 @@ export function ForgotPasswordForm() {
       ) : phase === "reset" ? (
         <motion.div key="reset" {...fade} className="space-y-7">
           <div className="space-y-2 text-center">
-            <h1 className="font-semibold text-2xl text-foreground tracking-tight">
+            <h1 className="font-medium text-2xl text-foreground tracking-tight">
               Check your inbox
             </h1>
             <p className="text-muted-foreground text-sm leading-relaxed">
@@ -229,7 +229,7 @@ export function ForgotPasswordForm() {
       ) : (
         <motion.div key="form" {...fade} className="space-y-7">
           <div className="space-y-2 text-center">
-            <h1 className="font-semibold text-2xl text-foreground tracking-tight">
+            <h1 className="font-medium text-2xl text-foreground tracking-tight">
               Reset your password
             </h1>
             <p className="text-muted-foreground text-sm">

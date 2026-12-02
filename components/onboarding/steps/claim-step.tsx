@@ -145,7 +145,7 @@ export function ClaimStep({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex w-full flex-col items-center text-center">
-      <h1 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+      <h1 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
         {done
           ? claimedCount > 0
             ? "They're in your dashboard"

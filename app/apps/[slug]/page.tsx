@@ -103,7 +103,7 @@ export default async function AppDetailPage({
                 </span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2.5">
-                    <h1 className="font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+                    <h1 className="font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
                       {app.name}
                     </h1>
                     {app.status !== "live" && (

@@ -17,7 +17,7 @@ export function NotLiveYetBody({ from }: { from?: string }) {
 
   return (
     <div className="max-w-xl">
-      <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+      <h1 className="font-medium text-3xl text-foreground tracking-tight">
         This link isn&apos;t live yet.
       </h1>
       <p className="mt-3 text-muted-foreground text-sm">

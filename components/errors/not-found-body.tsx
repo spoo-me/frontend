@@ -108,7 +108,7 @@ export function NotFoundBody({ from }: { from?: string }) {
           </>
         ) : (
           <>
-            <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+            <h1 className="font-medium text-3xl text-foreground tracking-tight">
               This page doesn&apos;t exist.
             </h1>
             <div className="mt-6 min-h-32">

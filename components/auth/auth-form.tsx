@@ -255,7 +255,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       className="space-y-7"
     >
       <div className="space-y-2 text-center">
-        <h1 className="font-semibold text-2xl text-foreground tracking-tight">
+        <h1 className="font-medium text-2xl text-foreground tracking-tight">
           {c.title}
         </h1>
         <p className="text-muted-foreground text-sm">{c.sub}</p>

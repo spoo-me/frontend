@@ -104,7 +104,7 @@ export function RecapStep({
         height={56}
         className="size-14 object-contain drop-shadow-[0_6px_20px_rgba(139,92,246,0.3)]"
       />
-      <h1 className="mt-5 text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+      <h1 className="mt-5 text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
         You&apos;re in
       </h1>
       <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">

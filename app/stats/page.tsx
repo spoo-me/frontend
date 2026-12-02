@@ -26,7 +26,7 @@ export default function StatsLookupPage() {
         <PageFrame>
           <Section caption="Link stats">
             <div className="flex flex-col items-center px-5 pt-28 pb-32 text-center sm:px-9">
-              <h1 className="max-w-2xl text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-5xl">
+              <h1 className="max-w-2xl text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
                 Stats for{" "}
                 <span className="font-normal font-serif text-muted-foreground italic">
                   any short link.

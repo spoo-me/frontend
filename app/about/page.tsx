@@ -77,7 +77,7 @@ export default function AboutPage() {
           <section className="py-16 sm:py-20">
             <div className="mx-auto max-w-4xl px-4 sm:px-6">
               <div className="flex flex-col gap-6 text-base text-muted-foreground leading-relaxed sm:text-lg">
-                <p className="font-semibold text-2xl text-foreground tracking-tight sm:text-3xl">
+                <p className="font-medium text-2xl text-foreground tracking-tight sm:text-3xl">
                   What spoo is.
                 </p>
                 <p>
@@ -101,7 +101,7 @@ export default function AboutPage() {
           <section className="border-border/40 border-y bg-card/20 py-20 sm:py-24">
             <div className="mx-auto max-w-4xl px-4 sm:px-6">
               <div className="flex flex-col gap-6 text-base text-muted-foreground leading-relaxed sm:text-lg">
-                <p className="font-semibold text-2xl text-foreground tracking-tight sm:text-3xl">
+                <p className="font-medium text-2xl text-foreground tracking-tight sm:text-3xl">
                   Why it exists.
                 </p>
                 <p>
@@ -156,7 +156,7 @@ export default function AboutPage() {
           {/* Who builds it */}
           <section className="py-20 sm:py-24">
             <div className="mx-auto max-w-4xl px-4 sm:px-6">
-              <h2 className="font-semibold text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl">
+              <h2 className="font-medium text-3xl text-foreground tracking-tight sm:text-4xl md:text-5xl">
                 Built by{" "}
                 <span className="font-normal font-serif text-muted-foreground italic">
                   one person.

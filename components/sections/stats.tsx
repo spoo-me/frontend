@@ -85,7 +85,7 @@ export function Stats() {
 
             <div className="relative">
               <div className="flex items-baseline gap-2">
-                <span className="font-semibold text-7xl text-foreground tabular-nums tracking-tight sm:text-8xl">
+                <span className="font-medium text-7xl text-foreground tabular-nums tracking-tight sm:text-8xl">
                   <NumberTicker
                     value={stats.clicks / 1_000_000}
                     className="text-foreground"
@@ -109,7 +109,7 @@ export function Stats() {
             {supporting.map((item, i) => {
               const numberBlock = (
                 <div className="flex items-baseline">
-                  <span className="font-semibold text-6xl text-foreground tabular-nums leading-none tracking-tight sm:text-7xl">
+                  <span className="font-medium text-6xl text-foreground tabular-nums leading-none tracking-tight sm:text-7xl">
                     <NumberTicker
                       value={item.value}
                       decimalPlaces={item.decimals ?? 0}

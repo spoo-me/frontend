@@ -44,7 +44,7 @@ export default function ToolsPage() {
         <PageFrame>
           <Section caption="Free tools">
             <div className="px-5 pt-24 pb-16 sm:px-9 sm:pt-28">
-              <h1 className="text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-5xl">
+              <h1 className="text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
                 Tools for{" "}
                 <span className="font-normal font-serif text-muted-foreground italic">
                   working with links.

@@ -20,7 +20,7 @@ typography:
   display:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(2.25rem, 1rem + 5vw, 4.5rem)"
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.1
     letterSpacing: "-0.025em"
   serif-accent:
@@ -29,7 +29,7 @@ typography:
   headline:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.5rem"
-    fontWeight: 600
+    fontWeight: 500
     letterSpacing: "-0.015em"
   body:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
@@ -128,8 +128,8 @@ A monochrome instrument field with two locked signal hues; nothing else may carr
 **Character:** One geometric-precise sans doing nearly all the work, with a single romantic interruption — an Instrument Serif italic phrase set muted inside a bold headline. Confident without shouting; the serif keeps it approachable.
 
 ### Hierarchy
-- **Display** (600, clamp ~2.25rem→4.5rem across breakpoints, tight tracking −0.025em, `text-balance`): hero headlines. The signature move is a muted Instrument Serif italic span inside the semibold Geist line ("The link platform with *analytics worth paying for.*").
-- **Headline** (600, 1.5rem, −0.015em): section and article headings.
+- **Display** (500, clamp ~2.25rem→4.5rem across breakpoints, tight tracking −0.025em, `text-balance`): hero headlines. The signature move is a muted Instrument Serif italic span inside the medium Geist line ("The link platform with *analytics worth paying for.*").
+- **Headline** (500, 1.5rem, −0.015em): section and article headings.
 - **Body** (400, 1rem–1.125rem, 1.6–1.8 line-height): muted-ink paragraphs, max ~65ch (`max-w-xl` in heroes).
 - **Label** (500, 11px, +0.16em, UPPERCASE, Geist Mono): the `label-mono` utility — the one way small caps labels are set, everywhere.
 - **Dense** (400, 13px): code samples and data-dense demo panels only; never running body copy.
