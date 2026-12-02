@@ -47,11 +47,18 @@ import { TAG_ICON_KEYS } from "@/lib/api/tags"
 
 const MOCK = process.env.SPOO_MOCK === "1"
 
-type MockPlan = "free" | "pro" | "grace" | "past_due" | "cancel_at_period_end"
+type MockPlan =
+  | "free"
+  | "pro"
+  | "prepaid"
+  | "grace"
+  | "past_due"
+  | "cancel_at_period_end"
 
 const PLAN_STATUS: Record<MockPlan, string | null> = {
   free: null,
   pro: "active",
+  prepaid: "active",
   grace: "grace",
   past_due: "past_due",
   cancel_at_period_end: "cancel_at_period_end",
@@ -87,7 +94,9 @@ function entitlementsBody(s: MockState) {
   const until =
     s.plan === "free"
       ? null
-      : new Date(Date.now() + 12 * 86_400_000).toISOString()
+      : new Date(
+          Date.now() + (s.plan === "prepaid" ? 335 : 12) * 86_400_000
+        ).toISOString()
   return {
     version: s.entitlementsVersion,
     plan: {
@@ -96,6 +105,12 @@ function entitlementsBody(s: MockState) {
       until,
       founding: pro,
       renews: s.plan === "pro",
+      kind:
+        s.plan === "free"
+          ? null
+          : s.plan === "prepaid"
+            ? "prepaid"
+            : "recurring",
     },
     features,
     limits,

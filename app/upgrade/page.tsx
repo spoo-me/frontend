@@ -36,7 +36,9 @@ export default function UpgradePage() {
   const returnTo = safeReturnPath(params.get("return"))
   const { entitlements } = useEntitlements()
   const plans = useQuery({ queryKey: ["plans"], queryFn: getPlans })
-  const [cadence, setCadence] = React.useState<Cadence>("year")
+  const [picked, setPicked] = React.useState<Cadence>(
+    params.get("cadence") === "monthly" ? "monthly" : "year"
+  )
   const [busy, setBusy] = React.useState(false)
 
   React.useEffect(() => {
@@ -47,6 +49,16 @@ export default function UpgradePage() {
   const isPro =
     entitlements?.plan.name === "pro" && entitlements.plan.status !== "grace"
   const isFree = entitlements?.plan.name === "free"
+  const kind = entitlements?.plan.kind
+  const status = entitlements?.plan.status
+  const yearOnly =
+    isPro &&
+    (kind === "recurring" || kind === "prepaid") &&
+    (status === "active" || status === "cancel_at_period_end")
+  const cadence: Cadence = yearOnly ? "year" : picked
+  const setCadence = (next: Cadence) => {
+    if (!yearOnly) setPicked(next)
+  }
 
   async function checkout() {
     if (busy) return
@@ -116,7 +128,26 @@ export default function UpgradePage() {
             : undefined
         }
         proAction={
-          isPro ? (
+          yearOnly ? (
+            <div className="flex flex-col gap-3">
+              <Button
+                className="w-full"
+                disabled={busy || !plans.data?.prices.year}
+                onClick={checkout}
+              >
+                {busy && <LoaderCircle className="size-3.5 animate-spin" />}
+                Pay for a year
+              </Button>
+              <p className="text-[13px] text-muted-foreground">
+                {kind === "recurring" && status === "active"
+                  ? "Starts when this month ends. Your monthly subscription is cancelled then."
+                  : kind === "recurring"
+                    ? "Starts when this month ends."
+                    : "Starts when your current term ends."}
+              </p>
+              <PortalButton>Manage billing</PortalButton>
+            </div>
+          ) : isPro ? (
             <PortalButton>Manage billing</PortalButton>
           ) : (
             <Button

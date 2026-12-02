@@ -825,7 +825,7 @@ export default function SettingsPage() {
               </Tooltip>
             )}
           </Row>
-          <Row label="Plan" description="What this account is on.">
+          <Row label="Billing" description="How this account pays.">
             <PlanRow />
           </Row>
         </Section>

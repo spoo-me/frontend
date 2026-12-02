@@ -21,6 +21,8 @@ export type PlanBlock = {
   founding: boolean
   /** True when the term renews on its own at `until`; false when it ends there. */
   renews: boolean
+  /** recurring is a monthly subscription, prepaid a one-time year; null without a subscription. */
+  kind: "recurring" | "prepaid" | null
 }
 
 export type LimitBlock = { max: number; used: number | null }
