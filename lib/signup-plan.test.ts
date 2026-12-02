@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { planFromSearch, stashSignupPlan, takeSignupPlan } from "./signup-plan"
+import {
+  peekSignupPlan,
+  planFromSearch,
+  stashSignupPlan,
+  takeSignupPlan,
+} from "./signup-plan"
 
 function fakeStore() {
   const m = new Map<string, string>()
@@ -23,6 +28,14 @@ describe("signup plan stash", () => {
     stashSignupPlan("pro", store)
     expect(takeSignupPlan(store)).toBe("pro")
     expect(takeSignupPlan(store)).toBeNull()
+  })
+
+  it("peeks without consuming the choice", () => {
+    const store = fakeStore()
+    stashSignupPlan("pro", store)
+    expect(peekSignupPlan(store)).toBe("pro")
+    expect(takeSignupPlan(store)).toBe("pro")
+    expect(peekSignupPlan(store)).toBeNull()
   })
 
   it("stashes nothing for a plain signup", () => {

@@ -110,7 +110,7 @@ export function PricingTiers() {
   )
 }
 
-function Tier({
+export function Tier({
   id,
   name,
   tagline,

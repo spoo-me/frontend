@@ -98,7 +98,7 @@ export function AppsStep({ onDone }: { onDone: () => void }) {
       </div>
 
       <p className="label-mono mt-6 text-[10px] text-muted-foreground/60">
-        one sign-in connects them all — nothing to configure
+        One sign-in connects them all, nothing to configure.
       </p>
 
       <div className="mt-10 flex flex-col items-center gap-3">

@@ -17,6 +17,7 @@ export type OnboardingStep =
   | "domain"
   | "claim"
   | "apps"
+  | "plan"
   | "recap"
 
 export const STEP_ROUTES: Record<OnboardingStep, string> = {
@@ -27,6 +28,7 @@ export const STEP_ROUTES: Record<OnboardingStep, string> = {
   domain: "/onboarding/domain",
   claim: "/onboarding/claim",
   apps: "/onboarding/apps",
+  plan: "/onboarding/plan",
   recap: "/onboarding/recap",
 }
 

@@ -22,6 +22,17 @@ export function stashSignupPlan(
   }
 }
 
+/** Read without clearing: onboarding skips the plan step for a Pro pick. */
+export function peekSignupPlan(
+  store: PlanStore = window.sessionStorage
+): "pro" | null {
+  try {
+    return store.getItem(KEY) === "pro" ? "pro" : null
+  } catch {
+    return null
+  }
+}
+
 /** Read and clear, so one signup honours the choice exactly once. */
 export function takeSignupPlan(
   store: PlanStore = window.sessionStorage
