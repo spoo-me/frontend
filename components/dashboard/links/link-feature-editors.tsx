@@ -363,7 +363,7 @@ function Field({
 }
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="label-mono text-muted-foreground/60">{children}</div>
+  return <div className="font-medium text-foreground text-sm">{children}</div>
 }
 
 /** In-input restore affordance: copies the destination's fetched value
@@ -525,15 +525,6 @@ export function GeoRulesEditor({
           country, up to 50; everyone else follows the destination.
         </InfoHint>
       </span>
-      <p
-        className={cn(
-          "text-[13px]",
-          problem ? "text-destructive" : "text-muted-foreground/70"
-        )}
-      >
-        {problem ??
-          "Visitors from a matched country are redirected to its URL instead of the destination."}
-      </p>
       {rules.map((rule, i) => (
         <div key={i} className="flex items-center gap-1.5">
           <CountrySelect
@@ -581,6 +572,15 @@ export function GeoRulesEditor({
         <Plus data-icon="inline-start" />
         Add country rule
       </Button>
+      <p
+        className={cn(
+          "text-[13px]",
+          problem ? "text-destructive" : "text-muted-foreground/70"
+        )}
+      >
+        {problem ??
+          "Visitors from a matched country are redirected to its URL instead of the destination."}
+      </p>
     </div>
   )
 }
@@ -605,18 +605,6 @@ export function VariantsEditor({
           destination keeps whatever the weights leave over.
         </InfoHint>
       </span>
-      <p
-        className={cn(
-          "text-[13px]",
-          total > 100 ? "text-destructive" : "text-muted-foreground/70"
-        )}
-      >
-        {total > 100
-          ? `Variant weights add up to ${total}%. Keep the total at 100% or less.`
-          : total > 0
-            ? `Variants take ${total}% of traffic; the destination keeps ${100 - total}%. Stats stay per-variant.`
-            : "Each variant takes its weight in traffic; the destination keeps the rest. Stats stay per-variant."}
-      </p>
       {variants.map((variant, i) => (
         <div key={i} className="flex items-center gap-1.5">
           <Input
@@ -683,6 +671,18 @@ export function VariantsEditor({
         <Plus data-icon="inline-start" />
         Add variant
       </Button>
+      <p
+        className={cn(
+          "text-[13px]",
+          total > 100 ? "text-destructive" : "text-muted-foreground/70"
+        )}
+      >
+        {total > 100
+          ? `Variant weights add up to ${total}%. Keep the total at 100% or less.`
+          : total > 0
+            ? `Variants take ${total}% of traffic; the destination keeps ${100 - total}%. Stats stay per-variant.`
+            : "Each variant takes its weight in traffic; the destination keeps the rest. Stats stay per-variant."}
+      </p>
     </div>
   )
 }

@@ -241,10 +241,11 @@ export default function DeveloperPage() {
             Scoped keys for the spoo.me API. Keys are shown once, at creation.
           </p>
         </div>
-        <Limited limit="api_keys_max" onAdd={() => setCreateOpen(true)}>
-          <Plus data-icon="inline-start" />
-          New key
-        </Limited>
+        {items.length > 0 && (
+          <Limited limit="api_keys_max" onAdd={() => setCreateOpen(true)}>
+            New key
+          </Limited>
+        )}
       </div>
 
       <Panel className="mt-6">

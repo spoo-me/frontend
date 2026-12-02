@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ChevronRight, Globe, Plus } from "lucide-react"
+import { ChevronRight, Globe } from "lucide-react"
 import { motion } from "motion/react"
 import { toast } from "sonner"
 
@@ -81,14 +81,15 @@ export default function DomainsPage() {
             Serve short links from your own domain, with per-domain routing.
           </p>
         </div>
-        <Limited
-          limit="custom_domains_max"
-          feature="custom_domains"
-          onAdd={() => setAddOpen(true)}
-        >
-          <Plus data-icon="inline-start" />
-          Add domain
-        </Limited>
+        {items.length > 0 && (
+          <Limited
+            limit="custom_domains_max"
+            feature="custom_domains"
+            onAdd={() => setAddOpen(true)}
+          >
+            Add domain
+          </Limited>
+        )}
       </div>
 
       <Panel className="mt-6">
@@ -107,7 +108,6 @@ export default function DomainsPage() {
               feature="custom_domains"
               onAdd={() => setAddOpen(true)}
             >
-              <Plus data-icon="inline-start" />
               Add your first domain
             </Limited>
           </div>

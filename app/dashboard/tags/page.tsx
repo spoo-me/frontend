@@ -79,10 +79,12 @@ export default function TagsPage() {
             colour and an icon.
           </p>
         </div>
-        <Button onClick={openNew}>
-          <Plus data-icon="inline-start" />
-          New tag
-        </Button>
+        {items.length > 0 && (
+          <Button onClick={openNew}>
+            <Plus data-icon="inline-start" />
+            New tag
+          </Button>
+        )}
       </div>
 
       {items.length > 8 && (

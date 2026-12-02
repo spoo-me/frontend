@@ -1,13 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { CalendarDays, Check } from "lucide-react"
+import { CalendarDays, Check, Crown } from "lucide-react"
 import type { DateRange } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { useLimit } from "@/hooks/use-entitlements"
 import { Button } from "@/components/ui/button"
-import { ProMark } from "@/components/plan/pro-mark"
+import { PRO_BUTTON, ProMark } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import { Calendar } from "@/components/ui/calendar"
 import { Input } from "@/components/ui/input"
@@ -314,9 +314,10 @@ export function TimeRangePicker({
             <Button
               onClick={apply}
               disabled={!effective || effective.from >= effective.to}
+              className={cn(gated && PRO_BUTTON)}
             >
+              {gated && <Crown data-icon="inline-start" />}
               Apply
-              {gated && <ProMark onPrimary />}
             </Button>
           </span>
         </div>

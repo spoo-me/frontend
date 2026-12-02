@@ -1,13 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { Crown, Plus } from "lucide-react"
 
 import type { FeatureName, LimitName } from "@/lib/api"
 import { LIMIT_COPY } from "@/lib/entitlements/copy"
-import { useFeature, useLimit } from "@/hooks/use-entitlements"
+import { useEntitlements, useFeature, useLimit } from "@/hooks/use-entitlements"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { ProMark } from "./pro-mark"
+import { PRO_BUTTON } from "./pro-mark"
 import { UpsellDialog, type UpsellTrigger } from "./upsell-dialog"
 
 /** A counted resource: `used / max` in muted mono next to the heading. A
@@ -37,8 +38,8 @@ export function LimitCounter({
 
 /**
  * The add button of a counted resource. Never disabled: at the limit, or
- * while the feature itself is locked, it carries the Pro mark and opens the
- * upsell instead of adding.
+ * while the feature itself is locked, it turns into the Pro button and leads
+ * to /upgrade instead of adding.
  */
 export function Limited({
   limit,
@@ -61,15 +62,21 @@ export function Limited({
     feature && locked
       ? { kind: "features", features: [feature] }
       : { kind: "limit", limit }
+  const { entitlements } = useEntitlements()
   const gated = (feature !== undefined && locked) || view.atLimit
+  const upsell = gated && entitlements?.plan.name !== "pro"
   return (
     <>
       <Button
-        className={className}
+        className={cn(className, upsell && PRO_BUTTON)}
         onClick={gated ? () => setOpen(true) : onAdd}
       >
+        {upsell ? (
+          <Crown data-icon="inline-start" />
+        ) : (
+          <Plus data-icon="inline-start" />
+        )}
         {children}
-        {gated && <ProMark onPrimary />}
       </Button>
       <UpsellDialog trigger={trigger} open={open} onOpenChange={setOpen} />
     </>

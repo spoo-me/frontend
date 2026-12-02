@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
+  Crown,
   Check,
   ChevronDown,
   CircleAlert,
@@ -38,7 +39,7 @@ import { useFeature } from "@/hooks/use-features"
 import { useProGate } from "@/hooks/use-pro-gate"
 import { stashDraft, takeLinkDraft } from "@/lib/entitlements/draft-stash"
 import { Velvet } from "@/components/shared/velvet"
-import { FeatureMark, ProMark } from "@/components/plan/pro-mark"
+import { FeatureMark, PRO_BUTTON } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import { Button } from "@/components/ui/button"
 import {
@@ -1272,9 +1273,9 @@ export function LinkSettingsForm({
           {save.isPending ? "Saving…" : (saveBlocker ?? "Unsaved changes")}
         </span>
         {blocked.length ? (
-          <Button onClick={() => setUpsellOpen(true)}>
+          <Button onClick={() => setUpsellOpen(true)} className={PRO_BUTTON}>
+            <Crown data-icon="inline-start" />
             Save with Pro
-            <ProMark onPrimary />
           </Button>
         ) : (
           <Button disabled={!canSave} onClick={() => setConfirmOpen(true)}>

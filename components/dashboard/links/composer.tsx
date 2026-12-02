@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { motion } from "motion/react"
 import {
+  Globe,
+  Crown,
   CalendarClock,
   Check,
   ChevronDown,
@@ -39,7 +41,7 @@ import { useFeature } from "@/hooks/use-features"
 import { useProGate } from "@/hooks/use-pro-gate"
 import { stashDraft, takeComposerDraft } from "@/lib/entitlements/draft-stash"
 import { Velvet } from "@/components/shared/velvet"
-import { FeatureMark, ProMark } from "@/components/plan/pro-mark"
+import { FeatureMark, ProMark, PRO_BUTTON } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import { cn } from "@/lib/utils"
 import { CLICK_CAP_PROBLEM, CLICK_CAP_RE } from "@/lib/validation"
@@ -805,10 +807,13 @@ export function LinkComposer() {
     <Field
       label="After expiry"
       labelHint={
-        <InfoHint label="Where visitors land after expiry">
-          Anyone who opens the link once it has ended, by date or by click
-          count, is sent here. Blank shows an ended page.
-        </InfoHint>
+        <>
+          <FeatureMark feature="expired_fallback" />
+          <InfoHint label="Where visitors land after expiry">
+            Anyone who opens the link once it has ended, by date or by click
+            count, is sent here. Blank shows an ended page.
+          </InfoHint>
+        </>
       }
       error={fallbackProblem}
     >
@@ -846,10 +851,14 @@ export function LinkComposer() {
     <Field
       label="Goes live"
       labelHint={
-        <InfoHint label="How scheduling works">
-          The link is hidden until this moment, in your timezone. Early visitors
-          see a not-yet-live page, or the address you set under Until then.
-        </InfoHint>
+        <>
+          <FeatureMark feature="link_scheduling" />
+          <InfoHint label="How scheduling works">
+            The link is hidden until this moment, in your timezone. Early
+            visitors see a not-yet-live page, or the address you set under Until
+            then.
+          </InfoHint>
+        </>
       }
       error={startPassed}
     >
@@ -894,37 +903,20 @@ export function LinkComposer() {
       {maxClicksField}
     </div>
   )
-  // One grammar per zone: mono label, the Pro mark beside it when the zone
-  // is paid, then the two-column grid.
-  const zone = (label: string, feature?: FeatureName) => (
-    <span className="flex items-center gap-1.5">
-      <SectionLabel>{label}</SectionLabel>
-      {feature && <FeatureMark feature={feature} />}
-    </span>
-  )
   const lifetimePanel = (
     <div className="space-y-6">
       {showScheduling && (
         <Velvet feature="link_scheduling">
-          <div className="space-y-3">
-            {zone("Starts", "link_scheduling")}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {goesLiveField}
-              {untilThenField}
-            </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {goesLiveField}
+            {untilThenField}
           </div>
         </Velvet>
       )}
-      <div className="space-y-3">
-        {zone("Ends")}
-        {endsPair}
-      </div>
+      {endsPair}
       <Velvet feature="expired_fallback">
-        <div className="space-y-3">
-          {zone("After the end", "expired_fallback")}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {afterExpiryField}
-          </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {afterExpiryField}
         </div>
       </Velvet>
     </div>
@@ -1017,8 +1009,8 @@ export function LinkComposer() {
                     spellCheck={false}
                     autoComplete="off"
                     autoFocus
-                    rows={1}
-                    className="field-sizing-content max-h-32 min-h-9 resize-none font-mono text-[13px] leading-5"
+                    rows={3}
+                    className="field-sizing-content max-h-40 min-h-20 resize-none font-mono text-[13px] leading-5"
                   />
                 </Field>
 
@@ -1035,55 +1027,53 @@ export function LinkComposer() {
                   hint={aliasHint}
                 >
                   <div className="flex items-center gap-1.5">
-                    {/* One address, one border: domain segment, slash, alias. */}
-                    <div className="flex h-9 min-w-0 flex-1 items-stretch rounded-lg border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
-                      {showDomains ? (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              aria-label="Choose a domain"
-                              className="flex shrink-0 items-center gap-1.5 rounded-l-[7px] border-input border-r bg-muted/40 px-2.5 font-mono text-foreground text-xs outline-none transition-colors duration-150 hover:bg-accent/40 focus-visible:bg-accent/40"
-                            >
-                              {domain}
-                              <ChevronDown className="size-3.5 text-muted-foreground" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="start"
-                            className="min-w-44"
-                          >
-                            {activeDomains.map((d) => (
-                              <DropdownMenuItem
-                                key={d}
-                                onSelect={() => {
-                                  optionUse.note("domain", d !== "spoo.me")
-                                  setDomain(d)
-                                }}
-                              >
-                                <span className="font-mono text-xs">{d}</span>
-                                {d === domain && (
-                                  <Check className="ml-auto size-3.5" />
-                                )}
-                              </DropdownMenuItem>
-                            ))}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              onSelect={() => {
-                                setOpen(false)
-                                router.push("/dashboard/domains")
-                              }}
-                            >
-                              <Plus className="size-3.5" />
-                              <span className="text-xs">Connect a domain</span>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      ) : (
-                        <span className="flex shrink-0 items-center rounded-l-[7px] border-input border-r bg-muted/40 px-2.5 font-mono text-foreground text-xs">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label="Choose a domain"
+                          className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-input bg-transparent px-3 font-medium font-mono text-[13px] text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted dark:bg-input/30"
+                        >
+                          <Globe className="size-4 text-muted-foreground" />
                           {domain}
-                        </span>
-                      )}
+                          <ChevronDown className="size-3.5 text-muted-foreground" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="min-w-56">
+                        {activeDomains.map((d) => (
+                          <DropdownMenuItem
+                            key={d}
+                            onSelect={() => {
+                              optionUse.note("domain", d !== "spoo.me")
+                              setDomain(d)
+                            }}
+                          >
+                            <span className="font-mono text-xs">{d}</span>
+                            {d === domain && (
+                              <Check className="ml-auto size-3.5" />
+                            )}
+                          </DropdownMenuItem>
+                        ))}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setOpen(false)
+                            router.push(
+                              showDomains
+                                ? "/dashboard/domains"
+                                : "/upgrade?from=custom_domains&return=%2Fdashboard%2Flinks"
+                            )
+                          }}
+                        >
+                          <Plus className="size-3.5" />
+                          <span className="text-[13px]">
+                            Use your own domain
+                          </span>
+                          {!showDomains && <ProMark className="ml-auto" />}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <div className="flex h-9 min-w-0 flex-1 items-stretch rounded-lg border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
                       <div className="relative min-w-0 flex-1">
                         <Input
                           value={alias}
@@ -1223,14 +1213,14 @@ export function LinkComposer() {
                 <div className="divide-y divide-border/60 rounded-xl border border-border/60">
                   <label className="flex cursor-pointer items-center justify-between px-3.5 py-3">
                     <span>
-                      <span className="flex items-center gap-1.5 font-medium text-foreground text-xs">
+                      <span className="flex items-center gap-1.5 font-medium text-foreground text-sm">
                         Block bots
                         <InfoHint label="What blocking bots does">
                           Crawlers and preview bots get an interstitial page;
                           human visitors redirect normally.
                         </InfoHint>
                       </span>
-                      <span className="text-muted-foreground/70 text-xs">
+                      <span className="block text-[13px] text-muted-foreground/70">
                         Crawlers get a preview page instead of the redirect.
                       </span>
                     </span>
@@ -1244,14 +1234,14 @@ export function LinkComposer() {
                   </label>
                   <label className="flex cursor-pointer items-center justify-between px-3.5 py-3">
                     <span>
-                      <span className="flex items-center gap-1.5 font-medium text-foreground text-xs">
+                      <span className="flex items-center gap-1.5 font-medium text-foreground text-sm">
                         Private stats
                         <InfoHint label="What private stats does">
                           Turns off the public stats page for this link;
                           analytics stay visible to you alone.
                         </InfoHint>
                       </span>
-                      <span className="text-muted-foreground/70 text-xs">
+                      <span className="block text-[13px] text-muted-foreground/70">
                         Only you can see this link&apos;s analytics.
                       </span>
                     </span>
@@ -1321,8 +1311,8 @@ export function LinkComposer() {
                         </InfoHint>
                       </span>
                       {metaMirroring && (
-                        <span className="label-mono text-[10px] text-muted-foreground/40">
-                          fetched from destination
+                        <span className="text-[13px] text-muted-foreground/70">
+                          Fetched from destination
                         </span>
                       )}
                     </div>
@@ -1367,9 +1357,9 @@ export function LinkComposer() {
             Cancel
           </Button>
           {blocked.length ? (
-            <Button onClick={submit}>
+            <Button onClick={submit} className={PRO_BUTTON}>
+              <Crown data-icon="inline-start" />
               Create with Pro
-              <ProMark onPrimary />
             </Button>
           ) : (
             <Button disabled={!canCreate} onClick={submit}>

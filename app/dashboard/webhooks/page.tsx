@@ -248,13 +248,14 @@ export default function WebhooksPage() {
             Signed event deliveries for your account&apos;s events.
           </p>
         </div>
-        <Limited
-          limit="webhook_endpoints_max"
-          onAdd={() => setCreateOpen(true)}
-        >
-          <Plus data-icon="inline-start" />
-          New endpoint
-        </Limited>
+        {items.length > 0 && (
+          <Limited
+            limit="webhook_endpoints_max"
+            onAdd={() => setCreateOpen(true)}
+          >
+            New endpoint
+          </Limited>
+        )}
       </div>
 
       <Panel className="mt-6">
