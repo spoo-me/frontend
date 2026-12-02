@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { ProMark } from "./pro-mark"
+import { PRO_TOUR_ART, ProTourArt } from "./pro-tour-art"
 
 /**
  * The Pro tour: shown once, the first time the plan is active and the
@@ -37,7 +38,7 @@ import { ProMark } from "./pro-mark"
  * into the real control. There is no trial; "try it" means guided steps.
  */
 type Step = {
-  group: FeatureCopyGroup
+  group: keyof typeof PRO_TOUR_ART
   title: string
   body: string
   tryHref: string
@@ -140,7 +141,8 @@ export function ProTour() {
   const last = index >= unlocked.length - 1
   return (
     <Dialog open onOpenChange={(open) => !open && void finish("dismissed")}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="pt-12 sm:max-w-md">
+        <ProTourArt group={step.group} />
         <DialogHeader>
           <span className="flex items-center gap-2">
             <ProMark />
@@ -165,9 +167,16 @@ export function ProTour() {
           ))}
         </div>
         <div className="flex items-center justify-between gap-2 pt-2">
-          <Button variant="ghost" onClick={() => void finish("dismissed")}>
-            Skip tour
-          </Button>
+          {index === 0 ? (
+            <Button variant="ghost" onClick={() => void finish("dismissed")}>
+              Skip tour
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => setIndex((i) => i - 1)}>
+              <ArrowLeft className="size-3.5" />
+              Back
+            </Button>
+          )}
           <div className="flex items-center gap-2">
             <Button variant="outline" asChild>
               <Link
