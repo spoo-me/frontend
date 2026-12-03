@@ -270,30 +270,35 @@ function Bars({
                   hover === i && "bg-foreground/[0.04]"
                 )}
               >
-                {bk.bots > 0 && (
-                  <span
-                    className={cn(
-                      "w-full rounded-t-[2px] transition-colors duration-150",
-                      on || !dimmed
-                        ? "bg-foreground/20"
-                        : "bg-foreground/[0.07]"
+                {bk.total > 0 && (
+                  <div
+                    className="flex w-full flex-col overflow-hidden rounded-t-[5px] [corner-shape:squircle]"
+                    style={{ height: `${(bk.total / peak) * 100}%` }}
+                  >
+                    {bk.bots > 0 && (
+                      <span
+                        className={cn(
+                          "w-full shrink-0 transition-colors duration-150",
+                          on || !dimmed
+                            ? "bg-foreground/20"
+                            : "bg-foreground/[0.07]"
+                        )}
+                        style={{ height: `${(bk.bots / bk.total) * 100}%` }}
+                      />
                     )}
-                    style={{ height: `${(bk.bots / peak) * 100}%` }}
-                  />
-                )}
-                {humans > 0 && (
-                  <span
-                    className={cn(
-                      "w-full transition-colors duration-150",
-                      bk.bots === 0 && "rounded-t-[2px]",
-                      on || !dimmed
-                        ? hover === i
-                          ? "bg-foreground"
-                          : "bg-foreground/85"
-                        : "bg-foreground/15"
+                    {humans > 0 && (
+                      <span
+                        className={cn(
+                          "w-full flex-1 transition-colors duration-150",
+                          on || !dimmed
+                            ? hover === i
+                              ? "bg-foreground"
+                              : "bg-foreground/85"
+                            : "bg-foreground/15"
+                        )}
+                      />
                     )}
-                    style={{ height: `${(humans / peak) * 100}%` }}
-                  />
+                  </div>
                 )}
               </div>
             )
