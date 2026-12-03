@@ -54,6 +54,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { PageHeader } from "@/components/dashboard/page-header"
 
 /** Grants → catalogue entries, so connected rows share the brand tiles and
  *  already-connected apps drop out of the catalogue below. */
@@ -292,13 +293,10 @@ export default function AppsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-8">
-      <span className="label-mono text-muted-foreground/60">Apps</span>
-      <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
-        Connected apps
-      </h1>
-      <p className="mt-1 text-muted-foreground text-sm">
-        Devices and integrations with access to your account.
-      </p>
+      <PageHeader
+        title="Apps"
+        description="Devices and integrations with access to your account."
+      />
 
       <Panel className="mt-6">
         {grants.isPending ? (

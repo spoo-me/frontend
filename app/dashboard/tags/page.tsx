@@ -32,6 +32,7 @@ import {
   TagDialog,
   TAGS_QUERY_KEY,
 } from "@/components/dashboard/tags/tag-dialog"
+import { PageHeader } from "@/components/dashboard/page-header"
 
 export default function TagsPage() {
   const tags = useTags()
@@ -68,24 +69,18 @@ export default function TagsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <div className="flex items-center justify-between">
-        <div>
-          <span className="label-mono text-muted-foreground/60">Tags</span>
-          <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
-            Tags
-          </h1>
-          <p className="mt-1 text-muted-foreground text-sm">
-            Group links for filtering, bulk edits and analytics. A tag is one
-            colour and an icon.
-          </p>
-        </div>
-        {items.length > 0 && (
-          <Button onClick={openNew}>
-            <Plus data-icon="inline-start" />
-            New tag
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Tags"
+        description="Group links for filtering, bulk edits and analytics. A tag is one colour and an icon."
+        action={
+          items.length > 0 && (
+            <Button onClick={openNew}>
+              <Plus data-icon="inline-start" />
+              New tag
+            </Button>
+          )
+        }
+      />
 
       {items.length > 8 && (
         <div className="relative mt-6 max-w-xs">

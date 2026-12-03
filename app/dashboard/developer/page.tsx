@@ -53,6 +53,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { PageHeader } from "@/components/dashboard/page-header"
 
 /** Superuser scope: implies everything, so picking it locks the rest. */
 const ADMIN_SCOPE = "admin:all"
@@ -231,22 +232,17 @@ export default function DeveloperPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <span className="label-mono text-muted-foreground/60">Developer</span>
-          <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
-            API keys
-          </h1>
-          <p className="mt-1 text-muted-foreground text-sm">
-            Scoped keys for the spoo.me API. Keys are shown once, at creation.
-          </p>
-        </div>
-        {items.length > 0 && (
-          <Limited limit="api_keys_max" onAdd={() => setCreateOpen(true)}>
-            New key
-          </Limited>
-        )}
-      </div>
+      <PageHeader
+        title="API keys"
+        description="Scoped keys for the spoo.me API. Keys are shown once, at creation."
+        action={
+          items.length > 0 && (
+            <Limited limit="api_keys_max" onAdd={() => setCreateOpen(true)}>
+              New key
+            </Limited>
+          )
+        }
+      />
 
       <Panel className="mt-6">
         {keys.isPending ? (

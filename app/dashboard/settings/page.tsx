@@ -68,6 +68,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { PageHeader } from "@/components/dashboard/page-header"
 
 const PROVIDER_LABELS: Record<OAuthProviderName, string> = {
   google: "Google",
@@ -768,10 +769,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-12">
-      <span className="label-mono text-muted-foreground/60">Settings</span>
-      <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
-        Account
-      </h1>
+      <PageHeader title="Settings" />
 
       <div className="mt-10 divide-y divide-border/50">
         <Section title="Profile" description="How your account appears.">

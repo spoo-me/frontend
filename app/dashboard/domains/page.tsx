@@ -24,8 +24,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Panel } from "@/components/dashboard/section"
-import { LimitCounter, Limited } from "@/components/plan/limited"
+import { Limited } from "@/components/plan/limited"
 import { StatusPill } from "@/components/dashboard/status-pill"
+import { PageHeader } from "@/components/dashboard/page-header"
 
 export default function DomainsPage() {
   const router = useRouter()
@@ -68,29 +69,21 @@ export default function DomainsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <div className="flex items-start justify-between">
-        <div>
-          <span className="flex items-center gap-3">
-            <span className="label-mono text-muted-foreground/60">Domains</span>
-            <LimitCounter limit="custom_domains_max" />
-          </span>
-          <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
-            Custom domains
-          </h1>
-          <p className="mt-1 text-muted-foreground text-sm">
-            Serve short links from your own domain, with per-domain routing.
-          </p>
-        </div>
-        {items.length > 0 && (
-          <Limited
-            limit="custom_domains_max"
-            feature="custom_domains"
-            onAdd={() => setAddOpen(true)}
-          >
-            Add domain
-          </Limited>
-        )}
-      </div>
+      <PageHeader
+        title="Domains"
+        description="Serve short links from your own domain, with per-domain routing."
+        action={
+          items.length > 0 && (
+            <Limited
+              limit="custom_domains_max"
+              feature="custom_domains"
+              onAdd={() => setAddOpen(true)}
+            >
+              Add domain
+            </Limited>
+          )
+        }
+      />
 
       <Panel className="mt-6">
         {domainsEnabled && domains.isPending ? (

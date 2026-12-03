@@ -24,7 +24,7 @@ import {
 import { formatWhen } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useFeatureGuard } from "@/hooks/use-features"
-import { LimitCounter, Limited } from "@/components/plan/limited"
+import { Limited } from "@/components/plan/limited"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Panel } from "@/components/dashboard/section"
 import { EndpointDialog } from "@/components/dashboard/webhooks/endpoint-dialog"
+import { PageHeader } from "@/components/dashboard/page-header"
 
 function hostOf(url: string) {
   try {
@@ -233,30 +234,20 @@ export default function WebhooksPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-8">
-      <div className="flex items-start justify-between">
-        <div>
-          <span className="flex items-center gap-3">
-            <span className="label-mono text-muted-foreground/60">
-              Webhooks
-            </span>
-            <LimitCounter limit="webhook_endpoints_max" />
-          </span>
-          <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
-            Endpoints
-          </h1>
-          <p className="mt-1 text-muted-foreground text-sm">
-            Signed event deliveries for your account&apos;s events.
-          </p>
-        </div>
-        {items.length > 0 && (
-          <Limited
-            limit="webhook_endpoints_max"
-            onAdd={() => setCreateOpen(true)}
-          >
-            New endpoint
-          </Limited>
-        )}
-      </div>
+      <PageHeader
+        title="Webhooks"
+        description="Signed event deliveries for your account's events."
+        action={
+          items.length > 0 && (
+            <Limited
+              limit="webhook_endpoints_max"
+              onAdd={() => setCreateOpen(true)}
+            >
+              New endpoint
+            </Limited>
+          )
+        }
+      />
 
       <Panel className="mt-6">
         {webhooks.isPending ? (

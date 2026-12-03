@@ -4,37 +4,11 @@ import * as React from "react"
 import { Crown, Plus } from "lucide-react"
 
 import type { FeatureName, LimitName } from "@/lib/api"
-import { LIMIT_COPY } from "@/lib/entitlements/copy"
 import { useEntitlements, useFeature, useLimit } from "@/hooks/use-entitlements"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { PRO_BUTTON } from "./pro-mark"
 import { UpsellDialog, type UpsellTrigger } from "./upsell-dialog"
-
-/** A counted resource: `used / max` in muted mono next to the heading. A
-    plan with none of the resource shows no counter. */
-export function LimitCounter({
-  limit,
-  className,
-}: {
-  limit: LimitName
-  className?: string
-}) {
-  const view = useLimit(limit)
-  if (view.unlimited || view.max === 0) return null
-  return (
-    <span
-      className={cn(
-        "font-mono text-[11px] text-muted-foreground tabular-nums",
-        view.atLimit && "text-foreground",
-        className
-      )}
-      aria-label={`${LIMIT_COPY[limit].label}: ${view.used} of ${view.max}`}
-    >
-      {view.used} / {view.max}
-    </span>
-  )
-}
 
 /**
  * The add button of a counted resource. Never disabled: at the limit, or
