@@ -237,6 +237,11 @@
   * {
     @apply border-border outline-ring/50;
     }
+  /* Tailwind 4 dropped the pointer from buttons; links kept it. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
   body {
     @apply bg-background text-foreground;
     /* Clip (not hide) horizontal overflow: full-bleed w-screen rules can
