@@ -13,6 +13,7 @@ import {
   resumeSubscription,
   SpooApiError,
   type Invoice,
+  type LimitName,
 } from "@/lib/api"
 import {
   billingView,
@@ -25,7 +26,7 @@ import {
 import { YEARLY_HREF } from "@/lib/billing-summary"
 import { formatDate } from "@/lib/format"
 import { billingKey, useBillingSummary, useInvoices } from "@/hooks/use-billing"
-import { useEntitlements, usePlan } from "@/hooks/use-entitlements"
+import { useEntitlements, useLimit, usePlan } from "@/hooks/use-entitlements"
 import { useAuth } from "@/components/auth/auth-context"
 import { Row } from "@/components/dashboard/settings-row"
 import { Button } from "@/components/ui/button"
@@ -103,17 +104,23 @@ export function BillingRows() {
 
   if (plan.name !== "pro") {
     return (
-      <Row label="Free">
-        <UpgradeLink>Upgrade to Pro</UpgradeLink>
-      </Row>
+      <>
+        <Row label="Free">
+          <UpgradeLink>Upgrade to Pro</UpgradeLink>
+        </Row>
+        <Usage />
+      </>
     )
   }
 
   if (plan.status === "lapsed") {
     return (
-      <Row label="Pro ended">
-        <UpgradeLink>Upgrade to Pro</UpgradeLink>
-      </Row>
+      <>
+        <Row label="Pro ended">
+          <UpgradeLink>Upgrade to Pro</UpgradeLink>
+        </Row>
+        <Usage />
+      </>
     )
   }
 
@@ -164,6 +171,8 @@ function ProRows({
         }
         description={view.detail}
       />
+
+      <Usage />
 
       {view.nextPayment && (
         <Row label="Next payment" description={view.nextPayment} />
@@ -222,6 +231,50 @@ function ProRows({
         <PortalButton size="sm">Open Paddle</PortalButton>
       </Row>
     </>
+  )
+}
+
+/** The counted limits a plan change moves. API keys are the same on every plan, so they stay on their own page. */
+const PLAN_LIMITS: { limit: LimitName; label: string }[] = [
+  { limit: "custom_domains_max", label: "Custom domains" },
+  { limit: "webhook_endpoints_max", label: "Webhook endpoints" },
+]
+
+function Usage() {
+  return (
+    <div className="px-5 py-4">
+      <div className="font-medium text-foreground text-sm">Usage</div>
+      <ul className="mt-2 flex flex-col gap-2">
+        {PLAN_LIMITS.map((l) => (
+          <UsageItem key={l.limit} {...l} />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function UsageItem({ limit, label }: { limit: LimitName; label: string }) {
+  const view = useLimit(limit)
+  const share = view.max > 0 ? Math.min(1, view.used / view.max) : 0
+  return (
+    <li className="flex items-center gap-3 text-[13px]">
+      <span className="min-w-0 flex-1 text-muted-foreground">{label}</span>
+      {view.max > 0 && (
+        <span className="h-1 w-24 overflow-hidden rounded-full bg-foreground/10">
+          <span
+            className="block h-full rounded-full bg-foreground/70"
+            style={{ width: `${share * 100}%` }}
+          />
+        </span>
+      )}
+      <span className="w-20 shrink-0 text-right text-foreground tabular-nums">
+        {view.unlimited
+          ? "Unlimited"
+          : view.max > 0
+            ? `${view.used} / ${view.max}`
+            : "Pro only"}
+      </span>
+    </li>
   )
 }
 
