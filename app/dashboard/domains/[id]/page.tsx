@@ -126,7 +126,7 @@ function SetupStep({
         <div className="flex h-6 items-center justify-between gap-3">
           <span
             className={cn(
-              "label-mono transition-colors duration-300",
+              "font-medium text-sm transition-colors duration-300",
               state === "current"
                 ? "text-foreground"
                 : state === "done"
@@ -138,7 +138,7 @@ function SetupStep({
           </span>
           {meta}
         </div>
-        {children && <div className="mt-2">{children}</div>}
+        {children && <div className="mt-3">{children}</div>}
       </div>
     </div>
   )
@@ -146,7 +146,7 @@ function SetupStep({
 
 function StepMeta({ children }: { children: React.ReactNode }) {
   return (
-    <span className="shrink-0 font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+    <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
       {children}
     </span>
   )
@@ -156,7 +156,7 @@ function StepMeta({ children }: { children: React.ReactNode }) {
 function CopyCell({ value }: { value: string }) {
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <span className="truncate font-mono text-foreground text-xs">
+      <span className="truncate font-mono text-[13px] text-foreground">
         {value}
       </span>
       <CopyButton
@@ -171,11 +171,11 @@ function CopyCell({ value }: { value: string }) {
 function DnsRecordsTable({ records }: { records: DnsRecord[] }) {
   return (
     <Panel>
-      <div className="hidden h-9 grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-4 border-border/60 border-b px-4 sm:grid">
-        <span className="label-mono text-muted-foreground/60">Type</span>
-        <span className="label-mono text-muted-foreground/60">Name</span>
+      <div className="hidden h-10 grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-4 border-border/60 border-b bg-muted/40 px-5 sm:grid">
+        <span className="text-[13px] text-muted-foreground">Type</span>
+        <span className="text-[13px] text-muted-foreground">Name</span>
         <span className="flex items-center justify-between gap-1.5">
-          <span className="label-mono text-muted-foreground/60">Value</span>
+          <span className="text-[13px] text-muted-foreground">Value</span>
           <InfoHint label="About these DNS records">
             Add these at your DNS provider exactly as shown.
           </InfoHint>
@@ -185,9 +185,9 @@ function DnsRecordsTable({ records }: { records: DnsRecord[] }) {
         {records.map((rec) => (
           <div
             key={rec.type + rec.name}
-            className="grid grid-cols-[64px_minmax(0,1fr)] gap-x-4 gap-y-1.5 px-4 py-3.5 sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)] sm:items-center"
+            className="grid grid-cols-[64px_minmax(0,1fr)] gap-x-4 gap-y-1.5 px-5 py-3.5 sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)] sm:items-center"
           >
-            <span className="self-center font-mono text-[11px] text-muted-foreground">
+            <span className="self-center font-mono text-muted-foreground text-xs">
               {rec.type}
             </span>
             <CopyCell value={rec.name} />
@@ -354,7 +354,7 @@ export default function DomainDetailPage() {
             </Button>
           )}
         </div>
-        <p className="mt-1.5 flex items-center gap-2 text-[13px] text-muted-foreground/60 tabular-nums">
+        <p className="mt-1.5 flex items-center gap-2 text-[13px] text-muted-foreground tabular-nums">
           <span>added {formatWhen(dom.created_at)}</span>
           {dom.status === "ACTIVE" && (
             <>
@@ -385,18 +385,15 @@ export default function DomainDetailPage() {
               label="Point DNS at spoo.me"
               meta={<StepMeta>{dom.dns_records.length} records</StepMeta>}
             >
-              <div className="space-y-2">
-                <p className="text-muted-foreground text-xs">
+              <div className="space-y-3">
+                <p className="text-[13px] text-muted-foreground">
                   {dom.dns_records.length === 1
                     ? "Add this record at your DNS provider."
                     : "Add these records at your DNS provider."}
                 </p>
                 <DnsRecordsTable records={dom.dns_records} />
                 {dom.setup_notes.map((note) => (
-                  <p
-                    key={note}
-                    className="text-[11px] text-muted-foreground/60"
-                  >
+                  <p key={note} className="text-[13px] text-muted-foreground">
                     {note}
                   </p>
                 ))}
@@ -410,14 +407,14 @@ export default function DomainDetailPage() {
               label={httpDcv ? "Verify & issue TLS" : "Verify ownership"}
             >
               <div className="space-y-2.5">
-                <p className="text-muted-foreground text-xs">
+                <p className="text-[13px] text-muted-foreground">
                   {httpDcv
                     ? "The CNAME routes traffic and the TXT proves ownership. Verification and TLS complete automatically once the records resolve."
                     : "We confirm the records and provision TLS at the edge."}
                 </p>
                 {dom.last_verification_error && (
-                  <p className="flex items-start gap-1.5 text-amber-700 text-xs dark:text-amber-400">
-                    <TriangleAlert className="mt-px size-3.5 shrink-0" />
+                  <p className="flex items-start gap-2 text-[13px] text-amber-700 dark:text-amber-400">
+                    <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
                     {dom.last_verification_error}
                   </p>
                 )}
@@ -442,7 +439,7 @@ export default function DomainDetailPage() {
           </Enter>
           <Enter i={3}>
             <SetupStep n={4} state={stateOf(3, current)} label="Go live" last>
-              <p className="text-muted-foreground/60 text-xs">
+              <p className="text-[13px] text-muted-foreground">
                 Links on {dom.fqdn} start resolving once checks pass.
               </p>
             </SetupStep>
@@ -484,12 +481,12 @@ export default function DomainDetailPage() {
                 }
               />
               <Panel className="mt-2">
-                <div className="space-y-5 p-5">
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div className="space-y-2">
+                <div className="space-y-7 p-6">
+                  <div className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
+                    <div className="space-y-2.5">
                       <label
                         htmlFor="domain-root-redirect"
-                        className="mb-2.5 block font-medium text-foreground text-xs"
+                        className="block font-medium text-foreground text-sm"
                       >
                         Root redirect
                       </label>
@@ -499,17 +496,17 @@ export default function DomainDetailPage() {
                         onChange={(e) => setRootRedirect(e.target.value)}
                         placeholder={`Where ${dom.fqdn}/ goes`}
                         spellCheck={false}
-                        className="font-mono text-xs"
+                        className="font-mono"
                       />
-                      <p className="text-muted-foreground/70 text-xs">
+                      <p className="text-[13px] text-muted-foreground">
                         Visitors hitting the bare domain get sent here. Blank
                         serves a 404.
                       </p>
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <label
                         htmlFor="domain-not-found-redirect"
-                        className="mb-2.5 block font-medium text-foreground text-xs"
+                        className="block font-medium text-foreground text-sm"
                       >
                         Not-found redirect
                       </label>
@@ -519,23 +516,23 @@ export default function DomainDetailPage() {
                         onChange={(e) => setNotFound(e.target.value)}
                         placeholder="Where unknown aliases go"
                         spellCheck={false}
-                        className="font-mono text-xs"
+                        className="font-mono"
                       />
-                      <p className="text-muted-foreground/70 text-xs">
+                      <p className="text-[13px] text-muted-foreground">
                         Fallback for typos and missing aliases. Blank serves a
                         404.
                       </p>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <div className="mb-2.5 flex items-center justify-between">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
                       <label
                         htmlFor="domain-robots-txt"
-                        className="font-medium text-foreground text-xs"
+                        className="font-medium text-foreground text-sm"
                       >
                         Custom robots.txt
                       </label>
-                      <span className="font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+                      <span className="font-mono text-muted-foreground text-xs tabular-nums">
                         {(robots ?? dom.custom_robots_txt ?? "").length} / 4096
                       </span>
                     </div>
@@ -546,17 +543,17 @@ export default function DomainDetailPage() {
                       placeholder={"User-agent: *\nDisallow: /"}
                       spellCheck={false}
                       maxLength={4096}
-                      className="min-h-24 font-mono text-xs"
+                      className="min-h-28 font-mono"
                     />
-                    <p className="text-muted-foreground/70 text-xs">
+                    <p className="text-[13px] text-muted-foreground">
                       Served at {dom.fqdn}/robots.txt. Blank serves the default,
                       which blocks all crawlers.
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2 border-border/60 border-t bg-muted/30 px-5 py-3">
+                <div className="flex items-start gap-2.5 border-border/60 border-t bg-muted/30 px-6 py-3.5">
                   <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
-                  <p className="text-muted-foreground text-xs">
+                  <p className="text-[13px] text-muted-foreground">
                     Redirects send visitors to whatever you configure here.
                     Phishing or other abuse gets the domain revoked.
                   </p>
@@ -570,7 +567,7 @@ export default function DomainDetailPage() {
               <div className="mt-2">
                 <DnsRecordsTable records={dom.dns_records} />
               </div>
-              <p className="mt-2 text-[11px] text-muted-foreground/60">
+              <p className="mt-2.5 text-[13px] text-muted-foreground">
                 Keep these records in place. Removing them takes the domain
                 offline.
               </p>
@@ -589,7 +586,7 @@ export default function DomainDetailPage() {
                 <div className="font-medium text-foreground text-sm">
                   Domain suspended
                 </div>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-[13px] text-muted-foreground">
                   Links on {dom.fqdn} stop resolving while suspended. Your links
                   and their stats are kept. Reach out on Discord if you think
                   this is a mistake.
@@ -608,7 +605,7 @@ export default function DomainDetailPage() {
               <span className="text-[13px] text-muted-foreground">
                 domain revoked
               </span>
-              <p className="max-w-sm text-center text-muted-foreground text-xs">
+              <p className="max-w-sm text-center text-[13px] text-muted-foreground">
                 Links on {dom.fqdn} stopped resolving. Revocation is terminal.
               </p>
               <Button asChild variant="outline">
@@ -624,12 +621,12 @@ export default function DomainDetailPage() {
         <Enter i={settingUp ? 4 : 2}>
           <div className="mt-8">
             <SectionHeader icon={ShieldAlert} title="Danger zone" />
-            <Panel className="mt-2 flex flex-wrap items-center justify-between gap-3 border-destructive/20 p-4">
+            <Panel className="mt-2 flex flex-wrap items-center justify-between gap-3 border-destructive/20 px-5 py-4">
               <div>
                 <div className="font-medium text-foreground text-sm">
                   Revoke this domain
                 </div>
-                <div className="text-muted-foreground text-xs">
+                <div className="mt-0.5 text-[13px] text-muted-foreground">
                   Links on {dom.fqdn} stop resolving. Revocation is terminal.
                 </div>
               </div>
