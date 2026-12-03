@@ -25,6 +25,7 @@ type Tone = keyof typeof TONES
 const LINK_STATUS: Record<string, { tone: Tone; label: string }> = {
   ACTIVE: { tone: "emerald", label: "Active" },
   INACTIVE: { tone: "neutral", label: "Inactive" },
+  SCHEDULED: { tone: "blue", label: "Scheduled" },
   EXPIRED: { tone: "amber", label: "Expired" },
   BLOCKED: { tone: "red", label: "Blocked" },
 }

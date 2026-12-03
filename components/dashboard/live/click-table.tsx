@@ -56,7 +56,7 @@ export function ClickTable({
                 className={cn(
                   "h-11 border-border/60 not-last:border-r border-b bg-muted px-4 text-left font-medium text-[13px] text-muted-foreground first:pl-5 last:pr-5 dark:bg-[color-mix(in_oklch,var(--muted)_40%,var(--card))]",
                   c.align === "right" && "text-right",
-                  i === 0 && "sticky left-0 z-20"
+                  i === 0 && "md:sticky md:left-0 md:z-20"
                 )}
               >
                 {c.label}
@@ -103,7 +103,7 @@ export function ClickTable({
               {columns.map((c, j) => (
                 <td
                   key={c.id}
-                  className={cn(TD, j === 0 && "sticky left-0 z-10")}
+                  className={cn(TD, j === 0 && "md:sticky md:left-0 md:z-10")}
                 >
                   <Skeleton
                     className="h-3.5"
@@ -207,7 +207,7 @@ function Cell({
   const text = cell?.text ?? "none"
 
   return (
-    <td className={cn(TD, sticky && "sticky left-0 z-10")}>
+    <td className={cn(TD, sticky && "md:sticky md:left-0 md:z-10")}>
       {cell && (
         <span
           className={cn(

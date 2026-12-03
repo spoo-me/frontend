@@ -45,6 +45,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Popover,
   PopoverContent,
@@ -352,10 +353,8 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div className="space-y-2">
-      <Label className="mb-2.5 font-medium text-foreground text-sm">
-        {label}
-      </Label>
+    <div className="space-y-1.5">
+      <Label className="font-medium text-foreground text-sm">{label}</Label>
       {children}
       {hint && <p className="text-[13px] text-muted-foreground/70">{hint}</p>}
     </div>
@@ -372,9 +371,11 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
 function RestoreBtn({
   label,
   onClick,
+  className,
 }: {
   label: string
   onClick: () => void
+  className?: string
 }) {
   return (
     <button
@@ -382,7 +383,10 @@ function RestoreBtn({
       aria-label={`Restore the destination's ${label}`}
       title={`Restore the destination's ${label}`}
       onClick={onClick}
-      className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground/60 transition-colors duration-150 hover:text-foreground"
+      className={cn(
+        "absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-muted-foreground/60 transition-colors duration-150 hover:text-foreground",
+        className
+      )}
     >
       <RotateCcw className="size-3.5" />
     </button>
@@ -427,7 +431,7 @@ function CountrySelect({
         <button
           type="button"
           aria-label="Choose a country"
-          className="flex h-9 w-40 shrink-0 items-center gap-1.5 rounded-lg border border-input px-2.5 text-xs transition-colors duration-150 hover:bg-accent/40 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
+          className="flex h-10 w-40 shrink-0 items-center gap-1.5 rounded-lg border border-input px-2.5 text-sm transition-colors duration-150 hover:bg-accent/40 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
         >
           {valid ? (
             <>
@@ -510,68 +514,96 @@ function CountrySelect({
 export function GeoRulesEditor({
   rules,
   onChange,
+  hideHeader = false,
+  scrollRows = false,
 }: {
   rules: GeoRuleDraft[]
   onChange: (rules: GeoRuleDraft[]) => void
+  hideHeader?: boolean
+  scrollRows?: boolean
 }) {
   const problem = geoRulesProblem(rules)
+  const listRef = React.useRef<HTMLDivElement>(null)
   return (
-    <div className="space-y-2">
-      <span className="flex items-center gap-1.5">
-        <SectionLabel>Geo targeting</SectionLabel>
-        <FeatureMark feature="geo_targeting" />
-        <InfoHint label="How geo targeting works">
-          Matches the visitor&apos;s country at redirect time. One rule per
-          country, up to 50; everyone else follows the destination.
-        </InfoHint>
-      </span>
-      {rules.map((rule, i) => (
-        <div key={i} className="flex items-center gap-1.5">
-          <CountrySelect
-            value={rule.country}
-            onChange={(a2) =>
-              onChange(
-                rules.map((r, j) => (j === i ? { ...r, country: a2 } : r))
-              )
-            }
-          />
-          <Input
-            value={rule.url}
-            onChange={(e) =>
-              onChange(
-                rules.map((r, j) =>
-                  j === i ? { ...r, url: e.target.value } : r
-                )
-              )
-            }
-            placeholder={`destination for ${
-              /^[A-Z]{2}$/.test(rule.country)
-                ? dimensionLabel("country", rule.country)
-                : "this country"
-            }`}
-            spellCheck={false}
-            className="flex-1 font-mono text-xs"
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Remove rule"
-            onClick={() => onChange(rules.filter((_, j) => j !== i))}
-          >
-            <X />
-          </Button>
-        </div>
-      ))}
-      <Button
-        type="button"
-        variant="outline"
-        disabled={rules.length >= GEO_RULES_MAX_COUNTRIES}
-        onClick={() => onChange([...rules, { country: "", url: "" }])}
+    <div className="flex flex-col gap-3">
+      {!hideHeader && (
+        <span className="flex items-center gap-1.5">
+          <SectionLabel>Geo targeting</SectionLabel>
+          <FeatureMark feature="geo_targeting" />
+          <InfoHint label="How geo targeting works">
+            Matches the visitor&apos;s country at redirect time. One rule per
+            country, up to 50; everyone else follows the destination.
+          </InfoHint>
+        </span>
+      )}
+      <div
+        ref={listRef}
+        className={cn(
+          "space-y-2",
+          scrollRows &&
+            "-mx-1 max-h-[min(52vh,400px)] overflow-y-auto px-1 py-1"
+        )}
       >
-        <Plus data-icon="inline-start" />
-        Add country rule
-      </Button>
+        {rules.map((rule, i) => (
+          <div key={i} className="flex items-center gap-1.5">
+            <CountrySelect
+              value={rule.country}
+              onChange={(a2) =>
+                onChange(
+                  rules.map((r, j) => (j === i ? { ...r, country: a2 } : r))
+                )
+              }
+            />
+            <Input
+              value={rule.url}
+              onChange={(e) =>
+                onChange(
+                  rules.map((r, j) =>
+                    j === i ? { ...r, url: e.target.value } : r
+                  )
+                )
+              }
+              placeholder={`destination for ${
+                /^[A-Z]{2}$/.test(rule.country)
+                  ? dimensionLabel("country", rule.country)
+                  : "this country"
+              }`}
+              spellCheck={false}
+              className="flex-1 font-mono text-xs"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Remove rule"
+              onClick={() => onChange(rules.filter((_, j) => j !== i))}
+            >
+              <X />
+            </Button>
+          </div>
+        ))}
+      </div>
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={rules.length >= GEO_RULES_MAX_COUNTRIES}
+          onClick={() => {
+            onChange([...rules, { country: "", url: "" }])
+            if (scrollRows) {
+              requestAnimationFrame(() =>
+                listRef.current?.scrollTo({
+                  top: listRef.current.scrollHeight,
+                  behavior: "smooth",
+                })
+              )
+            }
+          }}
+        >
+          <Plus data-icon="inline-start" />
+          Add country rule
+        </Button>
+      </div>
       <p
         className={cn(
           "text-[13px]",
@@ -590,87 +622,113 @@ export function GeoRulesEditor({
 export function VariantsEditor({
   variants,
   onChange,
+  hideHeader = false,
+  scrollRows = false,
 }: {
   variants: VariantDraft[]
   onChange: (variants: VariantDraft[]) => void
+  hideHeader?: boolean
+  scrollRows?: boolean
 }) {
   const total = enteredWeightTotal(variants)
+  const listRef = React.useRef<HTMLDivElement>(null)
   return (
-    <div className="space-y-2">
-      <span className="flex items-center gap-1.5">
-        <SectionLabel>A/B testing</SectionLabel>
-        <FeatureMark feature="ab_variants" />
-        <InfoHint label="How A/B testing works">
-          Each weight is the percentage of visitors sent to that variant. The
-          destination keeps whatever the weights leave over.
-        </InfoHint>
-      </span>
-      {variants.map((variant, i) => (
-        <div key={i} className="flex items-center gap-1.5">
-          <Input
-            value={variant.url}
-            onChange={(e) =>
-              onChange(
-                variants.map((v, j) =>
-                  j === i ? { ...v, url: e.target.value } : v
-                )
-              )
-            }
-            placeholder={`https://example.com/variant-${String.fromCharCode(98 + i)}`}
-            spellCheck={false}
-            className="flex-1 font-mono text-xs"
-          />
-          <div className="relative shrink-0">
+    <div className="flex flex-col gap-3">
+      {!hideHeader && (
+        <span className="flex items-center gap-1.5">
+          <SectionLabel>A/B testing</SectionLabel>
+          <FeatureMark feature="ab_variants" />
+          <InfoHint label="How A/B testing works">
+            Each weight is the percentage of visitors sent to that variant. The
+            destination keeps whatever the weights leave over.
+          </InfoHint>
+        </span>
+      )}
+      <div
+        ref={listRef}
+        className={cn(
+          "space-y-2",
+          scrollRows &&
+            "-mx-1 max-h-[min(52vh,400px)] overflow-y-auto px-1 py-1"
+        )}
+      >
+        {variants.map((variant, i) => (
+          <div key={i} className="flex items-center gap-1.5">
             <Input
-              type="number"
-              min={1}
-              max={100}
-              value={variant.weight}
+              value={variant.url}
               onChange={(e) =>
                 onChange(
                   variants.map((v, j) =>
-                    j === i ? { ...v, weight: e.target.value } : v
+                    j === i ? { ...v, url: e.target.value } : v
                   )
                 )
               }
-              onBlur={(e) => {
-                const n = Number(e.target.value)
-                if (Number.isFinite(n) && n > 100) {
+              placeholder={`https://example.com/variant-${String.fromCharCode(98 + i)}`}
+              spellCheck={false}
+              className="flex-1 font-mono text-xs"
+            />
+            <div className="relative shrink-0">
+              <Input
+                type="number"
+                min={1}
+                max={100}
+                value={variant.weight}
+                onChange={(e) =>
                   onChange(
                     variants.map((v, j) =>
-                      j === i ? { ...v, weight: "100" } : v
+                      j === i ? { ...v, weight: e.target.value } : v
                     )
                   )
                 }
-              }}
-              placeholder="50"
-              className="w-20 pr-6 font-mono text-xs [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            />
-            <span className="absolute top-1/2 right-2.5 -translate-y-1/2 font-mono text-muted-foreground/60 text-xs">
-              %
-            </span>
+                onBlur={(e) => {
+                  const n = Number(e.target.value)
+                  if (Number.isFinite(n) && n > 100) {
+                    onChange(
+                      variants.map((v, j) =>
+                        j === i ? { ...v, weight: "100" } : v
+                      )
+                    )
+                  }
+                }}
+                placeholder="50"
+                className="w-20 pr-6 font-mono text-xs [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <span className="absolute top-1/2 right-2.5 -translate-y-1/2 font-mono text-muted-foreground/60 text-xs">
+                %
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Remove variant"
+              onClick={() => onChange(variants.filter((_, j) => j !== i))}
+            >
+              <X />
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Remove variant"
-            onClick={() => onChange(variants.filter((_, j) => j !== i))}
-          >
-            <X />
-          </Button>
-        </div>
-      ))}
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() =>
-          onChange(evenSplitVariants([...variants, { url: "", weight: "" }]))
-        }
-      >
-        <Plus data-icon="inline-start" />
-        Add variant
-      </Button>
+        ))}
+      </div>
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onChange(evenSplitVariants([...variants, { url: "", weight: "" }]))
+            if (scrollRows) {
+              requestAnimationFrame(() =>
+                listRef.current?.scrollTo({
+                  top: listRef.current.scrollHeight,
+                  behavior: "smooth",
+                })
+              )
+            }
+          }}
+        >
+          <Plus data-icon="inline-start" />
+          Add variant
+        </Button>
+      </div>
       <p
         className={cn(
           "text-[13px]",
@@ -773,7 +831,7 @@ export function MetaTagsEditor({
     value[key].trim() !== source[key].trim()
 
   const fields = (
-    <div className={cn("min-w-0 flex-1 space-y-5", loading && "animate-pulse")}>
+    <div className={cn("min-w-0 flex-1 space-y-4", loading && "animate-pulse")}>
       {/* Rendered only when there is something to say — problem > upload
           error > fetch notice — so the resting states carry no dead band. */}
       {line && (
@@ -803,10 +861,7 @@ export function MetaTagsEditor({
           </p>
         </div>
       )}
-      <Field
-        label="Social title"
-        hint="Overrides the destination's Open Graph title."
-      >
+      <Field label="Social title">
         <div className="relative">
           <Input
             value={value.title}
@@ -823,192 +878,183 @@ export function MetaTagsEditor({
           )}
         </div>
       </Field>
-      <Field
-        label="Social description"
-        hint="Shown under the title in link previews."
-      >
+      <Field label="Social description">
         <div className="relative">
-          <Input
+          <Textarea
             value={value.description}
             onChange={(e) => patch({ description: e.target.value })}
             placeholder="From the destination"
             maxLength={META_DESCRIPTION_MAX}
-            className={cn("text-xs", restorable("description") && "pr-8")}
+            rows={2}
+            className={cn(
+              "min-h-[64px] resize-none leading-relaxed",
+              restorable("description") && "pr-8"
+            )}
           />
           {restorable("description") && (
             <RestoreBtn
               label="description"
               onClick={() => patch({ description: source!.description })}
+              className="top-2.5 translate-y-0"
             />
           )}
         </div>
       </Field>
-      {/* Image and color share a row: both are short controls with a
-          long hint, and stacked they pushed the preview rail off-screen. */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <Field
-          label="Social image"
-          hint="Paste an https:// URL or upload a png, jpeg, or webp. 1200×630 works everywhere."
-        >
-          <div className="flex items-center gap-1.5">
-            {imageUploaded ? (
-              /* A raw data URI is unreadable garbage in a text input — show
+      <Field
+        label="Social image"
+        hint="PNG, JPEG, or WebP under 512 KB. 1200×630 works best."
+      >
+        <div className="flex items-center gap-1.5">
+          {imageUploaded ? (
+            /* A raw data URI is unreadable garbage in a text input — show
                a quiet chip instead. Same h-9 as the input: zero shift. */
-              <span className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input px-3 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
-                <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground text-xs">
-                  uploaded image ·{" "}
-                  {Math.max(1, Math.round(dataUriBytes(imageValue) / 1024))}
-                  KB
-                </span>
-                <button
-                  type="button"
-                  aria-label="Remove the uploaded image"
-                  onClick={() => patch({ image: "" })}
-                  className="shrink-0 text-muted-foreground transition-colors duration-150 hover:text-foreground"
-                >
-                  <X className="size-3.5" />
-                </button>
+            <span className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input px-3 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+              <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground text-xs">
+                uploaded image ·{" "}
+                {Math.max(1, Math.round(dataUriBytes(imageValue) / 1024))}
+                KB
               </span>
-            ) : (
-              <div className="relative min-w-0 flex-1">
-                <Input
-                  value={value.image}
-                  onChange={(e) => patch({ image: e.target.value })}
-                  placeholder="https://example.com/og.png"
-                  spellCheck={false}
-                  className={cn(
-                    "font-mono text-xs",
-                    restorable("image") && "pr-8"
-                  )}
-                />
-                {restorable("image") && (
-                  <RestoreBtn
-                    label="image"
-                    onClick={() => patch({ image: source!.image })}
-                  />
+              <button
+                type="button"
+                aria-label="Remove the uploaded image"
+                onClick={() => patch({ image: "" })}
+                className="shrink-0 text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              >
+                <X className="size-3.5" />
+              </button>
+            </span>
+          ) : (
+            <div className="relative min-w-0 flex-1">
+              <Input
+                value={value.image}
+                onChange={(e) => patch({ image: e.target.value })}
+                placeholder="https://example.com/og.png"
+                spellCheck={false}
+                className={cn(
+                  "font-mono text-xs",
+                  restorable("image") && "pr-8"
                 )}
+              />
+              {restorable("image") && (
+                <RestoreBtn
+                  label="image"
+                  onClick={() => patch({ image: source!.image })}
+                />
+              )}
+            </div>
+          )}
+          {/* Typing a URL and uploading are alternatives; last action wins. */}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="shrink-0"
+            aria-label="Upload an image"
+            onClick={() => fileRef.current?.click()}
+          >
+            <Upload />
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) pickFile(f)
+              // allow re-picking the same file after a remove
+              e.target.value = ""
+            }}
+          />
+        </div>
+      </Field>
+      <Field label="Theme color" hint="Discord embed accent.">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          onFocus={() => setPreviewOn("discord")}
+        >
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label="Pick a theme color"
+                onClick={() => setPreviewOn("discord")}
+                className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-input transition-colors duration-150 hover:bg-accent/40 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
+                style={
+                  colorValid ? { backgroundColor: value.color } : undefined
+                }
+              >
+                {!colorValid && (
+                  <span className="absolute inset-0 flex items-center justify-center text-muted-foreground">
+                    <Pipette className="size-3.5" strokeWidth={1.75} />
+                  </span>
+                )}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              className="w-56 p-3"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <div className="[&_.react-colorful]:h-44 [&_.react-colorful]:w-full [&_.react-colorful__hue]:mt-3 [&_.react-colorful__hue]:h-3 [&_.react-colorful__hue]:rounded-full [&_.react-colorful__pointer]:size-4 [&_.react-colorful__pointer]:border-2 [&_.react-colorful__saturation]:rounded-lg [&_.react-colorful__saturation]:border-0">
+                <HexColorPicker
+                  color={colorValid ? value.color : "#8b5cf6"}
+                  onChange={(c) => patch({ color: c })}
+                />
               </div>
-            )}
-            {/* Typing a URL and uploading are alternatives; last action wins. */}
+              <p className="mt-2.5 text-center font-mono text-[11px] text-muted-foreground tabular-nums">
+                {(colorValid ? value.color : "#8b5cf6").toUpperCase()}
+              </p>
+            </PopoverContent>
+          </Popover>
+          <Input
+            value={value.color}
+            onChange={(e) => {
+              const v = e.target.value.trim()
+              patch({ color: v && !v.startsWith("#") ? `#${v}` : v })
+            }}
+            placeholder="None"
+            spellCheck={false}
+            className="w-28 font-mono text-xs"
+          />
+          <div className="flex items-center gap-1.5">
+            {COLOR_PRESETS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={`Use ${c}`}
+                onClick={() => {
+                  patch({ color: c })
+                  setPreviewOn("discord")
+                }}
+                className={cn(
+                  "size-4.5 cursor-pointer rounded-full border border-black/15 transition-transform duration-150 hover:scale-110 dark:border-white/20",
+                  value.color === c &&
+                    "ring-2 ring-ring ring-offset-2 ring-offset-background"
+                )}
+                style={{ backgroundColor: c }}
+              />
+            ))}
+          </div>
+          {value.color && (
             <Button
               type="button"
-              variant="outline"
-              size="icon"
-              className="shrink-0"
-              aria-label="Upload an image"
-              onClick={() => fileRef.current?.click()}
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear theme color"
+              onClick={() => patch({ color: "" })}
             >
-              <Upload />
+              <X />
             </Button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (f) pickFile(f)
-                // allow re-picking the same file after a remove
-                e.target.value = ""
-              }}
-            />
-          </div>
-        </Field>
-        <Field
-          label="Theme color"
-          hint="Tints the embed accent on Discord (theme-color)."
-        >
-          <div
-            className="flex items-center gap-1.5"
-            onFocus={() => setPreviewOn("discord")}
-          >
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Pick a theme color"
-                  onClick={() => setPreviewOn("discord")}
-                  className="relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-input transition-colors duration-150 hover:bg-accent/40 dark:bg-input/30 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
-                  style={
-                    colorValid ? { backgroundColor: value.color } : undefined
-                  }
-                >
-                  {!colorValid && (
-                    <span className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-                      <Pipette className="size-3.5" strokeWidth={1.75} />
-                    </span>
-                  )}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="start"
-                className="w-56 p-3"
-                onOpenAutoFocus={(e) => e.preventDefault()}
-              >
-                <div className="[&_.react-colorful]:h-44 [&_.react-colorful]:w-full [&_.react-colorful__hue]:mt-3 [&_.react-colorful__hue]:h-3 [&_.react-colorful__hue]:rounded-full [&_.react-colorful__pointer]:size-4 [&_.react-colorful__pointer]:border-2 [&_.react-colorful__saturation]:rounded-lg [&_.react-colorful__saturation]:border-0">
-                  <HexColorPicker
-                    color={colorValid ? value.color : "#8b5cf6"}
-                    onChange={(c) => patch({ color: c })}
-                  />
-                </div>
-                <p className="mt-2.5 text-center font-mono text-[11px] text-muted-foreground tabular-nums">
-                  {(colorValid ? value.color : "#8b5cf6").toUpperCase()}
-                </p>
-              </PopoverContent>
-            </Popover>
-            <Input
-              value={value.color}
-              onChange={(e) => {
-                const v = e.target.value.trim()
-                patch({ color: v && !v.startsWith("#") ? `#${v}` : v })
-              }}
-              placeholder="None"
-              spellCheck={false}
-              className="min-w-0 flex-1 font-mono text-xs"
-            />
-            <span className="flex items-center gap-1">
-              {COLOR_PRESETS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-label={`Use ${c}`}
-                  onClick={() => {
-                    patch({ color: c })
-                    setPreviewOn("discord")
-                  }}
-                  className={cn(
-                    "size-4 rounded-full border border-black/10 transition-transform duration-150 hover:scale-110 dark:border-white/20",
-                    value.color === c && "ring-2 ring-ring ring-offset-1"
-                  )}
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-            </span>
-            {value.color && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Clear theme color"
-                onClick={() => patch({ color: "" })}
-              >
-                <X />
-              </Button>
-            )}
-          </div>
-        </Field>
-      </div>
+          )}
+        </div>
+      </Field>
     </div>
   )
 
   const previewRail = (
-    <div
-      className={cn(
-        "space-y-2",
-        preview === "side" ? "w-full sm:w-60 sm:shrink-0" : "w-full"
-      )}
-    >
-      <div className="flex h-7 items-center justify-between">
+    <div className="min-w-0 space-y-2.5">
+      <div className="flex h-10 items-center justify-between gap-2">
         <span className="flex items-center gap-1.5">
           <SectionLabel>Preview</SectionLabel>
           <InfoHint label="About this preview">
@@ -1017,6 +1063,7 @@ export function MetaTagsEditor({
           </InfoHint>
         </span>
         <Segmented
+          size="md"
           value={previewOn}
           onChange={setPreviewOn}
           options={[
@@ -1049,7 +1096,7 @@ export function MetaTagsEditor({
     )
   }
   return (
-    <div className="flex flex-col gap-6 sm:flex-row">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-start">
       {fields}
       {previewRail}
     </div>

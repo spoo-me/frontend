@@ -107,7 +107,7 @@ export function TagPicker({
         type="button"
         aria-label={label}
         className={cn(
-          "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-left outline-none transition-colors",
+          "flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-left outline-none transition-colors",
           "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30",
           className
         )}
@@ -118,9 +118,7 @@ export function TagPicker({
             return tag ? <TagChip key={id} tag={tag} /> : null
           })
         ) : (
-          <span className="font-mono text-muted-foreground/60 text-xs">
-            {placeholder}
-          </span>
+          <span className="text-muted-foreground text-sm">{placeholder}</span>
         )}
         <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" />
       </button>

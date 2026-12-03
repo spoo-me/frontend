@@ -208,7 +208,7 @@ function NameRow({ user }: { user: AuthUser }) {
         disabled={save.isPending}
         placeholder="Your name"
         aria-label="Display name"
-        className="h-9 w-52 rounded-lg border border-border/60 bg-transparent px-2.5 text-foreground text-sm outline-none focus:border-ring disabled:opacity-50"
+        className="h-10 w-52 rounded-lg border border-border/60 bg-transparent px-2.5 text-foreground text-sm outline-none focus:border-ring disabled:opacity-50"
       />
     </span>
   )

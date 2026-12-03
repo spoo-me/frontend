@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { Crown, Upload } from "lucide-react"
+import { Crown, Upload, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { useFeature } from "@/hooks/use-entitlements"
 import { useQrLogos } from "@/hooks/use-qr-logos"
+import { PRO_BUTTON } from "@/components/plan/pro-mark"
 import { ProLock } from "@/components/plan/pro-lock"
 import { Button } from "@/components/ui/button"
 import { Row } from "@/components/dashboard/settings-row"
@@ -38,34 +39,7 @@ export function QrLogoSettings() {
 
   return (
     <>
-      {logos.logos.map((logo, i) => (
-        <Row
-          key={logo.id}
-          label={
-            <>
-              {logo.src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={logo.src}
-                  alt=""
-                  className="size-9 rounded-md bg-white object-contain p-1 ring-1 ring-foreground/10"
-                />
-              ) : (
-                <span className="size-9 rounded-md bg-muted" />
-              )}
-              <span className="truncate">{logo.name || `Logo ${i + 1}`}</span>
-            </>
-          }
-        >
-          <Button variant="outline" size="sm" onClick={() => remove(logo.id)}>
-            Remove
-          </Button>
-        </Row>
-      ))}
-      <Row
-        label="Upload a logo"
-        description="png, jpeg or webp, up to 512 KB. Links already using a removed logo keep it."
-      >
+      <Row label="Custom logos" description="PNG, JPEG or WebP, up to 512 KB.">
         <ProLock
           feature="qr_custom_logo"
           locked={locked}
@@ -74,7 +48,8 @@ export function QrLogoSettings() {
         >
           {(upsell) => (
             <Button
-              variant="outline"
+              variant={locked ? "default" : "outline"}
+              className={locked ? PRO_BUTTON : undefined}
               disabled={logos.adding}
               onClick={() => (locked ? upsell() : fileRef.current?.click())}
             >
@@ -83,7 +58,7 @@ export function QrLogoSettings() {
               ) : (
                 <Upload data-icon="inline-start" />
               )}
-              {logos.adding ? "Uploading" : "Upload"}
+              {logos.adding ? "Uploading" : "Upload logo"}
             </Button>
           )}
         </ProLock>
@@ -96,6 +71,49 @@ export function QrLogoSettings() {
           className="hidden"
         />
       </Row>
+
+      {logos.logos.length > 0 && (
+        <div className="space-y-3 px-5 py-4">
+          <div className="flex flex-wrap gap-3">
+            {logos.logos.map((logo, i) => {
+              const name = logo.name || `Logo ${i + 1}`
+              return (
+                <div
+                  key={logo.id}
+                  className="group relative flex w-20 flex-col items-center gap-1.5"
+                >
+                  <div className="relative flex size-14 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10">
+                    {logo.src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={logo.src}
+                        alt={name}
+                        className="size-full object-contain"
+                      />
+                    ) : (
+                      <span className="size-full rounded bg-muted" />
+                    )}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${name}`}
+                      onClick={() => remove(logo.id)}
+                      className="absolute -top-1.5 -right-1.5 flex size-5 cursor-pointer items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-0 shadow-xs transition-opacity duration-150 hover:border-destructive/40 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </div>
+                  <span className="w-full truncate text-center text-muted-foreground text-xs">
+                    {name}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+          <p className="text-[13px] text-muted-foreground/70">
+            Removing a logo reverts links using it to the spoo mark.
+          </p>
+        </div>
+      )}
     </>
   )
 }

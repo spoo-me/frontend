@@ -116,8 +116,10 @@ function UpgradeButton({ collapsed }: { collapsed: boolean }) {
 function ProfilePill({ collapsed }: { collapsed: boolean }) {
   const { user, signOut } = useAuth()
   const router = useRouter()
+  const plan = usePlan()
   if (!user) return <div aria-hidden className="h-[52px]" />
   const name = user.user_name?.trim() || user.email.split("@")[0]
+  const isPro = PRICING_ENABLED && plan?.name === "pro"
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -127,7 +129,7 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
           className={cn(
             // Fixed height in both states: the peek animation stays a
             // pure horizontal reveal, nothing above the pill moves.
-            "flex h-[52px] w-full items-center gap-2.5 rounded-lg border border-border bg-card transition-colors duration-150 hover:bg-accent/40",
+            "flex h-[52px] w-full cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-card transition-colors duration-150 hover:bg-accent/40",
             collapsed
               ? "justify-center border-transparent bg-transparent p-0"
               : "px-2.5"
@@ -137,8 +139,11 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1 text-left">
-                <span className="block truncate font-medium text-[13px] text-foreground">
-                  {name}
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate font-medium text-[13px] text-foreground">
+                    {name}
+                  </span>
+                  {isPro && <ProMark className="shrink-0" />}
                 </span>
                 <span className="ph-no-capture block truncate text-[11px] text-muted-foreground">
                   {user.email}
@@ -151,8 +156,11 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
         <DropdownMenuLabel>
-          <span className="block truncate font-medium text-foreground text-xs">
-            {name}
+          <span className="flex items-center gap-1.5">
+            <span className="truncate font-medium text-foreground text-xs">
+              {name}
+            </span>
+            {isPro && <ProMark className="shrink-0" />}
           </span>
           <span className="ph-no-capture block truncate font-normal text-[11px] text-muted-foreground">
             {user.email}
@@ -214,14 +222,7 @@ export function SidebarContent({
           collapsed ? "justify-center" : "justify-between"
         )}
       >
-        {!collapsed && (
-          <span className="flex items-center gap-2">
-            <Logo withText={false} href="/dashboard" className="size-6" />
-            <span className="font-semibold text-[15px] text-foreground tracking-tight">
-              spoo.me
-            </span>
-          </span>
-        )}
+        {!collapsed && <Logo href="/dashboard" className="h-6" />}
         {collapsed ? (
           // Collapsed rail at rest: just the mark. Hovering the rail peeks
           // the whole sidebar open, so the logo needs no second job.

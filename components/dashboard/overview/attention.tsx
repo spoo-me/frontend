@@ -217,13 +217,13 @@ export function Attention({
           <Link
             key={item.key}
             href={item.href}
-            className="group flex h-11 items-center gap-3 px-4 transition-colors duration-150 hover:bg-accent/40"
+            className="group flex h-13 items-center gap-3.5 px-4 transition-colors duration-150 hover:bg-accent/40"
           >
             <Tooltip>
               <TooltipTrigger asChild>
                 <span
                   className={cn(
-                    "label-mono w-[4.5rem] shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-center text-[10px]",
+                    "inline-flex h-6 w-20 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 font-medium text-xs capitalize",
                     TAG_TONES[item.tone]
                   )}
                 >
@@ -236,15 +236,15 @@ export function Attention({
                   : "Will break soon."}
               </TooltipContent>
             </Tooltip>
-            <span className="shrink-0 font-mono text-[13px] text-foreground">
+            <span className="shrink-0 font-medium font-mono text-foreground text-sm">
               {item.subject}
             </span>
-            <span className="min-w-0 flex-1 truncate text-muted-foreground text-xs">
+            <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
               {item.detail}
             </span>
-            <span className="flex shrink-0 items-center gap-1 text-muted-foreground text-xs transition-colors duration-150 group-hover:text-foreground">
+            <span className="flex shrink-0 items-center gap-1 font-medium text-[13px] text-muted-foreground transition-colors duration-150 group-hover:text-foreground">
               {item.action}
-              <ArrowUpRight className="size-3" />
+              <ArrowUpRight className="size-3.5" />
             </span>
           </Link>
         ))}

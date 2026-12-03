@@ -717,7 +717,7 @@ export default function LinksPage() {
                       s === "INACTIVE" && "bg-muted-foreground/50",
                       s === "EXPIRED" && "bg-amber-500",
                       s === "BLOCKED" && "bg-destructive",
-                      s === "SCHEDULED" && "border border-muted-foreground/50"
+                      s === "SCHEDULED" && "bg-blue-500"
                     )}
                   />
                   {s.charAt(0) + s.slice(1).toLowerCase()}
@@ -856,8 +856,7 @@ export default function LinksPage() {
                     status === "INACTIVE" && "bg-muted-foreground/50",
                     status === "EXPIRED" && "bg-amber-500",
                     status === "BLOCKED" && "bg-destructive",
-                    status === "SCHEDULED" &&
-                      "border border-muted-foreground/50"
+                    status === "SCHEDULED" && "bg-blue-500"
                   )}
                 />
               }
@@ -1000,6 +999,7 @@ export default function LinksPage() {
                     <span
                       className={cn(
                         "flex",
+                        c.align === "center" && "justify-center",
                         c.align === "right" && "justify-end"
                       )}
                     >
@@ -1113,7 +1113,7 @@ export default function LinksPage() {
             {/* max-w keeps the pill inside the viewport; below sm the action
                 labels collapse to their icons so it fits a phone. */}
             <div className="pointer-events-auto flex min-w-0 max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-full border border-border/60 bg-popover/95 p-1.5 pl-3.5 shadow-[0_4px_12px_rgba(0,0,0,0.06),0_18px_45px_-10px_rgba(0,0,0,0.22)] backdrop-blur-sm dark:shadow-[0_4px_12px_rgba(0,0,0,0.3),0_18px_45px_-10px_rgba(0,0,0,0.65)]">
-              <span className="mr-1 shrink-0 font-mono text-foreground text-xs tabular-nums">
+              <span className="mr-1.5 shrink-0 font-medium text-[13px] text-foreground tabular-nums">
                 {selectedIds.size} selected
               </span>
               <Button
@@ -1571,6 +1571,7 @@ function LinkRow({
           key={c.id}
           className={cn(
             "max-w-56 whitespace-nowrap px-3 py-2.5",
+            c.align === "center" && "text-center",
             c.align === "right" && "text-right",
             c.hide && `hidden ${c.hide}`
           )}

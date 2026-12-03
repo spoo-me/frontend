@@ -19,6 +19,7 @@ import { useFeature } from "@/hooks/use-features"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel, SectionHeader } from "@/components/dashboard/section"
 import { StatusPill } from "@/components/dashboard/status-pill"
+import { ScheduledState } from "@/components/dashboard/links/scheduled-state"
 import { CopyButton } from "@/components/dashboard/copy-button"
 import { KpiCard } from "@/components/dashboard/kpi"
 import {
@@ -148,7 +149,11 @@ export default function LinkDetailPage() {
                   value={shortUrlOf(link)}
                   trackAs="copy_short_link"
                 />
-                <StatusPill status={link.status} />
+                {link.status === "SCHEDULED" && link.starts_at != null ? (
+                  <ScheduledState startsAt={link.starts_at} />
+                ) : (
+                  <StatusPill status={link.status} />
+                )}
               </div>
               <a
                 href={link.long_url ?? "#"}
@@ -296,24 +301,24 @@ export default function LinkDetailPage() {
       {/* Settings — the same form the sheet renders */}
       <div className="mt-8 pb-8">
         <SectionHeader icon={Settings2} title="Settings" />
-        <Panel className="mt-2 p-5">
+        <div className="mt-2">
           {link ? (
             <LinkSettingsForm
+              key={link.id}
               link={link}
               domains={domainOptions}
               layout="wide"
-              // The route IS the link's address, so a rename strands this
-              // page on a 404 and leaves the settings panel on a skeleton.
-              // replace(), not push(), so Back doesn't return to a dead URL.
               onSaved={(next) => {
                 const path = linkDetailPath(next)
                 if (path !== window.location.pathname) router.replace(path)
               }}
             />
           ) : (
-            <Skeleton className="h-64 w-full" />
+            <Panel className="p-5">
+              <Skeleton className="h-64 w-full" />
+            </Panel>
           )}
-        </Panel>
+        </div>
       </div>
     </div>
   )

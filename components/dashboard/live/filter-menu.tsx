@@ -109,7 +109,7 @@ export function FilterMenu({
           Filter
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 p-0">
+      <PopoverContent align="start" className="w-72 overflow-hidden p-0">
         <Command shouldFilter={false}>
           <CommandInput
             value={search}

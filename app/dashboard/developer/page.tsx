@@ -478,7 +478,7 @@ export default function DeveloperPage() {
                         type="button"
                         onClick={() => setExpiry(p.token)}
                         className={cn(
-                          "h-9 rounded-lg border px-2.5 text-[13px] transition-colors duration-150",
+                          "h-10 rounded-lg border px-3 text-[13px] transition-colors duration-150",
                           expiry === p.token
                             ? "border-border bg-accent/70 text-foreground"
                             : "border-border/60 text-muted-foreground hover:bg-accent/50 hover:text-foreground"

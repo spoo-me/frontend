@@ -1,10 +1,11 @@
-import { cn } from "@/lib/utils"
+"use client"
 
-/**
- * A scheduled link's state, as quiet mono text in the viewer's timezone:
- * "live Sep 10, 18:00". It stands where the status pill would, so nothing
- * shifts when the link flips to ACTIVE at the start instant.
- */
+import { StatusPill } from "@/components/dashboard/status-pill"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export function formatGoLive(unixSeconds: number): string {
   const d = new Date(unixSeconds * 1000)
@@ -27,13 +28,13 @@ export function ScheduledState({
   className?: string
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex h-[22px] items-center font-mono text-muted-foreground text-xs tabular-nums",
-        className
-      )}
-    >
-      live {formatGoLive(startsAt)}
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">
+          <StatusPill status="SCHEDULED" className={className} />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>Starts {formatGoLive(startsAt)}</TooltipContent>
+    </Tooltip>
   )
 }

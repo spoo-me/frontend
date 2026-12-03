@@ -23,7 +23,7 @@ export type LinkColumn = {
   id: LinkColumnId
   label: string
   sort?: LinkSort
-  align?: "right"
+  align?: "center" | "right"
   /** Breakpoint hiding, so the default set still fits a phone. */
   hide?: string
   cell: (
@@ -46,6 +46,7 @@ export const LINK_COLUMNS: LinkColumn[] = [
   {
     id: "tags",
     label: "Tags",
+    align: "center",
     hide: "lg:table-cell",
     cell: (l, { onTagClick }) => (
       <TagList tags={l.tags ?? []} limit={2} onTagClick={onTagClick} />
@@ -54,6 +55,7 @@ export const LINK_COLUMNS: LinkColumn[] = [
   {
     id: "status",
     label: "Status",
+    align: "center",
     hide: "sm:table-cell",
     cell: (l) =>
       l.status === "SCHEDULED" && l.starts_at != null ? (

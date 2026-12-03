@@ -16,7 +16,6 @@ const TAGS = new Set(["Input", "PasswordInput", "DateTimeField", "Button"])
 const COMPACT_ALLOWED = new Set([
   "app/dashboard/apps/page.tsx",
   "app/dashboard/settings/page.tsx",
-  "components/dashboard/qr-logo-settings.tsx",
   "components/plan/plan-row.tsx",
 ])
 

@@ -63,8 +63,8 @@ function DateTimeText({
   }
 
   return (
-    <label className="space-y-1">
-      <span className="text-muted-foreground text-xs">{label}</span>
+    <label className="flex flex-col gap-1.5">
+      <span className="font-medium text-muted-foreground text-xs">{label}</span>
       <Input
         value={raw}
         onChange={(e) => setRaw(e.target.value)}
@@ -74,7 +74,7 @@ function DateTimeText({
         }}
         placeholder="2026-01-01 00:00"
         spellCheck={false}
-        className="font-mono text-xs"
+        className="px-3 tabular-nums"
       />
     </label>
   )
@@ -166,13 +166,13 @@ export function TimeRangePicker({
             placeholder="Custom range: 3h, last 7 days, now-3d to now-1d…"
             spellCheck={false}
             autoComplete="off"
-            className="h-11 min-w-0 flex-1 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground/60"
+            className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
           />
           {expr && (
             <span
               className={cn(
-                "shrink-0 font-mono text-[11px]",
-                parsed ? "text-muted-foreground/70" : "text-destructive"
+                "shrink-0 text-xs",
+                parsed ? "text-muted-foreground" : "text-destructive"
               )}
             >
               {parsed ? `→ ${humanize(parsed)}` : "can't parse that yet"}
@@ -181,24 +181,22 @@ export function TimeRangePicker({
         </div>
 
         {/* Calendar sized to content; preset rail takes the remainder.
-            Below sm the pair can't share a row (calendar + 10rem rail beats
+            Below sm the pair can't share a row (calendar + 11rem rail beats
             the viewport), so the rail becomes a wrapping chip row under the
             calendar instead of clipping off-screen. */}
         <div className="flex max-sm:flex-col">
-          <div className="flex-1 border-border/60 px-3 py-2 max-sm:border-b sm:border-r">
+          <div className="flex-1 border-border/60 p-3 max-sm:border-b sm:border-r">
             <div className="relative w-full">
               <Calendar
                 mode="range"
                 numberOfMonths={1}
-                className="w-full p-2"
+                className="w-full p-1"
                 classNames={{
                   month: "flex w-full flex-col gap-3",
                   month_caption: "flex h-7 items-center pl-1",
-                  nav: "absolute top-2 right-2 flex items-center gap-1",
+                  nav: "absolute top-1 right-1 flex items-center gap-1",
                   weekdays: "flex justify-between",
                   week: "mt-1.5 flex w-full justify-between",
-                  range_middle:
-                    "aria-selected:bg-accent/50 aria-selected:text-accent-foreground",
                 }}
                 selected={calendarRange}
                 defaultMonth={effective?.from}
@@ -243,7 +241,7 @@ export function TimeRangePicker({
               />
             </div>
           </div>
-          <div className="shrink-0 p-1.5 max-sm:flex max-sm:flex-wrap max-sm:gap-1 max-sm:p-2 sm:w-40">
+          <div className="flex shrink-0 flex-col gap-0.5 p-2 max-sm:flex-row max-sm:flex-wrap max-sm:gap-1.5 sm:w-44">
             {PRESETS.map((p) => {
               const active = effective?.preset === p.token
               const pro = beforeWindow(p.from(new Date(now)))
@@ -260,14 +258,18 @@ export function TimeRangePicker({
                     setDraft(presetRange(p.token)!)
                   }}
                   className={cn(
-                    "flex h-8 items-center justify-between rounded-lg px-2.5 text-left text-[13px] transition-colors duration-150 max-sm:gap-1.5 max-sm:border sm:w-full",
+                    "flex h-9 cursor-pointer select-none items-center justify-between gap-2 rounded-md px-2.5 text-left text-sm transition-colors duration-150 max-sm:h-8 max-sm:border sm:w-full",
                     active
-                      ? "bg-accent/70 text-foreground max-sm:border-border"
-                      : "text-muted-foreground hover:bg-accent/50 hover:text-foreground max-sm:border-border/60"
+                      ? "bg-accent font-medium text-foreground max-sm:border-border"
+                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground max-sm:border-border/60"
                   )}
                 >
                   {p.label}
-                  {pro ? <ProMark /> : active && <Check className="size-3.5" />}
+                  {pro ? (
+                    <ProMark />
+                  ) : (
+                    active && <Check className="size-3.5 shrink-0" />
+                  )}
                 </button>
               )
             })}
@@ -275,7 +277,7 @@ export function TimeRangePicker({
         </div>
 
         {/* Start / End + footer */}
-        <div className="grid grid-cols-2 gap-3 border-border/60 border-t px-3 py-3">
+        <div className="grid grid-cols-2 gap-3 border-border/60 border-t px-4 py-3.5">
           <DateTimeText
             label="Start"
             value={effective?.from ?? null}
@@ -297,7 +299,7 @@ export function TimeRangePicker({
             }}
           />
         </div>
-        <div className="flex h-12 items-center justify-between border-border/60 border-t px-3">
+        <div className="flex items-center justify-between border-border/60 border-t px-4 py-3">
           <span className="text-muted-foreground text-xs">{tz}</span>
           <span className="flex items-center gap-1.5">
             {onClear && value && (

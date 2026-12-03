@@ -46,6 +46,44 @@ function subscribeCollapsed(cb: () => void) {
   }
 }
 
+function SetupRing({ done, total }: { done: number; total: number }) {
+  const share = total > 0 ? Math.min(1, done / total) : 0
+  return (
+    <span
+      role="progressbar"
+      aria-valuenow={done}
+      aria-valuemax={total}
+      aria-label={`${done} of ${total} done`}
+      className="inline-flex items-center"
+    >
+      <svg viewBox="0 0 16 16" className="size-4 -rotate-90" aria-hidden>
+        <circle
+          cx="8"
+          cy="8"
+          r="6"
+          fill="none"
+          strokeWidth="2.5"
+          className="stroke-foreground/20"
+        />
+        <circle
+          cx="8"
+          cy="8"
+          r="6"
+          fill="none"
+          strokeWidth="2.5"
+          pathLength={100}
+          strokeDasharray={`${share * 100} 100`}
+          className={
+            share > 0
+              ? "stroke-foreground transition-[stroke-dasharray] duration-500 ease-out"
+              : "hidden"
+          }
+        />
+      </svg>
+    </span>
+  )
+}
+
 export function SetupChecklist() {
   const urls = useQuery({
     queryKey: ["urls", "overview-scan"],
@@ -127,21 +165,11 @@ export function SetupChecklist() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="flex h-9 items-center gap-2 rounded-full border border-border/60 bg-popover/95 px-3.5 text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05),0_4px_12px_-4px_rgba(0,0,0,0.1)] backdrop-blur-sm transition-colors duration-150 hover:text-foreground dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
+            className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border/60 bg-popover/95 px-3.5 text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05),0_4px_12px_-4px_rgba(0,0,0,0.1)] backdrop-blur-sm transition-colors duration-150 hover:text-foreground dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)]"
           >
-            <ListChecks className="size-3.5" strokeWidth={1.75} />
-            <span className="font-mono text-[11px]">setup</span>
-            <span
-              role="progressbar"
-              aria-valuenow={doneCount}
-              aria-valuemax={items.length}
-              className="h-1 w-10 overflow-hidden rounded-full bg-muted"
-            >
-              <span
-                className="block h-full rounded-full bg-foreground transition-[width] duration-500 ease-out"
-                style={{ width: `${(doneCount / items.length) * 100}%` }}
-              />
-            </span>
+            <ListChecks className="size-4" strokeWidth={1.75} />
+            <span className="font-medium text-[13px]">Setup</span>
+            <SetupRing done={doneCount} total={items.length} />
           </motion.button>
         ) : (
           <motion.div
@@ -156,18 +184,7 @@ export function SetupChecklist() {
               <span className="label-mono flex-1 text-muted-foreground">
                 Finish setting up
               </span>
-              <span
-                role="progressbar"
-                aria-valuenow={doneCount}
-                aria-valuemax={items.length}
-                aria-label={`${doneCount} of ${items.length} done`}
-                className="h-1 w-14 overflow-hidden rounded-full bg-muted"
-              >
-                <span
-                  className="block h-full rounded-full bg-foreground transition-[width] duration-500 ease-out"
-                  style={{ width: `${(doneCount / items.length) * 100}%` }}
-                />
-              </span>
+              <SetupRing done={doneCount} total={items.length} />
               <button
                 type="button"
                 aria-label="Collapse setup checklist"
