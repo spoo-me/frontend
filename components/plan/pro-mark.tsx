@@ -29,7 +29,7 @@ export function ProMark({
 
 /** A primary button whose click leads to /upgrade: the Pro badge's tint, crown first. */
 export const PRO_BUTTON =
-  "border-brand/20 text-brand [--btn-c:color-mix(in_oklch,var(--brand)_10%,var(--background))] hover:[--btn-c:color-mix(in_oklch,var(--brand)_16%,var(--background))] dark:text-brand"
+  "border-brand/20 text-brand [--btn-c:color-mix(in_oklch,var(--brand)_10%,var(--background))] hover:[--btn-c:color-mix(in_oklch,var(--brand)_16%,var(--background))] dark:text-brand dark:hover:from-(--btn-c)"
 
 /** The mark next to a section title, only while the account lacks the feature. */
 export function FeatureMark({ feature }: { feature: FeatureName }) {

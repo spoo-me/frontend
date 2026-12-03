@@ -96,7 +96,7 @@ function UpgradeButton({ collapsed }: { collapsed: boolean }) {
   const plan = usePlan()
   if (!PRICING_ENABLED || plan?.name !== "free") return null
   return (
-    <Button asChild variant="outline" className={cn("mb-3 w-full", PRO_BUTTON)}>
+    <Button asChild className={cn("mb-3 w-full", PRO_BUTTON)}>
       <Link
         href="/upgrade?from=sidebar&return=/dashboard"
         aria-label={collapsed ? "Upgrade to Pro" : undefined}
