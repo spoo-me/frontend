@@ -24,7 +24,7 @@ import {
 import { formatWhen } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Limited } from "@/components/plan/limited"
+import { LimitUsage, Limited } from "@/components/plan/limited"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -54,6 +54,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { PageHeader } from "@/components/dashboard/page-header"
+import { StatusPill } from "@/components/dashboard/status-pill"
 import { BrandIcons } from "@/components/icons/brand-icons"
 
 /** Superuser scope: implies everything, so picking it locks the rest. */
@@ -97,13 +98,9 @@ function KeyRow({ apiKey }: { apiKey: ApiKey }) {
           <span className="font-medium text-foreground text-sm">
             {apiKey.name}
           </span>
-          {apiKey.revoked && (
-            <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-[10px] text-destructive">
-              revoked
-            </span>
-          )}
+          {apiKey.revoked && <StatusPill status="revoked" kind="key" />}
         </div>
-        <div className="mt-1 truncate font-mono text-muted-foreground text-xs">
+        <div className="mt-0.5 truncate font-mono text-[13px] text-muted-foreground">
           <Tooltip>
             <TooltipTrigger asChild>
               <span>{apiKey.token_prefix}…</span>
@@ -135,7 +132,7 @@ function KeyRow({ apiKey }: { apiKey: ApiKey }) {
       <div className="hidden items-center gap-1 md:flex">
         {apiKey.scopes.map((s) => {
           const chip = (
-            <span className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <span className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-muted-foreground text-xs">
               {s}
             </span>
           )
@@ -235,7 +232,12 @@ export default function DeveloperPage() {
     <div className="mx-auto w-full max-w-4xl pb-8">
       <PageHeader
         title="API keys"
-        description="Scoped keys for the spoo.me API. Keys are shown once, at creation."
+        description={
+          <>
+            Scoped keys for the spoo.me API. Keys are shown once, at creation.
+            <LimitUsage limit="api_keys_max" noun="API keys" />
+          </>
+        }
         action={
           items.length > 0 && (
             <Limited limit="api_keys_max" onAdd={() => setCreateOpen(true)}>
