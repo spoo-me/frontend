@@ -43,6 +43,10 @@ const WEBHOOK_STATUS: Record<string, { tone: Tone; label: string }> = {
   disabled: { tone: "red", label: "Disabled" },
 }
 
+const KEY_STATUS: Record<string, { tone: Tone; label: string }> = {
+  revoked: { tone: "red", label: "Revoked" },
+}
+
 /** What a status MEANS for serving behavior — the pill's tooltip copy. */
 const DOMAIN_MEANING: Record<string, string> = {
   PENDING: "Registered; DNS records not added yet.",
@@ -60,7 +64,7 @@ const WEBHOOK_MEANING: Record<string, string> = {
 
 export function statusMeaning(
   status: string | null | undefined,
-  kind: "link" | "domain" | "webhook"
+  kind: "link" | "domain" | "webhook" | "key"
 ): string | undefined {
   if (kind === "domain") return DOMAIN_MEANING[status ?? ""]
   if (kind === "webhook") return WEBHOOK_MEANING[status ?? ""]
@@ -74,7 +78,7 @@ export function StatusPill({
   className,
 }: {
   status: string | null | undefined
-  kind?: "link" | "domain" | "webhook"
+  kind?: "link" | "domain" | "webhook" | "key"
   /** Hover the pill for what the status means (domain/webhook pills). */
   explain?: boolean
   className?: string
@@ -84,7 +88,9 @@ export function StatusPill({
       ? DOMAIN_STATUS
       : kind === "webhook"
         ? WEBHOOK_STATUS
-        : LINK_STATUS
+        : kind === "key"
+          ? KEY_STATUS
+          : LINK_STATUS
   if (kind === "link" && status === "ACTIVE") return null
   const s = map[status ?? ""] ?? {
     tone: "neutral" as Tone,

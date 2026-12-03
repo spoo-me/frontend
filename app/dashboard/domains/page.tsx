@@ -24,7 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Panel } from "@/components/dashboard/section"
-import { Limited } from "@/components/plan/limited"
+import { LimitUsage, Limited } from "@/components/plan/limited"
 import { StatusPill } from "@/components/dashboard/status-pill"
 import { PageHeader } from "@/components/dashboard/page-header"
 
@@ -71,7 +71,12 @@ export default function DomainsPage() {
     <div className="mx-auto w-full max-w-4xl">
       <PageHeader
         title="Domains"
-        description="Serve short links from your own domain, with per-domain routing."
+        description={
+          <>
+            Serve short links from your own domain, with per-domain routing.
+            <LimitUsage limit="custom_domains_max" noun="domains" />
+          </>
+        }
         action={
           items.length > 0 && (
             <Limited
@@ -131,7 +136,7 @@ export default function DomainsPage() {
                     <span className="block truncate font-medium font-mono text-foreground text-sm">
                       {dom.fqdn}
                     </span>
-                    <span className="text-muted-foreground text-xs">
+                    <span className="mt-0.5 block text-[13px] text-muted-foreground">
                       {dom.status === "ACTIVE"
                         ? `verified ${formatWhen(dom.last_verified_at)}`
                         : `added ${formatWhen(dom.created_at)}`}

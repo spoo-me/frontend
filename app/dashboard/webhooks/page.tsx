@@ -24,7 +24,7 @@ import {
 import { formatWhen } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useFeatureGuard } from "@/hooks/use-features"
-import { Limited } from "@/components/plan/limited"
+import { LimitUsage, Limited } from "@/components/plan/limited"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -46,6 +46,7 @@ import {
 import { Panel } from "@/components/dashboard/section"
 import { EndpointDialog } from "@/components/dashboard/webhooks/endpoint-dialog"
 import { PageHeader } from "@/components/dashboard/page-header"
+import { StatusPill } from "@/components/dashboard/status-pill"
 
 function hostOf(url: string) {
   try {
@@ -133,18 +134,11 @@ function EndpointRow({ endpoint }: { endpoint: WebhookEndpoint }) {
           <span className="truncate font-medium text-foreground text-sm">
             {endpointName(endpoint)}
           </span>
-          {disabled && (
-            <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-[10px] text-destructive">
-              disabled
-            </span>
-          )}
-          {paused && (
-            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[10px] text-muted-foreground">
-              paused
-            </span>
+          {(disabled || paused) && (
+            <StatusPill status={endpoint.status} kind="webhook" explain />
           )}
         </div>
-        <div className="mt-1 truncate text-muted-foreground text-xs">
+        <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
           {hostOf(endpoint.url)} ·{" "}
           {endpoint.last_delivery_at
             ? `last delivery ${formatWhen(endpoint.last_delivery_at)}`
@@ -236,7 +230,12 @@ export default function WebhooksPage() {
     <div className="mx-auto w-full max-w-4xl pb-8">
       <PageHeader
         title="Webhooks"
-        description="Signed event deliveries for your account's events."
+        description={
+          <>
+            Signed event deliveries for your account's events.
+            <LimitUsage limit="webhook_endpoints_max" noun="endpoints" />
+          </>
+        }
         action={
           items.length > 0 && (
             <Limited
