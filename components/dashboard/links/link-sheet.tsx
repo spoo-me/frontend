@@ -8,7 +8,8 @@ import { motion } from "motion/react"
 
 import { listCustomDomains, type UrlListItem } from "@/lib/api"
 import { linkDetailPath } from "@/lib/link-detail"
-import { formatCount, formatWhen } from "@/lib/format"
+import { domainOf, formatCount, formatWhen } from "@/lib/format"
+import { Favicon } from "@/components/dashboard/dim-icon"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { StatusPill } from "@/components/dashboard/status-pill"
 import { ScheduledState } from "@/components/dashboard/links/scheduled-state"
@@ -62,7 +63,7 @@ export function LinkSheet({
           for the settings form. */}
       <SheetContent
         side="right"
-        className="gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[900px]"
+        className="gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[760px]"
       >
         {!link ? (
           <>
@@ -83,15 +84,28 @@ export function LinkSheet({
               }}
               className="border-border/60 border-b bg-muted px-5 pt-5 pb-4 dark:bg-muted/40"
             >
-              <SheetTitle className="flex items-center gap-2 pr-8 text-left">
-                <span className="truncate font-medium font-mono text-foreground text-sm">
-                  {(link.domain ?? "spoo.me") + "/" + link.alias}
+              <div className="flex items-center gap-3.5 pr-8">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-card">
+                  <Favicon
+                    domain={domainOf(link.long_url) || "spoo.me"}
+                    className="size-6"
+                  />
                 </span>
-                <CopyButton
-                  value={shortUrlOf(link)}
-                  trackAs="copy_short_link"
-                />
-                <span className="ml-auto flex items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <SheetTitle className="flex items-center gap-1.5 text-left">
+                    <span className="truncate font-medium font-mono text-[15px] text-foreground">
+                      {(link.domain ?? "spoo.me") + "/" + link.alias}
+                    </span>
+                    <CopyButton
+                      value={shortUrlOf(link)}
+                      trackAs="copy_short_link"
+                    />
+                  </SheetTitle>
+                  <p className="ph-no-capture mt-0.5 truncate text-muted-foreground text-sm">
+                    {link.long_url}
+                  </p>
+                </div>
+                <span className="flex shrink-0 items-center gap-1 self-start">
                   {link.status === "SCHEDULED" && link.starts_at != null ? (
                     <ScheduledState startsAt={link.starts_at} />
                   ) : (
@@ -102,36 +116,33 @@ export function LinkSheet({
                     onDeleted={() => onOpenChange(false)}
                   />
                 </span>
-              </SheetTitle>
-              <p className="ph-no-capture mt-1 truncate text-muted-foreground text-xs">
-                {link.long_url}
-              </p>
+              </div>
               {link.tags && link.tags.length > 0 && (
                 <TagList tags={link.tags} limit={6} className="mt-2" />
               )}
 
               <div className="mt-4 grid grid-cols-3 divide-x divide-border/60 rounded-xl border border-border/60 bg-card">
-                <div className="px-3 py-2.5">
-                  <div className="label-mono text-[10px] text-muted-foreground/70">
+                <div className="px-4 py-3">
+                  <div className="text-[13px] text-muted-foreground">
                     Clicks
                   </div>
-                  <div className="mt-0.5 font-mono font-semibold text-foreground text-lg tabular-nums">
+                  <div className="mt-1 font-medium font-mono text-foreground text-lg tabular-nums leading-7">
                     {formatCount(link.total_clicks)}
                   </div>
                 </div>
-                <div className="px-3 py-2.5">
-                  <div className="label-mono text-[10px] text-muted-foreground/70">
+                <div className="px-4 py-3">
+                  <div className="text-[13px] text-muted-foreground">
                     Last click
                   </div>
-                  <div className="mt-0.5 truncate text-foreground text-xs leading-7">
+                  <div className="mt-1 truncate text-foreground text-sm leading-7">
                     {formatWhen(link.last_click)}
                   </div>
                 </div>
-                <div className="px-3 py-2.5">
-                  <div className="label-mono text-[10px] text-muted-foreground/70">
+                <div className="px-4 py-3">
+                  <div className="text-[13px] text-muted-foreground">
                     Created
                   </div>
-                  <div className="mt-0.5 truncate text-foreground text-xs leading-7">
+                  <div className="mt-1 truncate text-foreground text-sm leading-7">
                     {formatWhen(link.created_at)}
                   </div>
                 </div>
@@ -139,7 +150,7 @@ export function LinkSheet({
 
               <Link
                 href={linkDetailPath(link)}
-                className="mt-3 inline-flex items-center gap-1 text-muted-foreground text-xs underline underline-offset-4 transition-colors duration-150 hover:text-foreground"
+                className="mt-3 inline-flex items-center gap-1 text-[13px] text-muted-foreground underline underline-offset-4 transition-colors duration-150 hover:text-foreground"
               >
                 Open full page for analytics and history
                 <ArrowUpRight className="size-3" />
