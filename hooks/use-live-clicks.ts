@@ -5,13 +5,20 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 
 import {
   type ClickFilters,
+  type ClickRange,
   type ClickRow,
   getClicks,
   liveClicksUrl,
 } from "@/lib/api"
 import { useAuth } from "@/components/auth/auth-context"
 
-export type LiveConnection = "connecting" | "open" | "reconnecting" | "ended"
+export type LiveConnection =
+  | "connecting"
+  | "open"
+  | "reconnecting"
+  | "ended"
+  /** A past window is selected: history only, no stream. */
+  | "off"
 
 const LIVE_CAP = 500
 const PAGE = 50
@@ -40,9 +47,11 @@ type Live = { shown: ClickRow[]; held: ClickRow[]; paused: boolean }
  */
 export function useLiveClicks({
   filters,
+  range,
   onEnded,
 }: {
   filters: ClickFilters
+  range: ClickRange | null
   onEnded: (reason: string) => void
 }) {
   const { user } = useAuth()
@@ -52,13 +61,15 @@ export function useLiveClicks({
     paused: false,
   })
   const [arrivals, setArrivals] = React.useState<number[]>([])
-  const [conn, setConn] = React.useState<LiveConnection>("connecting")
-  const [historyReady, setHistoryReady] = React.useState(false)
+  const [conn, setConn] = React.useState<LiveConnection>(
+    range ? "off" : "connecting"
+  )
+  const [historyReady, setHistoryReady] = React.useState(range !== null)
 
   const history = useInfiniteQuery({
-    queryKey: ["clicks", user?.id ?? null, filters],
+    queryKey: ["clicks", user?.id ?? null, filters, range],
     queryFn: ({ pageParam }) =>
-      getClicks({ limit: PAGE, before: pageParam, filters }),
+      getClicks({ limit: PAGE, before: pageParam, filters, range }),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     enabled: historyReady,
@@ -66,11 +77,12 @@ export function useLiveClicks({
     refetchOnWindowFocus: false,
   })
 
-  const streamUrl = liveClicksUrl(filters)
+  const streamUrl = range ? null : liveClicksUrl(filters)
   const ended = React.useEffectEvent((reason: string) => onEnded(reason))
   const refetchHistory = React.useEffectEvent(() => history.refetch())
 
   React.useEffect(() => {
+    if (!streamUrl) return
     let es: EventSource | null = null
     let retry: ReturnType<typeof setTimeout> | undefined
     let attempt = 0

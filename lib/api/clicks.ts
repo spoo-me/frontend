@@ -57,12 +57,26 @@ function filterParams(filters: ClickFilters, extra?: Record<string, string>) {
   return q
 }
 
+/** A closed-open window of click time, ISO 8601. */
+export type ClickRange = { from: string; to: string }
+
+function rangeParams(q: URLSearchParams, range?: ClickRange | null) {
+  if (!range) return q
+  q.set("from", range.from)
+  q.set("to", range.to)
+  return q
+}
+
 export function getClicks(input: {
   limit?: number
   before?: string | null
   filters: ClickFilters
+  range?: ClickRange | null
 }) {
-  const q = filterParams(input.filters, { limit: String(input.limit ?? 50) })
+  const q = rangeParams(
+    filterParams(input.filters, { limit: String(input.limit ?? 50) }),
+    input.range
+  )
   if (input.before) q.set("before", input.before)
   return authedFetch(`/api/v1/clicks?${q}`, { method: "GET" }).then((r) =>
     parse<ClickPage>(r)
@@ -81,9 +95,10 @@ export const CLICK_EXPORT_CAP = 50_000
 
 export async function exportClicks(
   format: ClickExportFormat,
-  filters: ClickFilters
+  filters: ClickFilters,
+  range?: ClickRange | null
 ): Promise<{ blob: Blob; filename: string }> {
-  const q = filterParams(filters, { format })
+  const q = rangeParams(filterParams(filters, { format }), range)
   const res = await authedFetch(`/api/v1/clicks/export?${q}`, {
     method: "GET",
   })
@@ -92,4 +107,28 @@ export async function exportClicks(
   const filename =
     /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? `spoo-clicks.${format}`
   return { blob: await res.blob(), filename }
+}
+
+export type ClickBucket = { t: string; total: number; bots: number }
+
+export type ClickHistogram = {
+  interval_seconds: number
+  from: string
+  to: string
+  /** Every bucket in the window, zeros included, oldest first. */
+  buckets: ClickBucket[]
+}
+
+export function getClickHistogram(input: {
+  range: ClickRange
+  filters: ClickFilters
+  buckets?: number
+}) {
+  const q = rangeParams(
+    filterParams(input.filters, { buckets: String(input.buckets ?? 60) }),
+    input.range
+  )
+  return authedFetch(`/api/v1/clicks/histogram?${q}`, { method: "GET" }).then(
+    (r) => parse<ClickHistogram>(r)
+  )
 }

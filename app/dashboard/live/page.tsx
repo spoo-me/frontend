@@ -3,15 +3,17 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { parseAsString, useQueryStates } from "nuqs"
+import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import {
   ArrowUp,
+  CalendarDays,
   Columns3,
   Crown,
   Download,
   Pause,
   Play,
   RotateCw,
+  Clock,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -21,6 +23,7 @@ import {
   type ClickExportFormat,
   type ClickFilterKey,
   type ClickFilters,
+  type ClickRange,
   type ClickRow,
   exportClicks,
 } from "@/lib/api"
@@ -34,15 +37,22 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/dashboard/section"
 import { FilterChip } from "@/components/dashboard/filter-chip"
 import { countryName } from "@/components/dashboard/dim-icon"
 import { PRO_BUTTON } from "@/components/plan/pro-mark"
-import { ActivityStrip } from "@/components/dashboard/live/activity-strip"
+import {
+  formatRange,
+  Timeline,
+  type TimelineWindow,
+  WINDOW_NAME,
+  WINDOWS,
+} from "@/components/dashboard/live/timeline"
 import { FilterMenu } from "@/components/dashboard/live/filter-menu"
 import { ClickTable } from "@/components/dashboard/live/click-table"
 import {
@@ -71,30 +81,28 @@ export default function LivePage() {
       ) : state === "locked" ? (
         <LockedView />
       ) : !settled ? (
-        <Toolbar arrivals={[]} />
+        <Toolbar />
       ) : null}
     </div>
   )
 }
 
-/** The links page's toolbar shape: activity on the left, actions on the right. */
+/** The links page's toolbar shape: the window on the left, actions on the right. */
 function Toolbar({
-  arrivals,
+  lead,
   status,
   actions,
 }: {
-  arrivals: number[]
+  lead?: React.ReactNode
   status?: string | null
   actions?: React.ReactNode
 }) {
   return (
     <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <div className="flex items-center gap-3">
-        <ActivityStrip arrivals={arrivals} />
+        {lead}
         {status && (
-          <span className="font-mono text-muted-foreground text-xs">
-            {status}
-          </span>
+          <span className="text-[13px] text-muted-foreground">{status}</span>
         )}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
@@ -103,10 +111,11 @@ function Toolbar({
 }
 
 const STATUS: Record<LiveConnection, string | null> = {
-  connecting: "connecting",
+  connecting: "Connecting",
   open: null,
-  reconnecting: "reconnecting",
-  ended: "disconnected",
+  reconnecting: "Reconnecting",
+  ended: "Disconnected",
+  off: null,
 }
 
 const COLUMNS_KEY = "spoo:live:columns"
@@ -162,12 +171,18 @@ function ColumnsMenu({ ids, toggle, reset }: ReturnType<typeof useColumns>) {
   )
 }
 
-function ExportMenu({ filters }: { filters: ClickFilters }) {
+function ExportMenu({
+  filters,
+  range,
+}: {
+  filters: ClickFilters
+  range: ClickRange | null
+}) {
   const [busy, setBusy] = React.useState(false)
   const run = async (format: ClickExportFormat) => {
     setBusy(true)
     try {
-      const { blob, filename } = await exportClicks(format, filters)
+      const { blob, filename } = await exportClicks(format, filters, range)
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
@@ -225,8 +240,52 @@ const filterParsers = Object.fromEntries(
   CLICK_FILTER_KEYS.map((k) => [k, parseAsString])
 ) as Record<ClickFilterKey, typeof parseAsString>
 
+const viewParsers = {
+  window: parseAsStringLiteral(
+    Object.keys(WINDOWS) as TimelineWindow[]
+  ).withDefault("15m"),
+  from: parseAsString,
+  to: parseAsString,
+}
+
+function WindowMenu({
+  value,
+  onChange,
+}: {
+  value: TimelineWindow
+  onChange: (value: TimelineWindow) => void
+}) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          <CalendarDays data-icon="inline-start" />
+          {WINDOW_NAME[value]}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-48">
+        <DropdownMenuRadioGroup
+          value={value}
+          onValueChange={(v) => onChange(v as TimelineWindow)}
+        >
+          {(Object.keys(WINDOWS) as TimelineWindow[]).map((w) => (
+            <DropdownMenuRadioItem key={w} value={w}>
+              {WINDOW_NAME[w]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 function LiveView() {
   const [query, setQuery] = useQueryStates(filterParsers)
+  const [view, setView] = useQueryStates(viewParsers)
+  const range = React.useMemo<ClickRange | null>(
+    () => (view.from && view.to ? { from: view.from, to: view.to } : null),
+    [view.from, view.to]
+  )
   const [session, setSession] = React.useState(0)
   /** What each chip shows, captured from the cell that added the filter. */
   const [shown, setShown] = React.useState<
@@ -254,18 +313,26 @@ function LiveView() {
     void setQuery({ [column.filter.key]: value })
   }
   const removeFilter = (key: ClickFilterKey) => void setQuery({ [key]: null })
-  const clearFilters = () =>
+  const clearFilters = () => {
+    void setView({ from: null, to: null })
     void setQuery(
       Object.fromEntries(CLICK_FILTER_KEYS.map((k) => [k, null])) as Record<
         ClickFilterKey,
         null
       >
     )
+  }
 
   return (
     <LiveStream
-      key={`${JSON.stringify(filters)}:${session}`}
+      key={`${JSON.stringify(filters)}:${range?.from}:${range?.to}:${session}`}
       filters={filters}
+      window={view.window}
+      onWindow={(w) => void setView({ window: w })}
+      range={range}
+      onRange={(r) =>
+        void setView({ from: r?.from ?? null, to: r?.to ?? null })
+      }
       shown={shown}
       columns={columns}
       onFilter={addFilter}
@@ -278,6 +345,10 @@ function LiveView() {
 
 function LiveStream({
   filters,
+  window: win,
+  onWindow,
+  range,
+  onRange,
   shown,
   columns,
   onFilter,
@@ -286,6 +357,10 @@ function LiveStream({
   reconnect,
 }: {
   filters: ClickFilters
+  window: TimelineWindow
+  onWindow: (window: TimelineWindow) => void
+  range: ClickRange | null
+  onRange: (range: ClickRange | null) => void
   shown: Partial<Record<ClickFilterKey, string>>
   columns: ReturnType<typeof useColumns>
   onFilter: (row: ClickRow, column: LiveColumn) => void
@@ -296,12 +371,14 @@ function LiveStream({
   const { refresh } = useEntitlements()
   const live = useLiveClicks({
     filters,
+    range,
     onEnded: (reason) => {
       if (reason === "plan_required") void refresh()
     },
   })
   const { rows, history, paused, setPaused } = live
   const active = CLICK_FILTER_KEYS.filter((k) => filters[k] !== undefined)
+  const narrowed = active.length > 0 || range !== null
 
   const sentinel = React.useRef<HTMLDivElement>(null)
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = history
@@ -339,14 +416,14 @@ function LiveStream({
   return (
     <>
       <Toolbar
-        arrivals={live.arrivals}
+        lead={<WindowMenu value={win} onChange={onWindow} />}
         status={status}
         actions={
           <>
             <FilterMenu rows={live.rows} onFilter={onFilter} />
             <ColumnsMenu {...columns} />
-            <ExportMenu filters={filters} />
-            {live.conn === "ended" ? (
+            <ExportMenu filters={filters} range={range} />
+            {live.conn === "off" ? null : live.conn === "ended" ? (
               <Button variant="outline" onClick={reconnect}>
                 <RotateCw data-icon="inline-start" />
                 Reconnect
@@ -365,9 +442,32 @@ function LiveStream({
         }
       />
 
-      {(active.length > 0 || live.held > 0) && (
+      <Panel className="mt-4">
+        <Timeline
+          window={win}
+          filters={filters}
+          liveRows={live.rows}
+          selection={range}
+          onSelect={onRange}
+        />
+      </Panel>
+
+      {(narrowed || live.held > 0) && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
+            {range && (
+              <FilterChip
+                label="Time"
+                value={formatRange(range)}
+                icon={
+                  <Clock
+                    className="size-3.5 text-muted-foreground"
+                    strokeWidth={1.75}
+                  />
+                }
+                onClear={() => onRange(null)}
+              />
+            )}
             {active.map((k) => (
               <FilterChip
                 key={k}
@@ -377,7 +477,7 @@ function LiveStream({
                 onClear={() => onRemoveFilter(k)}
               />
             ))}
-            {active.length > 1 && (
+            {active.length + (range ? 1 : 0) > 1 && (
               <button
                 type="button"
                 onClick={onClearFilters}
@@ -413,17 +513,21 @@ function LiveStream({
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-14 text-center">
             <span className="font-medium text-[15px] text-foreground">
-              {active.length
-                ? "No clicks match these filters"
-                : "No clicks yet"}
+              {range
+                ? "No clicks in this window"
+                : active.length
+                  ? "No clicks match these filters"
+                  : "No clicks yet"}
             </span>
             <span className="max-w-sm text-[13px] text-muted-foreground">
-              {active.length
-                ? "New clicks that match show up here as they happen."
-                : "Share one of your links. Each click shows up here within a second."}
+              {range
+                ? "Pick another stretch of the timeline, or clear the window."
+                : active.length
+                  ? "New clicks that match show up here as they happen."
+                  : "Share one of your links. Each click shows up here within a second."}
             </span>
             <div className="mt-3">
-              {active.length ? (
+              {narrowed ? (
                 <Button variant="outline" onClick={onClearFilters}>
                   Clear filters
                 </Button>
@@ -446,7 +550,7 @@ function LiveStream({
             <div ref={sentinel} />
             {!hasNextPage && history.isSuccess && (
               <div className="border-border/40 border-t py-4 text-center text-[13px] text-muted-foreground">
-                That&apos;s every click{active.length ? " that matches" : ""}.
+                That&apos;s every click{narrowed ? " that matches" : ""}.
               </div>
             )}
           </>
@@ -462,15 +566,10 @@ const SAMPLE_EVERY_MS = 2_600
 
 function useSampleStream() {
   const [n, setN] = React.useState(SAMPLE_START)
-  const [arrivals, setArrivals] = React.useState<number[]>([])
   React.useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const id = setInterval(() => {
       setN((v) => v + 1)
-      setArrivals((a) => [
-        ...a.filter((t) => Date.now() - t < 60_000),
-        Date.now(),
-      ])
     }, SAMPLE_EVERY_MS)
     return () => clearInterval(id)
   }, [])
@@ -485,7 +584,7 @@ function useSampleStream() {
     () => new Set(n > SAMPLE_START ? [`sample-${n}`] : []),
     [n]
   )
-  return { rows, fresh, arrivals }
+  return { rows, fresh }
 }
 
 const SAMPLE_COLUMNS = COLUMNS.filter((c) => DEFAULT_COLUMNS.includes(c.id))
@@ -494,11 +593,7 @@ function LockedView() {
   const sample = useSampleStream()
   return (
     <>
-      <div aria-hidden className="pointer-events-none select-none">
-        <Toolbar arrivals={sample.arrivals} />
-      </div>
-
-      <Panel className="mt-4">
+      <Panel>
         <div
           aria-hidden
           className="pointer-events-none select-none [mask-image:linear-gradient(to_bottom,black_30%,transparent_95%)]"
