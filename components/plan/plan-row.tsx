@@ -1,10 +1,10 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import Link from "next/link";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, CalendarRange, CircleX, Undo2 } from "lucide-react";
-import { toast } from "sonner";
+import * as React from "react"
+import Link from "next/link"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { ArrowUpRight, CalendarRange, CircleX, Undo2 } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   cancelSubscription,
@@ -13,7 +13,7 @@ import {
   resumeSubscription,
   SpooApiError,
   type Invoice,
-} from "@/lib/api";
+} from "@/lib/api"
 import {
   billingView,
   formatMoney,
@@ -21,18 +21,14 @@ import {
   invoiceStatusWord,
   UPGRADE_HREF,
   type BillingView,
-} from "@/lib/billing-rows";
-import { YEARLY_HREF } from "@/lib/billing-summary";
-import { formatDate } from "@/lib/format";
-import {
-  billingKey,
-  useBillingSummary,
-  useInvoices,
-} from "@/hooks/use-billing";
-import { useEntitlements, usePlan } from "@/hooks/use-entitlements";
-import { useAuth } from "@/components/auth/auth-context";
-import { Row } from "@/components/dashboard/settings-row";
-import { Button } from "@/components/ui/button";
+} from "@/lib/billing-rows"
+import { YEARLY_HREF } from "@/lib/billing-summary"
+import { formatDate } from "@/lib/format"
+import { billingKey, useBillingSummary, useInvoices } from "@/hooks/use-billing"
+import { useEntitlements, usePlan } from "@/hooks/use-entitlements"
+import { useAuth } from "@/components/auth/auth-context"
+import { Row } from "@/components/dashboard/settings-row"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -40,21 +36,21 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
-import { PortalButton } from "./plan-banner";
+} from "@/components/ui/dialog"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
+import { PortalButton } from "./plan-banner"
 
 const message = (err: unknown, fallback: string) =>
-  err instanceof SpooApiError ? err.message : fallback;
+  err instanceof SpooApiError ? err.message : fallback
 
 const BLUE_HOVER =
-  "hover:border-(--chart-blue)/40 hover:bg-(--chart-blue)/5 hover:text-(--chart-blue) dark:hover:border-(--chart-blue)/40 dark:hover:bg-(--chart-blue)/10";
+  "hover:border-(--chart-blue)/40 hover:bg-(--chart-blue)/5 hover:text-(--chart-blue) dark:hover:border-(--chart-blue)/40 dark:hover:bg-(--chart-blue)/10"
 
 function useRefreshBilling() {
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const { refresh } = useEntitlements();
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+  const { refresh } = useEntitlements()
   return React.useCallback(
     () =>
       Promise.all([
@@ -63,8 +59,8 @@ function useRefreshBilling() {
         }),
         refresh(),
       ]),
-    [queryClient, user?.id, refresh],
-  );
+    [queryClient, user?.id, refresh]
+  )
 }
 
 function UpgradeLink({ children }: { children: React.ReactNode }) {
@@ -75,7 +71,7 @@ function UpgradeLink({ children }: { children: React.ReactNode }) {
         <ArrowUpRight className="size-3.5" />
       </Link>
     </Button>
-  );
+  )
 }
 
 function LoadingRows() {
@@ -88,7 +84,7 @@ function LoadingRows() {
         </div>
       ))}
     </>
-  );
+  )
 }
 
 /**
@@ -97,20 +93,20 @@ function LoadingRows() {
  * one row and never fetch billing data.
  */
 export function BillingRows() {
-  const plan = usePlan();
+  const plan = usePlan()
   const hasBilling =
-    plan !== null && plan.name === "pro" && plan.status !== "lapsed";
-  const summaryQ = useBillingSummary(hasBilling);
-  const invoicesQ = useInvoices(hasBilling);
+    plan !== null && plan.name === "pro" && plan.status !== "lapsed"
+  const summaryQ = useBillingSummary(hasBilling)
+  const invoicesQ = useInvoices(hasBilling)
 
-  if (!plan) return null;
+  if (!plan) return null
 
   if (plan.name !== "pro") {
     return (
       <Row label="Free">
         <UpgradeLink>Upgrade to Pro</UpgradeLink>
       </Row>
-    );
+    )
   }
 
   if (plan.status === "lapsed") {
@@ -118,10 +114,10 @@ export function BillingRows() {
       <Row label="Pro ended">
         <UpgradeLink>Upgrade to Pro</UpgradeLink>
       </Row>
-    );
+    )
   }
 
-  if (summaryQ.isPending) return <LoadingRows />;
+  if (summaryQ.isPending) return <LoadingRows />
   if (summaryQ.isError)
     return (
       <Row
@@ -135,24 +131,24 @@ export function BillingRows() {
           Retry
         </Button>
       </Row>
-    );
+    )
 
-  const view = billingView(plan, summaryQ.data);
-  if (view.kind !== "pro") return null;
-  return <ProRows view={view} invoices={invoicesQ} />;
+  const view = billingView(plan, summaryQ.data)
+  if (view.kind !== "pro") return null
+  return <ProRows view={view} invoices={invoicesQ} />
 }
 
-type ProView = Extract<BillingView, { kind: "pro" }>;
+type ProView = Extract<BillingView, { kind: "pro" }>
 
 function ProRows({
   view,
   invoices,
 }: {
-  view: ProView;
-  invoices: ReturnType<typeof useInvoices>;
+  view: ProView
+  invoices: ReturnType<typeof useInvoices>
 }) {
   const showChanges =
-    view.yearlyAction || view.renew || view.cancel || view.resume;
+    view.yearlyAction || view.renew || view.cancel || view.resume
   return (
     <>
       <Row
@@ -226,13 +222,13 @@ function ProRows({
         <PortalButton size="sm">Open Paddle</PortalButton>
       </Row>
     </>
-  );
+  )
 }
 
 function InvoiceList({ query }: { query: ReturnType<typeof useInvoices> }) {
-  const [all, setAll] = React.useState(false);
-  const rows = query.data ?? [];
-  const shown = all ? rows : rows.slice(0, INVOICES_COLLAPSED);
+  const [all, setAll] = React.useState(false)
+  const rows = query.data ?? []
+  const shown = all ? rows : rows.slice(0, INVOICES_COLLAPSED)
 
   return (
     <div className="px-5 py-4">
@@ -273,18 +269,18 @@ function InvoiceList({ query }: { query: ReturnType<typeof useInvoices> }) {
         </>
       )}
     </div>
-  );
+  )
 }
 
 function InvoiceItem({ invoice }: { invoice: Invoice }) {
   const download = useMutation({
     mutationFn: () => createInvoiceDownload(invoice.id),
     onSuccess: ({ url }) => {
-      window.open(url, "_blank", "noopener,noreferrer");
+      window.open(url, "_blank", "noopener,noreferrer")
     },
     onError: (err) =>
       toast.error(message(err, "Couldn't download this invoice.")),
-  });
+  })
   return (
     <li className="flex items-center gap-3 py-1.5 text-[13px]">
       <span className="w-24 shrink-0 text-muted-foreground">
@@ -308,22 +304,22 @@ function InvoiceItem({ invoice }: { invoice: Invoice }) {
         {download.isPending ? "Opening" : "Download"}
       </Button>
     </li>
-  );
+  )
 }
 
 function CancelButton({ until }: { until: string }) {
-  const [open, setOpen] = React.useState(false);
-  const refresh = useRefreshBilling();
+  const [open, setOpen] = React.useState(false)
+  const refresh = useRefreshBilling()
   const cancel = useMutation({
     mutationFn: cancelSubscription,
     onSuccess: async () => {
-      await refresh();
-      setOpen(false);
-      toast.success(`Cancelled. You keep Pro until ${until}.`);
+      await refresh()
+      setOpen(false)
+      toast.success(`Cancelled. You keep Pro until ${until}.`)
     },
     onError: (err) =>
       toast.error(message(err, "Couldn't cancel the subscription.")),
-  });
+  })
   return (
     <>
       <Button
@@ -362,20 +358,20 @@ function CancelButton({ until }: { until: string }) {
         </DialogContent>
       </Dialog>
     </>
-  );
+  )
 }
 
 function ResumeButton() {
-  const refresh = useRefreshBilling();
+  const refresh = useRefreshBilling()
   const resume = useMutation({
     mutationFn: resumeSubscription,
     onSuccess: async () => {
-      await refresh();
-      toast.success("Cancellation undone. Pro renews as before.");
+      await refresh()
+      toast.success("Cancellation undone. Pro renews as before.")
     },
     onError: (err) =>
       toast.error(message(err, "Couldn't undo the cancellation.")),
-  });
+  })
   return (
     <Button
       variant="outline"
@@ -387,28 +383,28 @@ function ResumeButton() {
       <Undo2 className="size-3.5" />
       {resume.isPending ? "Undoing" : "Undo cancellation"}
     </Button>
-  );
+  )
 }
 
 function RefundButton() {
-  const [open, setOpen] = React.useState(false);
-  const [reason, setReason] = React.useState("");
-  const refresh = useRefreshBilling();
+  const [open, setOpen] = React.useState(false)
+  const [reason, setReason] = React.useState("")
+  const refresh = useRefreshBilling()
   const send = useMutation({
     mutationFn: () => requestRefund(reason.trim() || null),
     onSuccess: () => {
-      setOpen(false);
-      setReason("");
-      toast.success("Request sent. We will reply to your account email.");
+      setOpen(false)
+      setReason("")
+      toast.success("Request sent. We will reply to your account email.")
     },
     onError: async (err) => {
-      toast.error(message(err, "Couldn't send the request."));
+      toast.error(message(err, "Couldn't send the request."))
       if (err instanceof SpooApiError && err.code === "refund_window_closed") {
-        setOpen(false);
-        await refresh();
+        setOpen(false)
+        await refresh()
       }
     },
-  });
+  })
   return (
     <>
       <Button
@@ -450,5 +446,5 @@ function RefundButton() {
         </DialogContent>
       </Dialog>
     </>
-  );
+  )
 }
