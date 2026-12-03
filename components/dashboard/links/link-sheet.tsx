@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowUpRight, QrCode } from "lucide-react"
 import { motion } from "motion/react"
 
 import { listCustomDomains, type UrlListItem } from "@/lib/api"
@@ -21,6 +21,8 @@ import {
 } from "@/components/dashboard/links/link-actions"
 import { LinkSettingsForm } from "@/components/dashboard/links/link-settings-form"
 import { TagList } from "@/components/dashboard/tags/tag-picker"
+import { QrModal } from "@/components/shared/qr-modal"
+import { Button } from "@/components/ui/button"
 
 /**
  * Quick sheet — URL-addressable (?link=alias, wired by the links page).
@@ -40,6 +42,7 @@ export function LinkSheet({
       404 and leaves the sheet stuck on "loading…" forever. */
   onSaved?: (next: UrlListItem) => void
 }) {
+  const [qrOpen, setQrOpen] = React.useState(false)
   const showDomains = useFeature("custom_domains") === "enabled"
   const domains = useQuery({
     queryKey: ["domains"],
@@ -100,7 +103,22 @@ export function LinkSheet({
                       value={shortUrlOf(link)}
                       trackAs="copy_short_link"
                     />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="QR code"
+                      onClick={() => setQrOpen(true)}
+                    >
+                      <QrCode />
+                    </Button>
                   </SheetTitle>
+                  <QrModal
+                    open={qrOpen}
+                    onOpenChange={setQrOpen}
+                    shortUrl={shortUrlOf(link)}
+                    alias={link.alias ?? "link"}
+                    link={link}
+                  />
                   <p className="ph-no-capture mt-0.5 truncate text-muted-foreground text-sm">
                     {link.long_url}
                   </p>

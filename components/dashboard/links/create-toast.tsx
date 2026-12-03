@@ -35,9 +35,11 @@ function ToastConfetti() {
 function CopyToastAction({
   short,
   autoCopied,
+  onQr,
 }: {
   short: string
   autoCopied: boolean
+  onQr?: () => void
 }) {
   const [copied, setCopied] = React.useState(autoCopied)
   React.useEffect(() => {
@@ -45,20 +47,33 @@ function CopyToastAction({
     const t = setTimeout(() => setCopied(false), 1600)
     return () => clearTimeout(t)
   }, [copied])
+  // sonner's action slot takes one element, so both chips ride in it.
   return (
-    <button
-      type="button"
-      data-button
-      onClick={() =>
-        navigator.clipboard.writeText(short).then(
-          () => setCopied(true),
-          () => {}
-        )
-      }
-      className="!w-16 !justify-center !bg-primary !text-primary-foreground whitespace-nowrap"
-    >
-      {copied ? "Copied" : "Copy"}
-    </button>
+    <span className="flex items-center gap-1">
+      {onQr && (
+        <button
+          type="button"
+          data-button
+          onClick={onQr}
+          className="!bg-transparent !text-muted-foreground hover:!text-foreground whitespace-nowrap"
+        >
+          QR
+        </button>
+      )}
+      <button
+        type="button"
+        data-button
+        onClick={() =>
+          navigator.clipboard.writeText(short).then(
+            () => setCopied(true),
+            () => {}
+          )
+        }
+        className="!w-16 !justify-center !bg-primary !text-primary-foreground whitespace-nowrap"
+      >
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </span>
   )
 }
 
@@ -70,7 +85,7 @@ function CopyToastAction({
  * clipboard API is absent and writeText throws synchronously — without it
  * neither branch runs and the toast never fires.
  */
-export function notifyLinkCreated(short: string) {
+export function notifyLinkCreated(short: string, onQr?: () => void) {
   // Machine text reads mono, same as every short link in the app.
   const description = (
     <span className="font-mono">
@@ -81,7 +96,9 @@ export function notifyLinkCreated(short: string) {
   const notify = (autoCopied: boolean) =>
     toast.success("Link created", {
       description,
-      action: <CopyToastAction short={short} autoCopied={autoCopied} />,
+      action: (
+        <CopyToastAction short={short} autoCopied={autoCopied} onQr={onQr} />
+      ),
     })
   Promise.resolve()
     .then(() => navigator.clipboard.writeText(short))

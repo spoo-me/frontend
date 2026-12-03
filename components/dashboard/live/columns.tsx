@@ -32,6 +32,7 @@ export type ColumnId =
   | "utm_medium"
   | "utm_campaign"
   | "variant"
+  | "trigger"
   | "redirect"
   | "click_id"
 
@@ -271,6 +272,13 @@ export const COLUMNS: LiveColumn[] = [
       key: "variant",
       value: (r) => (r.variant_index === null ? "" : String(r.variant_index)),
     },
+  },
+  {
+    id: "trigger",
+    label: "Via",
+    width: 100,
+    cell: (r) => ({ text: r.trigger === "qr" ? "QR scan" : "Link" }),
+    filter: { key: "trigger", value: (r) => r.trigger ?? "link" },
   },
   {
     id: "redirect",

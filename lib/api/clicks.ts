@@ -19,6 +19,8 @@ export type ClickRow = {
   utm_medium: string | null
   utm_campaign: string | null
   variant_index: number | null
+  /** How the click arrived; older backends omit it. */
+  trigger?: "link" | "qr"
   redirect_ms: number | null
   /** Where the visitor was sent, after geo and A/B rules. null on clicks recorded before it was stored. */
   destination: string | null
@@ -41,6 +43,7 @@ export const CLICK_FILTER_KEYS = [
   "utm_medium",
   "utm_campaign",
   "variant",
+  "trigger",
 ] as const
 
 export type ClickFilterKey = (typeof CLICK_FILTER_KEYS)[number]

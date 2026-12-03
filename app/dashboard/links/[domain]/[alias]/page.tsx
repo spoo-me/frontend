@@ -82,7 +82,7 @@ export default function LinkDetailPage() {
       getLinkStats(link!.id, {
         startDate: range.start,
         endDate: range.end,
-        groupBy: ["time", "referrer", "country", "variant"],
+        groupBy: ["time", "referrer", "country", "variant", "trigger"],
       }),
     enabled: !!link,
   })
@@ -175,7 +175,7 @@ export default function LinkDetailPage() {
       </div>
 
       {/* KPI strip */}
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <KpiCard
           label="Total clicks"
           value={s ? formatCount(s.summary.total_clicks) : "–"}
@@ -183,6 +183,17 @@ export default function LinkDetailPage() {
         <KpiCard
           label="Unique visitors"
           value={s ? formatCount(s.summary.unique_clicks) : "–"}
+        />
+        <KpiCard
+          label="QR scans"
+          value={
+            s
+              ? formatCount(
+                  dimensionRowsOf(s, "trigger").find((r) => r.value === "qr")
+                    ?.clicks ?? 0
+                )
+              : "–"
+          }
         />
         <KpiCard
           label="Unique rate"

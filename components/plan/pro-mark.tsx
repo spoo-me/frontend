@@ -5,6 +5,7 @@ import { Crown } from "lucide-react"
 import type { FeatureName } from "@/lib/api"
 import { useFeature } from "@/hooks/use-entitlements"
 import { cn } from "@/lib/utils"
+import { ProLock } from "@/components/plan/pro-lock"
 
 /** The one Pro mark; every paid feature points here, so its look changes only here. */
 export function ProMark({
@@ -31,7 +32,13 @@ export function ProMark({
 export const PRO_BUTTON =
   "border-brand/20 text-brand [--btn-c:color-mix(in_oklch,var(--brand)_10%,var(--background))] hover:[--btn-c:color-mix(in_oklch,var(--brand)_16%,var(--background))] dark:text-brand dark:hover:from-(--btn-c)"
 
-/** The mark next to a section title, only while the account lacks the feature. */
+/** The mark next to a section title, only while the account lacks the
+    feature; hovering it says what Pro unlocks and offers the upgrade. */
 export function FeatureMark({ feature }: { feature: FeatureName }) {
-  return useFeature(feature) === "locked" ? <ProMark /> : null
+  if (useFeature(feature) !== "locked") return null
+  return (
+    <ProLock feature={feature} locked>
+      <ProMark className="cursor-default" />
+    </ProLock>
+  )
 }

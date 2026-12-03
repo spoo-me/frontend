@@ -38,4 +38,12 @@ export type QrDesign = {
   markerCenterStyle: MarkerCenterStyle
   /** Schema-ready for a future marker color control; falls back to fgColor. */
   markerColor?: string
+  /** "none" drops the center mark and "custom" draws the account's upload;
+      both are Pro, so callers pass the design through effectiveQrDesign. */
+  logo?: "spoo" | "none" | "custom"
+  /** With logo "custom": which of the account's uploads. */
+  logoUrl?: string
+  /** That upload as a data URI, filled at runtime; never persisted.
+      Without it a custom logo draws the spoo mark. */
+  logoSrc?: string
 }

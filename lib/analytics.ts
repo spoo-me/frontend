@@ -285,6 +285,8 @@ export type UiAction =
   | "alias_suggested"
   | "password_suggested"
   | "qr_downloaded"
+  | "qr_customized"
+  | "qr_copied"
   | "board_undo"
   | "board_redo"
   | "board_filter_applied"

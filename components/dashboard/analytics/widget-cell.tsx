@@ -55,7 +55,14 @@ export function WidgetCell({
   /** Click-to-filter is always GLOBAL — scope is the widget's lens, clicks
       steer the whole board. */
   onToggleFilter: (
-    filterKey: "link" | "referrer" | "country" | "browser" | "os" | "city",
+    filterKey:
+      | "link"
+      | "referrer"
+      | "country"
+      | "browser"
+      | "os"
+      | "city"
+      | "trigger",
     value: string
   ) => void
 }) {

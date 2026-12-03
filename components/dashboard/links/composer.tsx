@@ -17,6 +17,7 @@ import {
   Link2,
   LoaderCircle,
   Plus,
+  QrCode,
   ShieldCheck,
   Tags,
 } from "lucide-react"
@@ -31,6 +32,7 @@ import {
   type CustomDomain,
   type FeatureName,
   type ShortenInput,
+  type ShortUrl,
 } from "@/lib/api"
 import { urlProblem } from "@/lib/validation"
 import { countGraphemes, suggestEmojiAlias } from "@/lib/emoji-alias"
@@ -68,6 +70,15 @@ import { DateTimeField } from "@/components/dashboard/date-time-field"
 import { PasswordInput } from "@/components/dashboard/password-input"
 import { Kbd } from "@/components/dashboard/kbd"
 import { InfoHint } from "@/components/dashboard/info-hint"
+import {
+  QrControls,
+  QrModal,
+  QrPreview,
+  useQrBase,
+  useTrackedEdit,
+} from "@/components/shared/qr-modal"
+import { styleFromDesign } from "@/lib/qr/design"
+import type { QrDesign } from "@/lib/qr/types"
 import { EmojiPicker } from "@/components/dashboard/links/emoji-picker"
 import { notifyLinkCreated } from "@/components/dashboard/links/create-toast"
 import {
@@ -209,6 +220,9 @@ export function LinkComposer() {
   const pathname = usePathname()
   const queryClient = useQueryClient()
   const [open, setOpen] = React.useState(false)
+  // The composer outlives its dialog (mounted in the dashboard layout), so
+  // it can host the QR modal the create toast opens.
+  const [qrFor, setQrFor] = React.useState<ShortUrl | null>(null)
   const [tab, setTab] = React.useState("basic")
   // Deliberate option use, noted at the interaction (set <-> cleared edges
   // only) — the submit-time link_created booleans can't tell a considered
@@ -240,6 +254,7 @@ export function LinkComposer() {
     "security",
     ...(showTargeting ? ["targeting"] : []),
     ...(showMeta ? ["metadata"] : []),
+    "qr",
   ] as const
   // Derived, not synced: if features settle mid-session and remove the
   // active tab, rendering falls back to basic without an effect.
@@ -253,6 +268,12 @@ export function LinkComposer() {
   const [password, setPassword] = React.useState("")
   const [passwordVisible, setPasswordVisible] = React.useState(false)
   const [expiry, setExpiry] = React.useState("")
+  // null draws with the account style; set once the QR tab is touched.
+  const [qrDesign, setQrDesign] = React.useState<QrDesign | null>(null)
+  const qr = useQrBase()
+  const editQr = useTrackedEdit((patch) =>
+    setQrDesign((prev) => ({ ...(prev ?? qr.base), ...patch }))
+  )
   const [startsAt, setStartsAt] = React.useState("")
   const [preStartUrl, setPreStartUrl] = React.useState("")
   const [maxClicks, setMaxClicks] = React.useState("")
@@ -364,6 +385,7 @@ export function LinkComposer() {
     setBlockBots(false)
     setPrivateStats(false)
     setTagIds([])
+    setQrDesign(null)
     setDebouncedUrl("")
     setServerUrlError(null)
     optionUse.reset()
@@ -441,6 +463,7 @@ export function LinkComposer() {
       security: make("security"),
       targeting: make("targeting"),
       metadata: make("metadata"),
+      qr: make("qr"),
     }
   }, [])
   const [pinTop, setPinTop] = React.useState<number | null>(null)
@@ -575,7 +598,7 @@ export function LinkComposer() {
       queryClient.invalidateQueries({ queryKey: ["stats"] })
       setOpen(false)
       reset()
-      notifyLinkCreated(created.short_url)
+      notifyLinkCreated(created.short_url, () => setQrFor(created))
     },
     onError: (err) => {
       if (err instanceof SpooApiError && err.field === "alias") {
@@ -685,6 +708,7 @@ export function LinkComposer() {
       ...(variantPayload.length ? { ab_variants: variantPayload } : {}),
       ...(metaPayload ? { meta_tags: metaPayload } : {}),
       ...(tagIds.length ? { tag_ids: tagIds } : {}),
+      ...(qrDesign ? { qr_style: styleFromDesign(qrDesign) } : {}),
     })
   }
 
@@ -940,7 +964,7 @@ export function LinkComposer() {
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit()
           // Figma/Notion grammar: mod+1..4 jumps between the dialog's tabs.
-          if ((e.metaKey || e.ctrlKey) && e.key >= "1" && e.key <= "5") {
+          if ((e.metaKey || e.ctrlKey) && e.key >= "1" && e.key <= "6") {
             e.preventDefault()
             const target = tabOrder[Number(e.key) - 1]
             if (target) setTab(target)
@@ -971,6 +995,7 @@ export function LinkComposer() {
               tabTrigger("targeting", Crosshair, "Targeting", targetingSet)}
             {showMeta &&
               tabTrigger("metadata", Tags, "Metadata", Boolean(metaPayload))}
+            {tabTrigger("qr", QrCode, "QR code", qrDesign !== null)}
           </TabsList>
 
           {/* Each tab sizes to its content; the height glides between
@@ -1348,6 +1373,53 @@ export function LinkComposer() {
                   />
                 </Velvet>
               </TabsContent>
+
+              <TabsContent
+                value="qr"
+                forceMount
+                ref={panelRefs.qr}
+                className={cn("space-y-2", INACTIVE_PANEL)}
+              >
+                <div className="flex h-7 items-center justify-between">
+                  <div className="flex items-baseline gap-3">
+                    <span className="flex items-center gap-1.5">
+                      <SectionLabel>QR code</SectionLabel>
+                      <InfoHint label="About this QR code">
+                        Scans land in this link&apos;s analytics.
+                      </InfoHint>
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-6 sm:flex-row">
+                  <div className="min-w-0 flex-1">
+                    <QrControls
+                      stacked
+                      design={qr.render(qrDesign ?? qr.base)}
+                      edit={editQr}
+                      feature={qr.feature}
+                      logos={qr.logos}
+                    />
+                  </div>
+                  <div className="w-full space-y-2 sm:w-60 sm:shrink-0">
+                    <div className="flex h-7 items-center">
+                      <SectionLabel>Preview</SectionLabel>
+                    </div>
+                    <div className="flex flex-col items-center gap-2 rounded-xl border border-border/60 bg-muted/40 py-5">
+                      <QrPreview
+                        shortUrl={`https://${domain}/${alias.trim() || "your-link"}`}
+                        design={qr.render(qrDesign ?? qr.base)}
+                        size={150}
+                      />
+                      <p
+                        className="max-w-48 truncate font-mono text-[11px] text-muted-foreground"
+                        translate="no"
+                      >
+                        {domain}/{alias.trim() || "your-link"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
             </div>
           </div>
         </Tabs>
@@ -1382,6 +1454,18 @@ export function LinkComposer() {
           }
         />
       </DialogContent>
+
+      {qrFor && (
+        <QrModal
+          open
+          onOpenChange={(v) => {
+            if (!v) setQrFor(null)
+          }}
+          shortUrl={qrFor.short_url}
+          alias={qrFor.alias}
+          link={qrFor}
+        />
+      )}
     </Dialog>
   )
 }

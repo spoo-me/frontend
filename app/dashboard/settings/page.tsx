@@ -69,6 +69,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { PageHeader } from "@/components/dashboard/page-header"
+import { QrLogoSettings } from "@/components/dashboard/qr-logo-settings"
+import { useFeature } from "@/hooks/use-entitlements"
 
 const PROVIDER_LABELS: Record<OAuthProviderName, string> = {
   google: "Google",
@@ -765,6 +767,7 @@ function DeleteAccountRow({ user }: { user: AuthUser }) {
 
 export default function SettingsPage() {
   const { user } = useAuth()
+  const qrLogos = useFeature("qr_custom_logo")
   if (!user) return null
 
   return (
@@ -806,6 +809,15 @@ export default function SettingsPage() {
         >
           <BillingRows />
         </Section>
+
+        {qrLogos !== "hidden" && (
+          <Section
+            title="QR logos"
+            description="Logos you can put in the middle of your links' QR codes."
+          >
+            <QrLogoSettings />
+          </Section>
+        )}
 
         <Section title="Preferences" description="Defaults for this browser.">
           <Row label="Theme" description="System follows your OS setting.">

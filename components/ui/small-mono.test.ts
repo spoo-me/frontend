@@ -38,6 +38,8 @@ const ALLOWED: Record<string, number> = {
   "components/dashboard/sidebar.tsx": 2,
   "components/dashboard/tags/tag-glyph.tsx": 2,
   "components/dashboard/tags/tag-picker.tsx": 4,
+  "components/shared/qr-modal.tsx": 1,
+  "components/dashboard/links/composer.tsx": 1,
   "components/dashboard/webhooks/endpoint-dialog.tsx": 1,
   "components/dashboard/webhooks/json-view.tsx": 1,
   "components/dashboard/webhooks/link-scope-picker.tsx": 1,

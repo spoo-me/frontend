@@ -194,8 +194,14 @@ export function PublicStatsView({
         </Button>
       </div>
 
-      {/* KPI strip */}
-      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* KPI strip (v2 adds the scan split; v1 payloads have no trigger) */}
+      <div
+        className={
+          generation === "v2"
+            ? "mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5"
+            : "mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4"
+        }
+      >
         <KpiCard
           label="Total clicks"
           value={formatCount(s.summary.total_clicks)}
@@ -206,6 +212,16 @@ export function PublicStatsView({
           value={formatCount(s.summary.unique_clicks)}
           footer={`${formatPercent(s.computed_metrics?.unique_click_rate ?? (s.summary.total_clicks ? 0 : null))} of all clicks`}
         />
+        {generation === "v2" && (
+          <KpiCard
+            label="QR scans"
+            value={formatCount(
+              dimensionRowsOf(s, "trigger").find((r) => r.value === "qr")
+                ?.clicks ?? 0
+            )}
+            footer="clicks via the qr code"
+          />
+        )}
         <KpiCard
           label="Per visitor"
           value={

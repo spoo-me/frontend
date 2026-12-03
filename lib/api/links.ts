@@ -1,4 +1,5 @@
 import { apiFetch, authedFetch, jsonInit, parse } from "./client"
+import type { QrStyle } from "./qr-style"
 import type { TagRef } from "./tags"
 
 export type ShortUrl = {
@@ -13,6 +14,7 @@ export type ShortUrl = {
   geo_rules?: GeoRules | null
   expired_redirect_url?: string | null
   meta_tags?: MetaTags | null
+  qr_style?: QrStyle | null
   /** One-time bearer proof of creation, anonymous creates only. Shown
       exactly once; store it or lose the ability to claim the link. */
   claim_token?: string | null
@@ -98,6 +100,8 @@ export type UrlListItem = {
   /** Plaintext password for the owner, when the backend exposes it. */
   password?: string | null
   total_clicks: number | null
+  /** QR scans, also counted in total_clicks. Older backends omit it. */
+  qr_scans?: number
   last_click: string | null
   domain: string | null
   geo_rules?: GeoRules | null
@@ -105,6 +109,8 @@ export type UrlListItem = {
   /** Where visitors land once the link has expired; null = the expired page. */
   expired_redirect_url?: string | null
   meta_tags?: MetaTags | null
+  /** The link's own QR look; null draws with the account style. */
+  qr_style?: QrStyle | null
   /** The link's tags (id, name, colour, icon), in the link's order. */
   tags?: TagRef[]
 }
@@ -335,6 +341,8 @@ export type ShortenInput = {
   meta_tags?: MetaTagsInput
   /** Ids of tags from GET /api/v1/tags; every one must be yours (400 otherwise). */
   tag_ids?: string[]
+  /** Omit to draw with the account style; a logo other than spoo is Pro. */
+  qr_style?: QrStyle
 }
 
 export function shorten(input: ShortenInput) {
@@ -375,7 +383,7 @@ export type UrlListFilter = {
 export type ListUrlsParams = {
   page?: number
   pageSize?: number
-  sortBy?: "created_at" | "last_click" | "total_clicks"
+  sortBy?: "created_at" | "last_click" | "total_clicks" | "qr_scans"
   sortOrder?: "asc" | "desc"
   filter?: UrlListFilter
   domain?: string
@@ -437,6 +445,8 @@ export type UpdateUrlInput = Partial<{
   meta_tags: MetaTagsInput | null
   /** Whole-list replace of tag ids; null or [] clears. */
   tag_ids: string[] | null
+  /** null goes back to the account style. */
+  qr_style: QrStyle | null
 }>
 
 export function updateUrl(urlId: string, input: UpdateUrlInput) {

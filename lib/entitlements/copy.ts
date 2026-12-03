@@ -34,7 +34,8 @@ export const FEATURE_COPY: Record<FeatureName, FeatureCopy> = {
   },
   qr_custom_logo: {
     title: "Branded QR codes",
-    blurb: "Your logo in the middle of every QR code.",
+    blurb:
+      "Hide the spoo logo in the middle of your QR codes, or put your own there.",
     group: "qr",
   },
   geo_targeting: {

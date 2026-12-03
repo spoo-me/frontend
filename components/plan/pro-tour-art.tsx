@@ -17,7 +17,7 @@ function DomainArt() {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex items-center gap-2.5 rounded-full border border-border/70 bg-card py-2 pr-4 pl-3 shadow-float-sm">
-        <span className="grid size-5 place-items-center rounded-full bg-brand font-semibold text-xs text-white">
+        <span className="grid size-5 place-items-center rounded-full bg-brand font-semibold text-white text-xs">
           f
         </span>
         <span className="font-mono text-sm">
@@ -25,7 +25,7 @@ function DomainArt() {
           <span className="text-muted-foreground">/spring</span>
         </span>
       </div>
-      <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
+      <div className="flex items-center gap-3 font-mono text-muted-foreground text-xs">
         <span className="text-foreground/70">CNAME</span>
         <span>go</span>
         <span aria-hidden>→</span>
@@ -44,11 +44,11 @@ function PreviewArt() {
         <div className="absolute top-8 left-5 h-2 w-24 rounded-full bg-brand/20" />
       </div>
       <div className="space-y-0.5 px-3 py-2.5">
-        <p className="font-mono text-xs text-muted-foreground">{HOST}</p>
+        <p className="font-mono text-muted-foreground text-xs">{HOST}</p>
         <p className="font-medium text-[13px] text-foreground">
           Forma spring collection
         </p>
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="truncate text-muted-foreground text-xs">
           Twelve new pieces, made to be lived in.
         </p>
       </div>
@@ -122,7 +122,7 @@ function AnalyticsArt() {
       <div className="flex flex-col gap-[3px]">
         {DAYS.map((d, day) => (
           <div key={`${d}${day}`} className="flex items-center gap-[3px]">
-            <span className="w-3 font-mono text-xs text-muted-foreground">
+            <span className="w-3 font-mono text-muted-foreground text-xs">
               {d}
             </span>
             {Array.from({ length: 24 }, (_, hour) => (

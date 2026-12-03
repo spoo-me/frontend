@@ -22,6 +22,7 @@ import {
   MapPin,
   MonitorSmartphone,
   Tag,
+  QrCode,
   Plus,
 } from "lucide-react"
 import { getStats, type StatsGroupBy } from "@/lib/api"
@@ -61,6 +62,7 @@ const FILTER_DIMS = [
   { key: "os", dim: "os", label: "OS", icon: MonitorSmartphone },
   { key: "city", dim: "city", label: "City", icon: Building2 },
   { key: "tag", dim: "tag_id", label: "Tags", icon: Tag },
+  { key: "trigger", dim: "trigger", label: "Source", icon: QrCode },
 ] as const
 
 const arrayParser = parseAsArrayOf(parseAsString).withDefault([])
@@ -81,6 +83,7 @@ export default function AnalyticsPage() {
   const [oses, setOses] = useQueryState("os", arrayParser)
   const [cities, setCities] = useQueryState("city", arrayParser)
   const [tags, setTags] = useQueryState("tag", arrayParser)
+  const [triggers, setTriggers] = useQueryState("source", arrayParser)
 
   const setters = {
     link: setLinks,
@@ -90,6 +93,7 @@ export default function AnalyticsPage() {
     os: setOses,
     city: setCities,
     tag: setTags,
+    trigger: setTriggers,
   } as const
   const values = {
     link: links,
@@ -99,6 +103,7 @@ export default function AnalyticsPage() {
     os: oses,
     city: cities,
     tag: tags,
+    trigger: triggers,
   } as const
 
   const fromMs = from?.getTime()
@@ -139,6 +144,7 @@ export default function AnalyticsPage() {
     ...(oses.length ? { os: oses } : {}),
     ...(cities.length ? { city: cities } : {}),
     ...(tags.length ? { tag_id: tags } : {}),
+    ...(triggers.length ? { trigger: triggers } : {}),
   }
 
   const stats = useQuery({
@@ -162,6 +168,7 @@ export default function AnalyticsPage() {
           "browser",
           "os",
           "city",
+          "trigger",
         ],
         // The board's link lens speaks aliases — its values come from the
         // clicks_by_short_code dimension (and row-click toggles), which

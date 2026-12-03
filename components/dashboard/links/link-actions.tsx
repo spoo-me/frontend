@@ -10,6 +10,7 @@ import {
   Pause,
   Pin,
   Play,
+  QrCode,
   ScanLine,
   Trash2,
 } from "lucide-react"
@@ -39,6 +40,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { QrModal } from "@/components/shared/qr-modal"
 
 export function shortUrlOf(link: UrlListItem) {
   return `https://${link.domain ?? "spoo.me"}/${link.alias}`
@@ -59,6 +61,7 @@ export function LinkActions({
   const lay = useAnalyticsLayout()
   const [confirmOpen, setConfirmOpen] = React.useState(false)
   const [confirmText, setConfirmText] = React.useState("")
+  const [qrOpen, setQrOpen] = React.useState(false)
   const confirmed = confirmText.trim().toLowerCase() === "delete"
 
   // Pin: land this link's clicks chart on the analytics board, already
@@ -147,6 +150,10 @@ export function LinkActions({
           <DropdownMenuItem onSelect={() => window.open(short, "_blank")}>
             <ExternalLink />
             Open
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setQrOpen(true)}>
+            <QrCode />
+            QR code
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => router.push(linkDetailPath(link))}>
             <ScanLine />
@@ -242,6 +249,27 @@ export function LinkActions({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+      </span>
+
+      {/* Same bubbling hazard as the delete dialog: swallow row clicks and
+          treat overlay clicks as dismiss. */}
+      <span
+        onClick={(e) => {
+          e.stopPropagation()
+          if (
+            (e.target as HTMLElement).closest?.("[data-slot=dialog-overlay]")
+          ) {
+            setQrOpen(false)
+          }
+        }}
+      >
+        <QrModal
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+          shortUrl={short}
+          alias={link.alias ?? "link"}
+          link={link}
+        />
       </span>
     </>
   )

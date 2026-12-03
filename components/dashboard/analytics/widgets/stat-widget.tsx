@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { formatCount, formatPercent, pctChange } from "@/lib/format"
-import { timeSeriesOf, type StatsResponse } from "@/lib/api"
+import { dimensionRowsOf, timeSeriesOf, type StatsResponse } from "@/lib/api"
 import { statSparkline, type StatConfig } from "@/lib/analytics-layout"
 import { STAT_META } from "@/components/dashboard/analytics/widget-meta"
 import { InfoHint } from "@/components/dashboard/info-hint"
@@ -58,6 +58,11 @@ export function StatWidget({
         return formatPercent(stats.computed_metrics?.unique_click_rate ?? 0)
       case "clicks_per_visitor":
         return String(stats.computed_metrics?.average_clicks_per_visitor ?? 0)
+      case "qr_scans":
+        return formatCount(
+          dimensionRowsOf(stats, "trigger").find((r) => r.value === "qr")
+            ?.clicks ?? 0
+        )
     }
   }, [stats, config.metric])
 
@@ -91,6 +96,9 @@ export function StatWidget({
         return buckets.map((b) =>
           b.unique_clicks ? b.clicks / b.unique_clicks : 0
         )
+      // Scans have no per-bucket series in the shared query; no sparkline.
+      case "qr_scans":
+        return null
     }
   }, [stats, h, config.metric])
 

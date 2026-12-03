@@ -228,6 +228,7 @@ const FILTER_LABEL: Record<ClickFilterKey, string> = {
   utm_medium: "UTM medium",
   utm_campaign: "UTM campaign",
   variant: "Variant",
+  trigger: "Via",
 }
 
 const filterParsers = Object.fromEntries(

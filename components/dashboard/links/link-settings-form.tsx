@@ -39,6 +39,14 @@ import { useFeature } from "@/hooks/use-features"
 import { useProGate } from "@/hooks/use-pro-gate"
 import { stashDraft, takeLinkDraft } from "@/lib/entitlements/draft-stash"
 import { Velvet } from "@/components/shared/velvet"
+import {
+  QrControls,
+  QrPreview,
+  useQrBase,
+  useTrackedEdit,
+} from "@/components/shared/qr-modal"
+import { designFromStyle, styleFromDesign } from "@/lib/qr/design"
+import type { QrDesign } from "@/lib/qr/types"
 import { FeatureMark, PRO_BUTTON } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import { Button } from "@/components/ui/button"
@@ -413,6 +421,15 @@ export function LinkSettingsForm({
   const [variants, setVariants] = React.useState(init.variants)
   const [meta, setMeta] = React.useState(init.meta)
   const [tagIds, setTagIds] = React.useState(init.tagIds)
+  const qr = useQrBase()
+  const linkQr = React.useMemo(
+    () => (link.qr_style ? designFromStyle(link.qr_style) : qr.base),
+    [link.qr_style, qr.base]
+  )
+  const [qrDesign, setQrDesign] = React.useState<QrDesign | null>(null)
+  const editQr = useTrackedEdit((p) =>
+    setQrDesign((prev) => ({ ...(prev ?? linkQr), ...p }))
+  )
   const knownTags = useTags()
   const tagNameOf = (id: string) =>
     knownTags.data?.items.find((t) => t.id === id)?.name ??
@@ -560,6 +577,12 @@ export function LinkSettingsForm({
   const linkTagIds = (link.tags ?? []).map((t) => t.id)
   if (!sameTagIds(tagIds, linkTagIds))
     patch.tag_ids = tagIds.length ? tagIds : null
+  if (
+    qrDesign &&
+    JSON.stringify(styleFromDesign(qrDesign)) !==
+      JSON.stringify(styleFromDesign(linkQr))
+  )
+    patch.qr_style = styleFromDesign(qrDesign)
   const metaProblem = metaCustomized ? metaTagsProblem(meta) : null
   // Mirroring = uncustomized with a fetch worth showing: the header's
   // live dot says so; an empty or failed fetch stays bare (the notice
@@ -1255,6 +1278,24 @@ export function LinkSettingsForm({
             </div>
           </Velvet>
         )}
+
+        <div className="space-y-3">
+          {zone("QR code")}
+          <div className="grid gap-6 sm:grid-cols-[auto_1fr]">
+            <div className="flex items-center justify-center">
+              <QrPreview
+                shortUrl={`https://${link.domain ?? "spoo.me"}/${link.alias}`}
+                design={qr.render(qrDesign ?? linkQr)}
+              />
+            </div>
+            <QrControls
+              design={qr.render(qrDesign ?? linkQr)}
+              edit={editQr}
+              feature={qr.feature}
+              logos={qr.logos}
+            />
+          </div>
+        </div>
       </div>
 
       <div

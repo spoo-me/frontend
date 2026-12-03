@@ -23,6 +23,7 @@ import {
   MapPin,
   MonitorSmartphone,
   MousePointerClick,
+  QrCode,
   Radar,
   Table2,
   TrendingUp,
@@ -48,7 +49,14 @@ export const DIMENSION_META: Record<
   {
     title: string
     icon: React.ElementType
-    filterKey: "link" | "referrer" | "country" | "browser" | "os" | "city"
+    filterKey:
+      | "link"
+      | "referrer"
+      | "country"
+      | "browser"
+      | "os"
+      | "city"
+      | "trigger"
   }
 > = {
   short_code: { title: "Top links", icon: Link2, filterKey: "link" },
@@ -57,6 +65,7 @@ export const DIMENSION_META: Record<
   city: { title: "Cities", icon: Building2, filterKey: "city" },
   browser: { title: "Browsers", icon: Compass, filterKey: "browser" },
   os: { title: "Operating systems", icon: MonitorSmartphone, filterKey: "os" },
+  trigger: { title: "Traffic source", icon: QrCode, filterKey: "trigger" },
 }
 
 /** Stat tiles: label + the quiet footer note (KpiCard grammar) + the
@@ -82,6 +91,11 @@ export const STAT_META: Record<
     label: "Clicks per visitor",
     footer: "repeat behavior",
     hint: "Average redirects per distinct visitor.",
+  },
+  qr_scans: {
+    label: "QR scans",
+    footer: "clicks via qr",
+    hint: "Clicks that arrived by scanning this link's QR code.",
   },
 }
 

@@ -9,6 +9,8 @@ import {
   MapPin,
   MonitorSmartphone,
   Tag,
+  MoveUpRight,
+  QrCode,
 } from "lucide-react"
 import { FaWindows } from "react-icons/fa6"
 import { SiAndroid, SiApple, SiLinux } from "react-icons/si"
@@ -155,6 +157,18 @@ export function DimensionIcon({
       return <BrowserLogo name={value} className={className} />
     case "os":
       return <OsGlyph name={value} className={className} />
+    case "trigger":
+      return value === "qr" ? (
+        <QrCode
+          className={cn("text-muted-foreground", className)}
+          strokeWidth={1.75}
+        />
+      ) : (
+        <MoveUpRight
+          className={cn("text-muted-foreground", className)}
+          strokeWidth={1.75}
+        />
+      )
     default:
       return (
         <AppWindow
@@ -260,5 +274,7 @@ function OsGlyph({ name, className }: { name: string; className?: string }) {
 export function dimensionLabel(dimension: string, value: string) {
   if (dimension === "country") return countryName(value)
   if (dimension === "referrer" && value === "direct") return "Direct / none"
+  if (dimension === "trigger")
+    return value === "qr" ? "QR scan" : value === "link" ? "Direct link" : value
   return value
 }
