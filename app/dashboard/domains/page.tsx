@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ChevronRight, Globe } from "lucide-react"
+import { ChevronRight, Crown, Globe } from "lucide-react"
 import { motion } from "motion/react"
 import { toast } from "sonner"
 
@@ -27,6 +27,8 @@ import { Panel } from "@/components/dashboard/section"
 import { LimitUsage, Limited } from "@/components/plan/limited"
 import { StatusPill } from "@/components/dashboard/status-pill"
 import { PageHeader } from "@/components/dashboard/page-header"
+import { PRO_BUTTON } from "@/components/plan/pro-mark"
+import { FEATURE_COPY } from "@/lib/entitlements/copy"
 
 export default function DomainsPage() {
   const router = useRouter()
@@ -91,7 +93,9 @@ export default function DomainsPage() {
       />
 
       <Panel className="mt-6">
-        {domainsEnabled && domains.isPending ? (
+        {domainsState === "locked" ? (
+          <LockedView />
+        ) : domainsEnabled && domains.isPending ? (
           <div className="space-y-3 p-4">
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
@@ -126,24 +130,15 @@ export default function DomainsPage() {
                   href={`/dashboard/domains/${dom.id}`}
                   className="flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-accent/40"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/30">
-                    <Globe
-                      className="size-4 text-muted-foreground"
-                      strokeWidth={1.75}
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium font-mono text-foreground text-sm">
-                      {dom.fqdn}
-                    </span>
-                    <span className="mt-0.5 block text-[13px] text-muted-foreground">
-                      {dom.status === "ACTIVE"
+                  <DomainRow
+                    fqdn={dom.fqdn}
+                    status={dom.status}
+                    meta={
+                      dom.status === "ACTIVE"
                         ? `verified ${formatWhen(dom.last_verified_at)}`
-                        : `added ${formatWhen(dom.created_at)}`}
-                    </span>
-                  </span>
-                  <StatusPill status={dom.status} kind="domain" explain />
-                  <ChevronRight className="size-4 text-muted-foreground/50" />
+                        : `added ${formatWhen(dom.created_at)}`
+                    }
+                  />
                 </Link>
               </motion.li>
             ))}
@@ -195,5 +190,77 @@ export default function DomainsPage() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+function DomainRow({
+  fqdn,
+  status,
+  meta,
+}: {
+  fqdn: string
+  status: string
+  meta: string
+}) {
+  return (
+    <>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/30">
+        <Globe className="size-4 text-muted-foreground" strokeWidth={1.75} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium font-mono text-foreground text-sm">
+          {fqdn}
+        </span>
+        <span className="mt-0.5 block text-[13px] text-muted-foreground">
+          {meta}
+        </span>
+      </span>
+      <StatusPill status={status} kind="domain" explain />
+      <ChevronRight className="size-4 text-muted-foreground/50" />
+    </>
+  )
+}
+
+const SAMPLE_DOMAINS = [
+  { fqdn: "go.acme.dev", status: "ACTIVE", meta: "verified 2 hours ago" },
+  { fqdn: "links.acmeshop.com", status: "ACTIVE", meta: "verified yesterday" },
+  { fqdn: "l.acme.studio", status: "PENDING", meta: "added 3 minutes ago" },
+  { fqdn: "share.acme.dev", status: "ACTIVE", meta: "verified Nov 28" },
+]
+
+const DOMAINS_COPY = FEATURE_COPY.custom_domains
+
+/** Free accounts see what the page holds on Pro, fading into the offer. */
+function LockedView() {
+  return (
+    <>
+      <ul
+        aria-hidden
+        className="pointer-events-none select-none divide-y divide-border/60 [mask-image:linear-gradient(to_bottom,black_20%,transparent_95%)]"
+      >
+        {SAMPLE_DOMAINS.map((d) => (
+          <li key={d.fqdn} className="flex items-center gap-3 px-4 py-3">
+            <DomainRow {...d} />
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col items-center px-6 pt-4 pb-10 text-center">
+        <span className="mb-3 flex size-9 items-center justify-center rounded-lg border border-border/60 bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <Globe className="size-4 text-foreground" strokeWidth={1.75} />
+        </span>
+        <span className="font-medium text-[15px] text-foreground">
+          {DOMAINS_COPY.title}
+        </span>
+        <span className="mt-1 max-w-sm text-[13px] text-muted-foreground">
+          {DOMAINS_COPY.blurb}
+        </span>
+        <Button asChild className={`mt-4 ${PRO_BUTTON}`}>
+          <Link href="/upgrade?from=custom_domains&return=/dashboard/domains">
+            <Crown data-icon="inline-start" />
+            Upgrade to Pro
+          </Link>
+        </Button>
+      </div>
+    </>
   )
 }
