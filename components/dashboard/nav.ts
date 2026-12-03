@@ -1,5 +1,6 @@
 import type { FeatureName } from "@/lib/api"
 import {
+  Activity,
   AppWindow,
   ChartLine,
   Globe,
@@ -49,6 +50,12 @@ export const dashboardNav: DashboardNavGroup[] = [
         href: "/dashboard/analytics",
         icon: ChartLine,
         matchPrefix: true,
+      },
+      {
+        title: "Live",
+        href: "/dashboard/live",
+        icon: Activity,
+        feature: "live_click_stream",
       },
     ],
   },

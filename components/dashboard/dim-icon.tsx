@@ -5,9 +5,9 @@ import {
   AppWindow,
   Compass,
   Globe,
+  Link2,
   MapPin,
   MonitorSmartphone,
-  MoveUpRight,
   Tag,
 } from "lucide-react"
 import { FaWindows } from "react-icons/fa6"
@@ -33,7 +33,7 @@ export function countryName(code: string) {
   }
 }
 
-function Favicon({
+export function Favicon({
   domain,
   className,
 }: {
@@ -60,8 +60,41 @@ function Favicon({
   )
 }
 
-function Flag({ code, className }: { code: string; className?: string }) {
+let codesByName: Map<string, string> | null = null
+
+/** Retired and grouping codes Intl still names, e.g. DD is "Germany" too. */
+const RETIRED = new Set(
+  "AN BU CS DD DY EU EZ FQ FX HV NH NT PC PU PZ QO RH SU TP UK UN VD WK YD YU ZR".split(
+    " "
+  )
+)
+
+/** Clicks store the country's English name; flags are keyed by ISO code. */
+export function countryCode(value: string) {
+  if (value.length === 2) return value.toUpperCase()
+  if (!codesByName) {
+    codesByName = new Map()
+    const A = 65
+    for (let i = 0; i < 26; i++)
+      for (let j = 0; j < 26; j++) {
+        const c = String.fromCharCode(A + i, A + j)
+        const name = countryName(c)
+        if (name !== c && !RETIRED.has(c))
+          codesByName.set(name.toLowerCase(), c)
+      }
+  }
+  return codesByName.get(value.toLowerCase()) ?? value
+}
+
+function Flag({
+  code: value,
+  className,
+}: {
+  code: string
+  className?: string
+}) {
   const [failed, setFailed] = React.useState(false)
+  const code = countryCode(value)
   if (failed || code.length !== 2)
     return (
       <MapPin
@@ -101,7 +134,7 @@ export function DimensionIcon({
     case "referrer":
       if (value === "direct")
         return (
-          <MoveUpRight
+          <Link2
             className={cn("text-muted-foreground", className)}
             strokeWidth={1.75}
           />
@@ -138,6 +171,12 @@ export function DimensionIcon({
  */
 const BROWSER_SLUGS: Record<string, string> = {
   chrome: "chrome",
+  "chrome mobile": "chrome",
+  "chrome mobile ios": "chrome",
+  "mobile safari": "safari",
+  "firefox mobile": "firefox",
+  "firefox ios": "firefox",
+  "edge mobile": "edge",
   safari: "safari",
   firefox: "firefox",
   edge: "edge",
@@ -198,7 +237,12 @@ const OS_GLYPHS: Record<string, React.ElementType> = {
   windows: FaWindows,
   linux: SiLinux,
   macos: SiApple,
+  "mac os x": SiApple,
   ios: SiApple,
+  ipados: SiApple,
+  ubuntu: SiLinux,
+  debian: SiLinux,
+  fedora: SiLinux,
 }
 
 function OsGlyph({ name, className }: { name: string; className?: string }) {

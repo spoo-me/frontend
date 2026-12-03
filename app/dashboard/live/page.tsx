@@ -1,0 +1,529 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { parseAsString, useQueryStates } from "nuqs"
+import {
+  ArrowUp,
+  Columns3,
+  Crown,
+  Download,
+  Pause,
+  Play,
+  RotateCw,
+} from "lucide-react"
+import { toast } from "sonner"
+
+import {
+  CLICK_EXPORT_CAP,
+  CLICK_FILTER_KEYS,
+  type ClickExportFormat,
+  type ClickFilterKey,
+  type ClickFilters,
+  type ClickRow,
+  exportClicks,
+} from "@/lib/api"
+import { FEATURE_COPY } from "@/lib/entitlements/copy"
+import { useEntitlements, useFeatureGuard } from "@/hooks/use-entitlements"
+import { useLiveClicks, type LiveConnection } from "@/hooks/use-live-clicks"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Panel } from "@/components/dashboard/section"
+import { FilterChip } from "@/components/dashboard/filter-chip"
+import { countryName } from "@/components/dashboard/dim-icon"
+import { PRO_BUTTON } from "@/components/plan/pro-mark"
+import { ActivityStrip } from "@/components/dashboard/live/activity-strip"
+import { FilterMenu } from "@/components/dashboard/live/filter-menu"
+import { ClickTable } from "@/components/dashboard/live/click-table"
+import {
+  COLUMNS,
+  type ColumnId,
+  DEFAULT_COLUMNS,
+  describeFilter,
+  type LiveColumn,
+} from "@/components/dashboard/live/columns"
+import { sampleClick } from "@/components/dashboard/live/sample-clicks"
+
+const LIVE_COPY = FEATURE_COPY.live_click_stream
+const UPGRADE_HREF = "/upgrade?from=live_click_stream&return=/dashboard/live"
+
+export default function LivePage() {
+  const router = useRouter()
+  const state = useFeatureGuard("live_click_stream", () =>
+    router.replace("/dashboard")
+  )
+  const { settled } = useEntitlements()
+
+  return (
+    <div className="mx-auto w-full max-w-6xl">
+      {state === "enabled" ? (
+        <LiveView />
+      ) : state === "locked" ? (
+        <LockedView />
+      ) : !settled ? (
+        <Toolbar arrivals={[]} />
+      ) : null}
+    </div>
+  )
+}
+
+/** The links page's toolbar shape: activity on the left, actions on the right. */
+function Toolbar({
+  arrivals,
+  status,
+  actions,
+}: {
+  arrivals: number[]
+  status?: string | null
+  actions?: React.ReactNode
+}) {
+  return (
+    <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="flex items-center gap-3">
+        <ActivityStrip arrivals={arrivals} />
+        {status && (
+          <span className="font-mono text-muted-foreground text-xs">
+            {status}
+          </span>
+        )}
+      </div>
+      {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
+    </div>
+  )
+}
+
+const STATUS: Record<LiveConnection, string | null> = {
+  connecting: "connecting",
+  open: null,
+  reconnecting: "reconnecting",
+  ended: "disconnected",
+}
+
+const COLUMNS_KEY = "spoo:live:columns"
+
+function savedColumns(): ColumnId[] {
+  if (typeof window === "undefined") return DEFAULT_COLUMNS
+  try {
+    const saved: unknown = JSON.parse(
+      localStorage.getItem(COLUMNS_KEY) ?? "null"
+    )
+    return Array.isArray(saved) ? (saved as ColumnId[]) : DEFAULT_COLUMNS
+  } catch {
+    return DEFAULT_COLUMNS
+  }
+}
+
+function useColumns() {
+  const [ids, setIds] = React.useState<ColumnId[]>(savedColumns)
+  const update = (next: ColumnId[]) => {
+    setIds(next)
+    localStorage.setItem(COLUMNS_KEY, JSON.stringify(next))
+  }
+  const visible = COLUMNS.filter((c) => c.id === "time" || ids.includes(c.id))
+  const toggle = (id: ColumnId, on: boolean) =>
+    update(on ? [...ids, id] : ids.filter((x) => x !== id))
+  return { visible, ids, toggle, reset: () => update(DEFAULT_COLUMNS) }
+}
+
+function ColumnsMenu({ ids, toggle, reset }: ReturnType<typeof useColumns>) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          <Columns3 data-icon="inline-start" />
+          Columns
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        {COLUMNS.filter((c) => c.id !== "time").map((c) => (
+          <DropdownMenuCheckboxItem
+            key={c.id}
+            checked={ids.includes(c.id)}
+            onSelect={(e) => e.preventDefault()}
+            onCheckedChange={(on) => toggle(c.id, on)}
+          >
+            {c.label}
+          </DropdownMenuCheckboxItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={reset}>Reset to default</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function ExportMenu({ filters }: { filters: ClickFilters }) {
+  const [busy, setBusy] = React.useState(false)
+  const run = async (format: ClickExportFormat) => {
+    setBusy(true)
+    try {
+      const { blob, filename } = await exportClicks(format, filters)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = filename
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1_000)
+    } catch {
+      toast.error("Couldn't export your clicks. Try again in a minute.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={busy}>
+          <Download data-icon="inline-start" />
+          {busy ? "Exporting" : "Export"}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
+          Newest {CLICK_EXPORT_CAP.toLocaleString()} clicks
+          {Object.keys(filters).length ? " matching your filters" : ""}
+        </DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => void run("csv")}>
+          CSV
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void run("json")}>
+          JSON
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+const FILTER_LABEL: Record<ClickFilterKey, string> = {
+  link: "Short code",
+  domain: "Domain",
+  short_code: "Short code",
+  country: "Country",
+  city: "City",
+  browser: "Browser",
+  os: "OS",
+  device: "Device",
+  referrer: "Referrer",
+  bot: "Bot",
+  utm_source: "UTM source",
+  utm_medium: "UTM medium",
+  utm_campaign: "UTM campaign",
+  variant: "Variant",
+}
+
+const filterParsers = Object.fromEntries(
+  CLICK_FILTER_KEYS.map((k) => [k, parseAsString])
+) as Record<ClickFilterKey, typeof parseAsString>
+
+function LiveView() {
+  const [query, setQuery] = useQueryStates(filterParsers)
+  const [session, setSession] = React.useState(0)
+  /** What each chip shows, captured from the cell that added the filter. */
+  const [shown, setShown] = React.useState<
+    Partial<Record<ClickFilterKey, string>>
+  >({})
+  const columns = useColumns()
+
+  const filters = React.useMemo(() => {
+    const out: ClickFilters = {}
+    for (const k of CLICK_FILTER_KEYS) {
+      const v = query[k]
+      if (v !== null) out[k] = v
+    }
+    return out
+  }, [query])
+
+  const addFilter = (row: ClickRow, column: LiveColumn) => {
+    if (!column.filter) return
+    const value = column.filter.value(row)
+    if (value === null) return
+    setShown((s) => ({
+      ...s,
+      [column.filter!.key]: describeFilter(row, column).value,
+    }))
+    void setQuery({ [column.filter.key]: value })
+  }
+  const removeFilter = (key: ClickFilterKey) => void setQuery({ [key]: null })
+  const clearFilters = () =>
+    void setQuery(
+      Object.fromEntries(CLICK_FILTER_KEYS.map((k) => [k, null])) as Record<
+        ClickFilterKey,
+        null
+      >
+    )
+
+  return (
+    <LiveStream
+      key={`${JSON.stringify(filters)}:${session}`}
+      filters={filters}
+      shown={shown}
+      columns={columns}
+      onFilter={addFilter}
+      onRemoveFilter={removeFilter}
+      onClearFilters={clearFilters}
+      reconnect={() => setSession((s) => s + 1)}
+    />
+  )
+}
+
+function LiveStream({
+  filters,
+  shown,
+  columns,
+  onFilter,
+  onRemoveFilter,
+  onClearFilters,
+  reconnect,
+}: {
+  filters: ClickFilters
+  shown: Partial<Record<ClickFilterKey, string>>
+  columns: ReturnType<typeof useColumns>
+  onFilter: (row: ClickRow, column: LiveColumn) => void
+  onRemoveFilter: (key: ClickFilterKey) => void
+  onClearFilters: () => void
+  reconnect: () => void
+}) {
+  const { refresh } = useEntitlements()
+  const live = useLiveClicks({
+    filters,
+    onEnded: (reason) => {
+      if (reason === "plan_required") void refresh()
+    },
+  })
+  const { rows, history, paused, setPaused } = live
+  const active = CLICK_FILTER_KEYS.filter((k) => filters[k] !== undefined)
+
+  const sentinel = React.useRef<HTMLDivElement>(null)
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = history
+  React.useEffect(() => {
+    const el = sentinel.current
+    if (!el || !hasNextPage) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isFetchingNextPage) void fetchNextPage()
+      },
+      { rootMargin: "400px" }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
+  const status = STATUS[live.conn]
+  const loading =
+    rows.length === 0 && (history.isPending || live.conn === "connecting")
+
+  const chipValue = (k: ClickFilterKey) => {
+    if (shown[k]) return shown[k]
+    const v = filters[k] ?? ""
+    if (v) return k === "country" ? countryName(v) : v
+    return k === "referrer" ? "direct" : k === "domain" ? "spoo.me" : "none"
+  }
+
+  /** Every row on screen matches the filter, so any of them can lend its icon. */
+  const chipIcon = (k: ClickFilterKey) => {
+    const column = COLUMNS.find((c) => c.filter?.key === k)
+    const row = rows[0]
+    return column && row ? column.cell(row)?.icon : undefined
+  }
+
+  return (
+    <>
+      <Toolbar
+        arrivals={live.arrivals}
+        status={status}
+        actions={
+          <>
+            <FilterMenu rows={live.rows} onFilter={onFilter} />
+            <ColumnsMenu {...columns} />
+            <ExportMenu filters={filters} />
+            {live.conn === "ended" ? (
+              <Button variant="outline" onClick={reconnect}>
+                <RotateCw data-icon="inline-start" />
+                Reconnect
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={() => setPaused(!paused)}>
+                {paused ? (
+                  <Play data-icon="inline-start" />
+                ) : (
+                  <Pause data-icon="inline-start" />
+                )}
+                {paused ? "Resume" : "Pause"}
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {(active.length > 0 || live.held > 0) && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {active.map((k) => (
+              <FilterChip
+                key={k}
+                label={FILTER_LABEL[k]}
+                value={chipValue(k)}
+                icon={chipIcon(k)}
+                onClear={() => onRemoveFilter(k)}
+              />
+            ))}
+            {active.length > 1 && (
+              <button
+                type="button"
+                onClick={onClearFilters}
+                className="px-1 text-muted-foreground text-xs transition-colors duration-150 hover:text-foreground"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+          {live.held > 0 && (
+            <Button variant="outline" onClick={() => setPaused(false)}>
+              <ArrowUp data-icon="inline-start" />
+              {live.held === 1
+                ? "Show 1 new click"
+                : `Show ${live.held} new clicks`}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <Panel className="mt-4">
+        {loading ? (
+          <ClickTable rows={[]} columns={columns.visible} loadingRows={10} />
+        ) : history.isError && rows.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-14">
+            <span className="text-[13px] text-muted-foreground">
+              Couldn&apos;t load your clicks.
+            </span>
+            <Button variant="outline" onClick={() => history.refetch()}>
+              Try again
+            </Button>
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-14 text-center">
+            <span className="font-medium text-[15px] text-foreground">
+              {active.length
+                ? "No clicks match these filters"
+                : "No clicks yet"}
+            </span>
+            <span className="max-w-sm text-[13px] text-muted-foreground">
+              {active.length
+                ? "New clicks that match show up here as they happen."
+                : "Share one of your links. Each click shows up here within a second."}
+            </span>
+            <div className="mt-3">
+              {active.length ? (
+                <Button variant="outline" onClick={onClearFilters}>
+                  Clear filters
+                </Button>
+              ) : (
+                <Button variant="outline" asChild>
+                  <Link href="/dashboard/links">Go to links</Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <ClickTable
+              rows={rows}
+              columns={columns.visible}
+              fresh={live.liveIds}
+              onFilter={onFilter}
+              loadingRows={isFetchingNextPage ? 3 : 0}
+            />
+            <div ref={sentinel} />
+            {!hasNextPage && history.isSuccess && (
+              <div className="border-border/40 border-t py-4 text-center text-[13px] text-muted-foreground">
+                That&apos;s every click{active.length ? " that matches" : ""}.
+              </div>
+            )}
+          </>
+        )}
+      </Panel>
+    </>
+  )
+}
+
+/* Sample rows land on the same timing a busy link would. */
+const SAMPLE_START = 7
+const SAMPLE_EVERY_MS = 2_600
+
+function useSampleStream() {
+  const [n, setN] = React.useState(SAMPLE_START)
+  const [arrivals, setArrivals] = React.useState<number[]>([])
+  React.useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const id = setInterval(() => {
+      setN((v) => v + 1)
+      setArrivals((a) => [
+        ...a.filter((t) => Date.now() - t < 60_000),
+        Date.now(),
+      ])
+    }, SAMPLE_EVERY_MS)
+    return () => clearInterval(id)
+  }, [])
+  const rows = React.useMemo(
+    () =>
+      Array.from({ length: SAMPLE_START }, (_, i) =>
+        sampleClick(n - i, i * 9 + 2)
+      ),
+    [n]
+  )
+  const fresh = React.useMemo(
+    () => new Set(n > SAMPLE_START ? [`sample-${n}`] : []),
+    [n]
+  )
+  return { rows, fresh, arrivals }
+}
+
+const SAMPLE_COLUMNS = COLUMNS.filter((c) => DEFAULT_COLUMNS.includes(c.id))
+
+function LockedView() {
+  const sample = useSampleStream()
+  return (
+    <>
+      <div aria-hidden className="pointer-events-none select-none">
+        <Toolbar arrivals={sample.arrivals} />
+      </div>
+
+      <Panel className="mt-4">
+        <div
+          aria-hidden
+          className="pointer-events-none select-none [mask-image:linear-gradient(to_bottom,black_30%,transparent_95%)]"
+        >
+          <ClickTable
+            rows={sample.rows}
+            columns={SAMPLE_COLUMNS}
+            fresh={sample.fresh}
+          />
+        </div>
+        <div className="flex flex-col items-center px-6 pt-4 pb-10 text-center">
+          <span className="font-medium text-[15px] text-foreground">
+            {LIVE_COPY.title}
+          </span>
+          <span className="mt-1 max-w-sm text-[13px] text-muted-foreground">
+            {LIVE_COPY.blurb}
+          </span>
+          <Button asChild className={`mt-4 ${PRO_BUTTON}`}>
+            <Link href={UPGRADE_HREF}>
+              <Crown data-icon="inline-start" />
+              Upgrade to Pro
+            </Link>
+          </Button>
+        </div>
+      </Panel>
+    </>
+  )
+}

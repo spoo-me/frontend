@@ -30,6 +30,7 @@ import {
   buildTags,
   type MockTag,
 } from "./seed"
+import { mockClickHistory, mockLiveStream } from "./live"
 import { TAG_ICON_KEYS } from "@/lib/api/tags"
 
 /**
@@ -2695,6 +2696,14 @@ async function handle(req: NextRequest, path: string[]) {
 
   /* ---------- per-user page layouts (sparse overrides; absent = default) ---------- */
   /* ---------- feature availability: the walkthrough shows everything ---------- */
+  if (path[0] === "v1" && path[1] === "clicks" && req.method === "GET") {
+    if (entitlementsBody(s).features.live_click_stream !== "enabled")
+      return fail(403, "plan_required", "Live click stream needs Pro")
+    const params = req.nextUrl.searchParams
+    if (path[2] === "live")
+      return mockLiveStream(s.links, params.get("link"), req.signal)
+    if (!path[2]) return json(mockClickHistory(s.links, params))
+  }
   if (path[0] === "v1" && path[1] === "me" && path[2] === "entitlements") {
     return json(entitlementsBody(s))
   }
