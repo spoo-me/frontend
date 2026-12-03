@@ -90,31 +90,24 @@ export default function LivePage() {
 /** The links page's toolbar shape: the window on the left, actions on the right. */
 function Toolbar({
   lead,
-  status,
   actions,
 }: {
   lead?: React.ReactNode
-  status?: string | null
   actions?: React.ReactNode
 }) {
   return (
     <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <div className="flex items-center gap-3">
-        {lead}
-        {status && (
-          <span className="text-[13px] text-muted-foreground">{status}</span>
-        )}
-      </div>
+      {lead}
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </div>
   )
 }
 
-const STATUS: Record<LiveConnection, string | null> = {
-  connecting: "Connecting",
+const STATUS: Record<LiveConnection, { text: string; busy: boolean } | null> = {
+  connecting: { text: "connecting", busy: true },
   open: null,
-  reconnecting: "Reconnecting",
-  ended: "Disconnected",
+  reconnecting: { text: "reconnecting", busy: true },
+  ended: { text: "disconnected", busy: false },
   off: null,
 }
 
@@ -417,7 +410,6 @@ function LiveStream({
     <>
       <Toolbar
         lead={<WindowMenu value={win} onChange={onWindow} />}
-        status={status}
         actions={
           <>
             <FilterMenu rows={live.rows} onFilter={onFilter} />
@@ -449,6 +441,7 @@ function LiveStream({
           liveRows={live.rows}
           selection={range}
           onSelect={onRange}
+          status={status}
         />
       </Panel>
 

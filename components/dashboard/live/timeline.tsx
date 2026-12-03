@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Loader2 } from "lucide-react"
 
 import {
   type ClickBucket,
@@ -73,12 +74,15 @@ export function Timeline({
   liveRows,
   selection,
   onSelect,
+  status,
 }: {
   window: TimelineWindow
   filters: ClickFilters
   liveRows: ClickRow[]
   selection: ClickRange | null
   onSelect: (range: ClickRange) => void
+  /** Why new clicks may be missing; busy while the stream is retrying. */
+  status?: { text: string; busy: boolean } | null
 }) {
   const { user } = useAuth()
   const histogram = useQuery({
@@ -137,6 +141,12 @@ export function Timeline({
         </span>
         {total === 1 ? "click" : "clicks"}{" "}
         {selection ? `from ${formatRange(selection)}` : WINDOW_LABEL[win]}
+        {status && (
+          <span className="ml-auto flex items-center gap-1.5 self-center font-mono text-xs">
+            {status.busy && <Loader2 className="size-3 animate-spin" />}
+            {status.text}
+          </span>
+        )}
       </div>
       {buckets && data ? (
         <Bars
