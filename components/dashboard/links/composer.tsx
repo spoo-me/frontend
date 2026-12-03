@@ -718,7 +718,7 @@ export function LinkComposer() {
         <TooltipTrigger asChild>
           {/* Padded hit area; the visible dot stays size-1.5. */}
           <span className="-m-1 flex size-3.5 items-center justify-center p-1">
-            <span className="size-1.5 rounded-full bg-brand" />
+            <span className="size-1.5 rounded-full bg-foreground/50" />
           </span>
         </TooltipTrigger>
         <TooltipContent>This tab has a value set.</TooltipContent>

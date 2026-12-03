@@ -54,6 +54,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { PageHeader } from "@/components/dashboard/page-header"
+import { BrandIcons } from "@/components/icons/brand-icons"
 
 /** Superuser scope: implies everything, so picking it locks the rest. */
 const ADMIN_SCOPE = "admin:all"
@@ -290,7 +291,8 @@ export default function DeveloperPage() {
         />
         <Panel className="mt-2">
           <div className="flex h-9 items-center justify-between border-border/60 border-b bg-muted/30 px-3">
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="flex items-center gap-1.5 font-mono text-muted-foreground text-xs">
+              <BrandIcons.terminal className="size-3.5" />
               curl
             </span>
             <CopyButton
