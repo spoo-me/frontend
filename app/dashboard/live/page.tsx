@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import {
+  Activity,
   ArrowUp,
   CalendarDays,
   Columns3,
@@ -556,13 +557,18 @@ function LiveStream({
 /* Sample rows land on the same timing a busy link would. */
 const SAMPLE_START = 7
 const SAMPLE_EVERY_MS = 2_600
+/** Enough arrivals to show the stream moving, then it settles. */
+const SAMPLE_ARRIVALS = 6
 
 function useSampleStream() {
   const [n, setN] = React.useState(SAMPLE_START)
   React.useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const id = setInterval(() => {
-      setN((v) => v + 1)
+      setN((v) => {
+        if (v + 1 >= SAMPLE_START + SAMPLE_ARRIVALS) clearInterval(id)
+        return v + 1
+      })
     }, SAMPLE_EVERY_MS)
     return () => clearInterval(id)
   }, [])
@@ -598,6 +604,9 @@ function LockedView() {
           />
         </div>
         <div className="flex flex-col items-center px-6 pt-4 pb-10 text-center">
+          <span className="mb-3 flex size-9 items-center justify-center rounded-lg border border-border/60 bg-card shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <Activity className="size-4 text-foreground" strokeWidth={1.75} />
+          </span>
           <span className="font-medium text-[15px] text-foreground">
             {LIVE_COPY.title}
           </span>
