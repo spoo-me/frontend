@@ -109,34 +109,6 @@ function UpgradeButton({ collapsed }: { collapsed: boolean }) {
   )
 }
 
-function ResourceRow({
-  href,
-  icon: Icon,
-  label,
-  collapsed,
-}: {
-  href: string
-  icon: React.ElementType
-  label: string
-  collapsed: boolean
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={collapsed ? label : undefined}
-      className={cn(
-        "flex h-10 items-center gap-2.5 rounded-lg text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-accent/60 hover:text-foreground",
-        collapsed ? "justify-center px-0" : "px-2.5"
-      )}
-    >
-      <Icon className="size-4 shrink-0" />
-      {!collapsed && label}
-    </a>
-  )
-}
-
 /**
  * Identity pill anchoring the rail (refs 09/13/15): avatar + name/email +
  * stepper chevron, opening the account menu (ref-18 anatomy).
@@ -190,6 +162,18 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
         <DropdownMenuItem onSelect={() => router.push("/dashboard/settings")}>
           <Settings />
           Settings
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="https://spoo.me/docs" target="_blank" rel="noreferrer">
+            <BookOpen />
+            Docs
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="https://spoo.me/discord" target="_blank" rel="noreferrer">
+            <BrandIcons.discord />
+            Discord
+          </a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -326,20 +310,6 @@ export function SidebarContent({
         )}
       >
         <UpgradeButton collapsed={collapsed} />
-        <div className="mb-3 space-y-0.5">
-          <ResourceRow
-            href="https://spoo.me/docs"
-            icon={BookOpen}
-            label="Docs"
-            collapsed={collapsed}
-          />
-          <ResourceRow
-            href="https://spoo.me/discord"
-            icon={BrandIcons.discord}
-            label="Discord"
-            collapsed={collapsed}
-          />
-        </div>
         <ProfilePill collapsed={collapsed} />
       </div>
     </div>
