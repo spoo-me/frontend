@@ -81,14 +81,13 @@ function StepMarker({ state, n }: { state: StepState; n: number }) {
   return (
     <span
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] transition-colors duration-300",
+        "flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs tabular-nums transition-colors duration-300",
         state === "done" && "border-live/30 bg-live/10 text-live",
         state === "current" && "border-foreground/30 bg-card text-foreground",
-        state === "todo" &&
-          "border-border border-dashed text-muted-foreground/50"
+        state === "todo" && "border-border text-muted-foreground/60"
       )}
     >
-      {state === "done" ? <Check className="size-3" /> : `0${n}`}
+      {state === "done" ? <Check className="size-3" /> : n}
     </span>
   )
 }
@@ -97,14 +96,12 @@ function SetupStep({
   n,
   state,
   label,
-  meta,
   last,
   children,
 }: {
   n: number
   state: StepState
   label: string
-  meta?: React.ReactNode
   last?: boolean
   children?: React.ReactNode
 }) {
@@ -123,7 +120,7 @@ function SetupStep({
         )}
       </div>
       <div className={cn("min-w-0", !last && "pb-8")}>
-        <div className="flex h-6 items-center justify-between gap-3">
+        <div className="flex h-6 items-center">
           <span
             className={cn(
               "font-medium text-sm transition-colors duration-300",
@@ -136,19 +133,10 @@ function SetupStep({
           >
             {label}
           </span>
-          {meta}
         </div>
         {children && <div className="mt-3">{children}</div>}
       </div>
     </div>
-  )
-}
-
-function StepMeta({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
-      {children}
-    </span>
   )
 }
 
@@ -373,9 +361,6 @@ export default function DomainDetailPage() {
               n={1}
               state={stateOf(0, current)}
               label="Register domain"
-              meta={
-                <StepMeta>registered {formatWhen(dom.created_at)}</StepMeta>
-              }
             />
           </Enter>
           <Enter i={1}>
@@ -383,7 +368,6 @@ export default function DomainDetailPage() {
               n={2}
               state={stateOf(1, current)}
               label="Point DNS at spoo.me"
-              meta={<StepMeta>{dom.dns_records.length} records</StepMeta>}
             >
               <div className="space-y-3">
                 <p className="text-[13px] text-muted-foreground">
