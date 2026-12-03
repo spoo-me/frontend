@@ -109,8 +109,8 @@ function DetailRow({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-baseline gap-3 px-4 py-2.5">
-      <span className="label-mono w-24 shrink-0 text-muted-foreground/60">
+    <div className="flex items-center gap-3 px-4 py-3">
+      <span className="w-24 shrink-0 text-muted-foreground text-sm">
         {label}
       </span>
       <div className="min-w-0 flex-1">{children}</div>
@@ -122,7 +122,7 @@ function DeliveryStatusText({ status }: { status: WebhookDelivery["status"] }) {
   return (
     <span
       className={cn(
-        "text-[13px]",
+        "text-sm",
         status === "failed" ? "text-destructive" : "text-muted-foreground"
       )}
     >
@@ -487,7 +487,7 @@ export default function WebhookDetailPage() {
           </div>
         </div>
         {/* The Deliveries list below already timestamps the latest one. */}
-        <p className="mt-1.5 text-[13px] text-muted-foreground/60 tabular-nums">
+        <p className="mt-1 text-muted-foreground text-sm tabular-nums">
           created {formatWhen(ep.created_at)}
         </p>
       </div>
@@ -501,7 +501,7 @@ export default function WebhookDetailPage() {
                 <div className="font-medium text-foreground text-sm">
                   Deliveries stopped
                 </div>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-[13px] text-muted-foreground">
                   {DISABLED_REASONS[ep.disabled_reason ?? ""] ??
                     "Disabled by the system."}
                   {ep.last_failure_reason && (
@@ -548,25 +548,25 @@ export default function WebhookDetailPage() {
                       key={delivery.id}
                       type="button"
                       onClick={() => setOpenDeliveryId(delivery.id)}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 hover:bg-accent/30"
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-accent/30"
                     >
-                      <span className="w-14 shrink-0">
+                      <span className="w-16 shrink-0">
                         <DeliveryStatusText status={delivery.status} />
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-mono text-foreground text-xs">
+                      <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-foreground">
                         {delivery.event_type}
                       </span>
                       {delivery.is_test && (
-                        <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[10px] text-muted-foreground">
+                        <span className="text-muted-foreground text-sm">
                           test
                         </span>
                       )}
                       {delivery.attempt_count > 1 && (
-                        <span className="font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+                        <span className="font-mono text-muted-foreground text-xs tabular-nums">
                           ×{delivery.attempt_count}
                         </span>
                       )}
-                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+                      <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
                         {formatWhen(delivery.created_at)}
                       </span>
                     </button>
@@ -620,7 +620,7 @@ export default function WebhookDetailPage() {
           <Panel className="mt-2 divide-y divide-border/60">
             <DetailRow label="URL">
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate font-mono text-foreground text-xs">
+                <span className="truncate font-mono text-[13px] text-foreground">
                   {ep.url}
                 </span>
                 <CopyButton value={ep.url} />
@@ -630,14 +630,14 @@ export default function WebhookDetailPage() {
               <span className="flex min-w-0 items-center gap-1.5">
                 {secret ? (
                   <>
-                    <code className="ph-no-capture truncate font-mono text-foreground text-xs">
+                    <code className="ph-no-capture truncate font-mono text-[13px] text-foreground">
                       {secret}
                     </code>
                     <CopyButton value={secret} trackAs="copy_webhook_secret" />
                   </>
                 ) : (
                   <>
-                    <span className="font-mono text-muted-foreground text-xs">
+                    <span className="font-mono text-[13px] text-muted-foreground">
                       {ep.signing_secret_prefix}…
                     </span>
                     <Button
@@ -659,7 +659,7 @@ export default function WebhookDetailPage() {
                 {ep.events.map((event) => (
                   <span
                     key={event}
-                    className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                    className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-muted-foreground text-xs"
                   >
                     {event}
                   </span>
@@ -667,7 +667,7 @@ export default function WebhookDetailPage() {
               </span>
             </DetailRow>
             <DetailRow label="Links">
-              <span className="font-mono text-foreground text-xs">
+              <span className="text-foreground text-sm">
                 {ep.scope_links
                   ? `${ep.scope_links.length} selected`
                   : "all links"}
@@ -675,13 +675,13 @@ export default function WebhookDetailPage() {
             </DetailRow>
             {ep.description && (
               <DetailRow label="Notes">
-                <span className="text-foreground text-xs">
+                <span className="text-foreground text-sm">
                   {ep.description}
                 </span>
               </DetailRow>
             )}
             <DetailRow label="Delivered">
-              <span className="font-mono text-foreground text-xs tabular-nums">
+              <span className="font-mono text-[13px] text-foreground tabular-nums">
                 {ep.total_successes} of {ep.total_deliveries}
               </span>
             </DetailRow>
@@ -697,7 +697,7 @@ export default function WebhookDetailPage() {
               <div className="font-medium text-foreground text-sm">
                 Delete this endpoint
               </div>
-              <div className="text-muted-foreground text-xs">
+              <div className="mt-0.5 text-[13px] text-muted-foreground">
                 Deliveries stop immediately and the secret stops working.
               </div>
             </div>
