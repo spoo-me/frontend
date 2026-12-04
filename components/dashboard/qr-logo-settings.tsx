@@ -83,10 +83,10 @@ export function QrLogoSettings() {
                   className="group relative flex w-20 flex-col items-center gap-1.5"
                 >
                   <div className="relative flex size-14 items-center justify-center rounded-lg bg-white p-2 ring-1 ring-black/10">
-                    {logo.src ? (
+                    {logo.src || logo.url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={logo.src}
+                        src={logo.src ?? logo.url}
                         alt={name}
                         className="size-full object-contain"
                       />
@@ -97,7 +97,7 @@ export function QrLogoSettings() {
                       type="button"
                       aria-label={`Remove ${name}`}
                       onClick={() => remove(logo.id)}
-                      className="absolute -top-1.5 -right-1.5 flex size-5 cursor-pointer items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-0 shadow-xs transition-opacity duration-150 hover:border-destructive/40 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+                      className="absolute -top-1.5 -right-1.5 flex size-5 cursor-pointer items-center justify-center rounded-full border border-border bg-popover text-muted-foreground shadow-xs transition-opacity duration-150 hover:border-destructive/40 hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                     >
                       <X className="size-3" />
                     </button>

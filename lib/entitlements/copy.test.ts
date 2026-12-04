@@ -41,6 +41,7 @@ describe("entitlement copy drift guard", () => {
 
   it("formats limits for humans", () => {
     expect(formatLimit("analytics_window_days", 730)).toBe("2 years")
+    expect(formatLimit("analytics_window_days", 365)).toBe("1 year")
     expect(formatLimit("analytics_window_days", 90)).toBe("90 days")
     expect(formatLimit("api_rate_multiplier", 5)).toBe("5x")
     expect(formatLimit("custom_domains_max", -1)).toBe("Unlimited")

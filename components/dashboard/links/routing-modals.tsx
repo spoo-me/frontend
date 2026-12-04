@@ -20,6 +20,7 @@ import {
   GeoRulesEditor,
   sameGeoRules,
   VariantsEditor,
+  variantsProblem,
   variantTotal,
   type GeoRuleDraft,
   type VariantDraft,
@@ -405,6 +406,7 @@ function VariantsModal({
   const [upsellOpen, setUpsellOpen] = React.useState(false)
 
   const payload = completeVariants(variants)
+  const problem = variantsProblem(variants)
   const hasVariants = payload.length > 0
   const dirty =
     JSON.stringify(payload) !== JSON.stringify(link.ab_variants ?? [])
@@ -428,7 +430,7 @@ function VariantsModal({
       ),
   })
 
-  const canSave = dirty && !overLimit && !save.isPending
+  const canSave = dirty && !overLimit && !problem && !save.isPending
 
   return (
     <>
@@ -451,6 +453,8 @@ function VariantsModal({
             hideHeader
             scrollRows
           />
+
+          {problem && <p className="text-[13px] text-destructive">{problem}</p>}
 
           <div className="flex items-center justify-between gap-3 pt-1">
             <div className="flex min-w-0 items-center gap-2">

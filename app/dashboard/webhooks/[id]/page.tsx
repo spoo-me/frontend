@@ -69,6 +69,8 @@ const DISABLED_REASONS: Record<string, string> = {
     "Too many deliveries failed in a row after exhausting their retries.",
   secret_unreadable:
     "The stored secret can no longer be read. Delete this endpoint and create it again.",
+  over_limit:
+    "Paused because your plan allows fewer active webhook endpoints. Upgrade to Pro or remove another endpoint to resume.",
   admin: "Disabled by an administrator.",
 }
 
@@ -306,9 +308,10 @@ function DeliverySheet({
 export default function WebhookDetailPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
-  const webhooksEnabled =
-    useFeatureGuard("webhooks", () => router.replace("/dashboard")) ===
-    "enabled"
+  const webhooksState = useFeatureGuard("webhooks", () =>
+    router.replace("/dashboard")
+  )
+  const webhooksCanRead = webhooksState !== "hidden"
   const queryClient = useQueryClient()
   const [editOpen, setEditOpen] = React.useState(false)
   const [confirmOpen, setConfirmOpen] = React.useState(false)
@@ -321,7 +324,7 @@ export default function WebhookDetailPage() {
   const endpoint = useQuery({
     queryKey: ["webhooks", params.id],
     queryFn: () => getWebhook(params.id),
-    enabled: webhooksEnabled,
+    enabled: webhooksCanRead,
   })
   const ep = endpoint.data
 
@@ -329,14 +332,14 @@ export default function WebhookDetailPage() {
     queryKey: ["webhook-event-types"],
     queryFn: listWebhookEventTypes,
     staleTime: Number.POSITIVE_INFINITY,
-    enabled: webhooksEnabled,
+    enabled: webhooksCanRead,
   })
 
   const deliveries = useQuery({
     queryKey: ["webhooks", params.id, "deliveries", { page }],
     queryFn: () =>
       listWebhookDeliveries(params.id, { page, pageSize: PAGE_SIZE }),
-    enabled: webhooksEnabled,
+    enabled: webhooksCanRead,
     // The retry ladder resolves pending rows minutes later on its own
     // schedule; keep the log honest while any are in flight.
     refetchInterval: (query) =>
@@ -406,7 +409,7 @@ export default function WebhookDetailPage() {
       toast.error(e instanceof Error ? e.message : "Couldn't reveal"),
   })
 
-  if (endpoint.isPending) {
+  if (webhooksState === "hidden" || endpoint.isPending) {
     return (
       <div className="mx-auto w-full max-w-4xl">
         <Skeleton className="h-4 w-20" />
@@ -512,13 +515,23 @@ export default function WebhookDetailPage() {
                   )}
                 </p>
               </div>
-              {ep.disabled_reason !== "secret_unreadable" && (
-                <Button
-                  disabled={setStatus.isPending}
-                  onClick={() => setStatus.mutate("active")}
-                >
-                  Resume deliveries
+              {ep.disabled_reason === "over_limit" ? (
+                <Button asChild>
+                  <Link
+                    href={`/upgrade?from=webhook_endpoints_max&return=${encodeURIComponent(`/dashboard/webhooks/${ep.id}`)}`}
+                  >
+                    Upgrade to Pro
+                  </Link>
                 </Button>
+              ) : (
+                ep.disabled_reason !== "secret_unreadable" && (
+                  <Button
+                    disabled={setStatus.isPending}
+                    onClick={() => setStatus.mutate("active")}
+                  >
+                    Resume deliveries
+                  </Button>
+                )
               )}
             </div>
           </Panel>

@@ -52,7 +52,11 @@ export function useWidgetStats(
     (widget.kind === "timeseries" && widget.config.compare === "previous")
 
   const groupBy: StatsGroupBy[] =
-    widget.kind === "breakdown" ? [widget.config.dimension] : ["time"]
+    widget.kind === "breakdown"
+      ? [widget.config.dimension]
+      : widget.kind === "stat" && widget.config.metric === "qr_scans"
+        ? ["time", "trigger"]
+        : ["time"]
 
   const fromMs = ctx.range.from.getTime()
   const toMs = ctx.range.to.getTime()

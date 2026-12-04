@@ -53,15 +53,28 @@ export function useQrLogos() {
   }))
   const refresh = () => queryClient.invalidateQueries({ queryKey: KEY })
   const add = useMutation({
-    mutationFn: async (file: File) =>
-      addQrLogo(await readLogoFile(file), file.name.replace(/\.[^.]+$/, "")),
-    onSuccess: refresh,
+    mutationFn: async (file: File) => {
+      const dataUri = await readLogoFile(file)
+      const name = file.name.replace(/\.[^.]+$/, "").slice(0, 80)
+      const logo = await addQrLogo(dataUri, name)
+      return { logo, dataUri }
+    },
+    onSuccess: ({ logo, dataUri }) => {
+      queryClient.setQueryData(["qr-logo", logo.url], dataUri)
+      queryClient.setQueryData<{ logos: QrLogo[] }>(KEY, (prev) => {
+        const existing = prev?.logos ?? []
+        if (existing.some((l) => l.id === logo.id)) return prev
+        return { logos: [...existing, logo] }
+      })
+      void refresh()
+    },
   })
   const remove = useMutation({ mutationFn: deleteQrLogo, onSuccess: refresh })
   return {
     signedIn: !!user,
+    loaded: !user || !q.isPending,
     logos,
-    add: add.mutateAsync,
+    add: async (file: File) => (await add.mutateAsync(file)).logo,
     adding: add.isPending,
     remove: remove.mutateAsync,
   }

@@ -100,16 +100,21 @@ export function TimeRangePicker({
   const parsed = expr ? parseExpression(expr) : null
 
   // The plan window; 0 means the plan is not known yet, so nothing is marked.
+  // Anchor `now` when the popover opens and floor to start-of-day so the
+  // "Last 90 days" preset and minute-truncated URL ranges never falsely trip.
   const windowDays = useLimit("analytics_window_days")
-  const now = Date.now()
-  const windowStart =
-    windowDays.unlimited || windowDays.max === 0
-      ? null
-      : new Date(now - windowDays.max * 86_400_000)
+  const [anchorNow, setAnchorNow] = React.useState(() => Date.now())
+  const windowStart = React.useMemo(() => {
+    if (windowDays.unlimited || windowDays.max === 0) return null
+    const d = new Date(anchorNow - windowDays.max * 86_400_000)
+    d.setHours(0, 0, 0, 0)
+    return d
+  }, [anchorNow, windowDays.unlimited, windowDays.max])
   const beforeWindow = (d: Date) => windowStart !== null && d < windowStart
 
   React.useEffect(() => {
     if (open) {
+      setAnchorNow(Date.now())
       setDraft(value)
       setExpr("")
     }
@@ -244,7 +249,7 @@ export function TimeRangePicker({
           <div className="flex shrink-0 flex-col gap-0.5 p-2 max-sm:flex-row max-sm:flex-wrap max-sm:gap-1.5 sm:w-44">
             {PRESETS.map((p) => {
               const active = effective?.preset === p.token
-              const pro = beforeWindow(p.from(new Date(now)))
+              const pro = beforeWindow(p.from(new Date(anchorNow)))
               return (
                 <button
                   key={p.token}

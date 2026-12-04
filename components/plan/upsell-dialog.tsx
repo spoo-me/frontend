@@ -54,6 +54,8 @@ export function UpsellDialog({
 
   React.useEffect(() => {
     if (!open || !from) return
+    if (limit !== null && entitlements?.plan.name !== "pro" && plans.isPending)
+      return
     onOpenChange(false)
     trackLockedFeatureViewed(from)
     if (atMaximum && limit) {
@@ -71,7 +73,7 @@ export function UpsellDialog({
     router.push(
       `/upgrade?from=${encodeURIComponent(from)}&return=${encodeURIComponent(back)}`
     )
-  }, [open])
+  }, [open, plans.isPending])
 
   return null
 }

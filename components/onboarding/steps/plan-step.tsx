@@ -10,7 +10,7 @@ import {
   CadenceToggle,
   PlanPrice,
   planFeatures,
-  proPricing,
+  useProPricing,
 } from "@/components/plan/plan-tiers"
 import { yearlySavingPercent } from "@/lib/plan-table"
 
@@ -26,7 +26,7 @@ export function PlanStep({
   const plans = useQuery({ queryKey: ["plans"], queryFn: getPlans })
   const [cadence, setCadence] = React.useState<Cadence>("year")
   const dir = cadence === "year" ? -1 : 1
-  const pro = proPricing(plans.data, cadence)
+  const pro = useProPricing(plans.data, cadence)
   const features = planFeatures(plans.data)
 
   return (

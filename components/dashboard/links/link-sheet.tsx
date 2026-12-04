@@ -123,6 +123,7 @@ export function LinkSheet({
                     <StatusPill status={link.status} />
                   )}
                   <LinkActions
+                    key={link.id}
                     link={link}
                     onDeleted={() => onOpenChange(false)}
                   />

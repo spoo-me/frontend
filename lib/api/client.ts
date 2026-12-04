@@ -110,7 +110,7 @@ export function noteEntitlementsVersion(res: Response): void {
 /** Single-flight refresh: all concurrent 401 handlers share one attempt. */
 let refreshInFlight: Promise<boolean> | null = null
 
-function refreshSession(): Promise<boolean> {
+export function refreshSession(): Promise<boolean> {
   refreshInFlight ??= apiFetch("/auth/refresh", { method: "POST" })
     .then((r) => r.ok)
     .catch(() => false)

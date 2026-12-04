@@ -58,8 +58,10 @@ describe("billingView", () => {
     ).toEqual({ kind: "free" })
   })
 
-  it("lapsed is one row", () => {
-    expect(billingView({ ...plan, status: "lapsed" }, data)).toEqual({
+  it("lapsed is one row even when effective plan name is free", () => {
+    expect(
+      billingView({ ...plan, name: "free", status: "lapsed" }, data)
+    ).toEqual({
       kind: "lapsed",
       title: "Pro ended",
     })
@@ -144,7 +146,7 @@ describe("billingView", () => {
     expect(v.nextPayment).toBeNull()
     expect(v.paymentMethod?.updateUrl).toBe("https://pay.example/update")
     expect(v.updateViaPortal).toBe(false)
-    expect(v.cancel).toEqual({ until: d })
+    expect(v.cancel).toBeNull()
     expect(v.yearlyAction).toBeNull()
   })
 

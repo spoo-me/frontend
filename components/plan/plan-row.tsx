@@ -100,12 +100,12 @@ export function BillingRows() {
   const summaryQ = useBillingSummary(hasBilling)
   const invoicesQ = useInvoices(hasBilling)
 
-  if (!plan) return null
+  if (!plan || plan.name === "selfhost") return null
 
-  if (plan.name !== "pro") {
+  if (plan.status === "lapsed") {
     return (
       <>
-        <Row label="Free">
+        <Row label="Pro ended">
           <UpgradeLink>Upgrade to Pro</UpgradeLink>
         </Row>
         <Usage />
@@ -113,10 +113,10 @@ export function BillingRows() {
     )
   }
 
-  if (plan.status === "lapsed") {
+  if (plan.name !== "pro") {
     return (
       <>
-        <Row label="Pro ended">
+        <Row label="Free">
           <UpgradeLink>Upgrade to Pro</UpgradeLink>
         </Row>
         <Usage />
@@ -142,7 +142,13 @@ export function BillingRows() {
 
   const view = billingView(plan, summaryQ.data)
   if (view.kind !== "pro") return null
-  return <ProRows view={view} invoices={invoicesQ} />
+  return (
+    <ProRows
+      view={view}
+      invoices={invoicesQ}
+      hasPortal={summaryQ.data.kind !== null}
+    />
+  )
 }
 
 type ProView = Extract<BillingView, { kind: "pro" }>
@@ -150,9 +156,11 @@ type ProView = Extract<BillingView, { kind: "pro" }>
 function ProRows({
   view,
   invoices,
+  hasPortal,
 }: {
   view: ProView
   invoices: ReturnType<typeof useInvoices>
+  hasPortal: boolean
 }) {
   const showChanges =
     view.yearlyAction || view.renew || view.cancel || view.resume
@@ -224,12 +232,14 @@ function ProRows({
         </Row>
       )}
 
-      <Row
-        label="Paddle billing console"
-        description="Billing details, tax ID and everything else."
-      >
-        <PortalButton size="sm">Open Paddle</PortalButton>
-      </Row>
+      {hasPortal && (
+        <Row
+          label="Paddle billing console"
+          description="Billing details, tax ID and everything else."
+        >
+          <PortalButton size="sm">Open Paddle</PortalButton>
+        </Row>
+      )}
     </>
   )
 }
@@ -267,12 +277,14 @@ function UsageItem({ limit, label }: { limit: LimitName; label: string }) {
           />
         </span>
       )}
-      <span className="w-20 shrink-0 text-right text-foreground tabular-nums">
+      <span className="min-w-20 shrink-0 text-right text-foreground tabular-nums">
         {view.unlimited
           ? "Unlimited"
           : view.max > 0
             ? `${view.used} / ${view.max}`
-            : "Pro only"}
+            : view.used > 0
+              ? `${view.used} · Pro only`
+              : "Pro only"}
       </span>
     </li>
   )

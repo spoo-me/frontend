@@ -142,11 +142,12 @@ export function planFeatures(plans: PlansResponse | undefined): {
 /** Pro's amount, struck list price and note line for one cadence. */
 export function proPricing(
   plans: PlansResponse | undefined,
-  cadence: Cadence
+  cadence: Cadence,
+  now: number = Date.now()
 ): { amount: number | undefined; struck: number | undefined; note: string } {
   const list = plans?.prices[cadence]
   const founding = plans?.founding ?? null
-  if (foundingIsOpen(founding, Date.now()))
+  if (foundingIsOpen(founding, now))
     return {
       amount: founding[cadence].amount,
       struck: list?.amount,
@@ -161,6 +162,29 @@ export function proPricing(
         ? "cancel anytime"
         : "paid once, never renews",
   }
+}
+
+/** Reactive wrapper over proPricing that flips when the founding window ends. */
+export function useProPricing(
+  plans: PlansResponse | undefined,
+  cadence: Cadence
+) {
+  const [now, setNow] = React.useState(() => Date.now())
+  const endsAt = plans?.founding?.until ?? null
+  React.useEffect(() => {
+    if (!endsAt) return
+    const ms = Date.parse(endsAt) - Date.now()
+    if (!Number.isFinite(ms) || ms <= 0) {
+      setNow(Date.now())
+      return
+    }
+    const id = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.min(ms + 50, 2_147_483_647)
+    )
+    return () => window.clearTimeout(id)
+  }, [endsAt])
+  return proPricing(plans, cadence, now)
 }
 
 /** Mono caps pill in the brand tint; padding offsets the trailing tracking. */

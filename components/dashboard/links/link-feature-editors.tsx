@@ -163,8 +163,38 @@ export function geoRulesProblem(rules: GeoRuleDraft[]): string | null {
 
 export const completeVariants = (variants: VariantDraft[]): AbVariant[] =>
   variants
-    .filter((v) => looksLikeUrl(v.url) && Number(v.weight) > 0)
+    .filter((v) => {
+      const w = Number(v.weight)
+      return looksLikeUrl(v.url) && Number.isInteger(w) && w >= 1 && w <= 100
+    })
     .map((v) => ({ url: normalizeUrl(v.url), weight: Number(v.weight) }))
+
+const AB_VARIANTS_MAX = 50
+
+export function variantsProblem(variants: VariantDraft[]): string | null {
+  let total = 0
+  let count = 0
+  for (let i = 0; i < variants.length; i++) {
+    const v = variants[i]
+    const rawUrl = v.url.trim()
+    const rawWeight = v.weight.trim()
+    if (!rawUrl && !rawWeight) continue
+    if (!rawUrl) continue
+    if (!looksLikeUrl(rawUrl))
+      return `Variant ${i + 1}: enter a valid destination URL.`
+    const bad = urlProblem(rawUrl)
+    if (bad) return `Variant ${i + 1}: ${bad}`
+    const w = Number(rawWeight)
+    if (!rawWeight || !Number.isInteger(w) || w < 1 || w > 100)
+      return `Variant ${i + 1}: weight must be a whole number from 1 to 100.`
+    total += w
+    count += 1
+  }
+  if (count > AB_VARIANTS_MAX)
+    return `At most ${AB_VARIANTS_MAX} variants per link.`
+  if (total > 100) return "Variant weights must add up to 100% or less."
+  return null
+}
 
 export const variantTotal = (variants: VariantDraft[]) =>
   completeVariants(variants).reduce((a, v) => a + v.weight, 0)
@@ -672,6 +702,7 @@ export function VariantsEditor({
                 type="number"
                 min={1}
                 max={100}
+                step={1}
                 value={variant.weight}
                 onChange={(e) =>
                   onChange(

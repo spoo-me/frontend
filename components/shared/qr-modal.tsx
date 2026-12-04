@@ -221,9 +221,16 @@ export function QrExportActions({
     []
   )
 
+  const [canCopy, setCanCopy] = React.useState(false)
+  React.useEffect(() => {
+    setCanCopy(canCopyImage())
+  }, [])
+
   const onDownload = (format: QrExportFormat) => {
     trackUiAction("qr_downloaded", format)
-    void downloadQr(shortUrl, alias, design, format)
+    void downloadQr(shortUrl, alias, design, format).catch(() =>
+      toast.error("Couldn't download the QR code")
+    )
   }
 
   const onCopy = () => {
@@ -244,7 +251,7 @@ export function QrExportActions({
 
   return (
     <div className={cn("flex items-center gap-1.5", className)}>
-      {canCopyImage() &&
+      {canCopy &&
         (iconOnly ? (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -377,13 +384,23 @@ function LogoControl({
       : (design.logo ?? "spoo")
   const current = choices.find((c) => c.key === currentKey) ?? choices[0]
 
+  const mounted = React.useRef(true)
+  React.useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ""
     if (!file) return
     logos
       .add(file)
-      .then((logo) => onChange({ logo: "custom", logoUrl: logo.url }))
+      .then((logo) => {
+        if (mounted.current) onChange({ logo: "custom", logoUrl: logo.url })
+      })
       .catch((err) =>
         toast.error(
           err instanceof Error ? err.message : "Couldn't upload the logo"
@@ -827,12 +844,14 @@ export function QrModal({
   shortUrl,
   alias,
   link,
+  onSaved,
 }: {
   open: boolean
   onOpenChange: (v: boolean) => void
   shortUrl: string
   alias: string
   link?: Pick<UrlListItem, "id" | "qr_style">
+  onSaved?: (saved: UrlListItem) => void
 }) {
   const queryClient = useQueryClient()
   const { feature, base, render, logos } = useQrBase()
@@ -844,24 +863,74 @@ export function QrModal({
   const pendingSave = React.useRef<{ id: string; design: QrDesign } | null>(
     null
   )
+  const saveSeq = React.useRef(0)
+  const openRef = React.useRef(open)
+  const linkIdRef = React.useRef(link?.id ?? null)
+  const onSavedRef = React.useRef(onSaved)
+  openRef.current = open
+  linkIdRef.current = link?.id ?? null
+  onSavedRef.current = onSaved
+
+  const normalizeForSave = React.useCallback(
+    (d: QrDesign): QrDesign => {
+      if (feature !== "enabled") {
+        return { ...d, logo: "spoo", logoUrl: undefined }
+      }
+      if (
+        d.logo === "custom" &&
+        logos.loaded &&
+        (!d.logoUrl || !logos.logos.some((l) => l.url === d.logoUrl))
+      ) {
+        return { ...d, logo: "spoo", logoUrl: undefined }
+      }
+      return d
+    },
+    [feature, logos.loaded, logos.logos]
+  )
 
   const commitSave = React.useCallback(
     (target: { id: string; design: QrDesign }) => {
       pendingSave.current = null
-      setSaveState("saving")
-      updateUrl(target.id, { qr_style: styleFromDesign(target.design) })
-        .then(() => {
+      const seq = ++saveSeq.current
+      if (openRef.current && linkIdRef.current === target.id) {
+        setSaveState("saving")
+      }
+      updateUrl(target.id, {
+        qr_style: styleFromDesign(normalizeForSave(target.design)),
+      })
+        .then((saved) => {
           queryClient.invalidateQueries({ queryKey: ["urls"] })
           queryClient.invalidateQueries({ queryKey: ["url"] })
-          setSaveState("saved")
+          onSavedRef.current?.(saved)
+          if (
+            openRef.current &&
+            linkIdRef.current === target.id &&
+            saveSeq.current === seq
+          ) {
+            setSaveState("saved")
+          }
         })
         .catch(() => {
-          setSaveState("idle")
+          if (
+            openRef.current &&
+            linkIdRef.current === target.id &&
+            saveSeq.current === seq
+          ) {
+            setSaveState("idle")
+          }
           toast.error("Couldn't save the QR style")
         })
     },
-    [queryClient]
+    [normalizeForSave, queryClient]
   )
+
+  const cancelPending = React.useCallback(() => {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current)
+      saveTimer.current = null
+    }
+    pendingSave.current = null
+  }, [])
 
   const flushPending = React.useCallback(() => {
     if (saveTimer.current) {
@@ -872,6 +941,23 @@ export function QrModal({
   }, [commitSave])
 
   React.useEffect(() => () => flushPending(), [flushPending])
+
+  // Flush and reset draft/saveState whenever the dialog closes or switches links.
+  React.useEffect(() => {
+    if (!open) {
+      flushPending()
+      setDraft(null)
+      setSaveState("idle")
+    }
+  }, [open, flushPending])
+
+  React.useEffect(() => {
+    return () => {
+      flushPending()
+      setDraft(null)
+      setSaveState("idle")
+    }
+  }, [link?.id, flushPending])
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
@@ -902,7 +988,12 @@ export function QrModal({
   const edit = useTrackedEdit((patch) => {
     const next = { ...design, ...patch }
     setDraft(next)
-    if (qrScanProblem(next.fgColor, QR_BG_COLOR) === null) scheduleSave(next)
+    if (qrScanProblem(next.fgColor, QR_BG_COLOR) === null) {
+      scheduleSave(next)
+    } else {
+      cancelPending()
+      setSaveState("idle")
+    }
   })
 
   const resetToDefault = () => {

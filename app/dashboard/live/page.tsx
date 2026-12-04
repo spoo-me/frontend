@@ -277,14 +277,18 @@ function WindowMenu({
 function LiveView() {
   const [query, setQuery] = useQueryStates(filterParsers)
   const [view, setView] = useQueryStates(viewParsers)
-  const range = React.useMemo<ClickRange | null>(
-    () => (view.from && view.to ? { from: view.from, to: view.to } : null),
-    [view.from, view.to]
-  )
+  const range = React.useMemo<ClickRange | null>(() => {
+    if (!view.from || !view.to) return null
+    const fromMs = Date.parse(view.from)
+    const toMs = Date.parse(view.to)
+    if (!Number.isFinite(fromMs) || !Number.isFinite(toMs) || fromMs >= toMs)
+      return null
+    return { from: view.from, to: view.to }
+  }, [view.from, view.to])
   const [session, setSession] = React.useState(0)
   /** What each chip shows, captured from the cell that added the filter. */
   const [shown, setShown] = React.useState<
-    Partial<Record<ClickFilterKey, string>>
+    Partial<Record<ClickFilterKey, { value: string; label: string }>>
   >({})
   const columns = useColumns()
 
@@ -303,12 +307,23 @@ function LiveView() {
     if (value === null) return
     setShown((s) => ({
       ...s,
-      [column.filter!.key]: describeFilter(row, column).value,
+      [column.filter!.key]: {
+        value,
+        label: describeFilter(row, column).value,
+      },
     }))
     void setQuery({ [column.filter.key]: value })
   }
-  const removeFilter = (key: ClickFilterKey) => void setQuery({ [key]: null })
+  const removeFilter = (key: ClickFilterKey) => {
+    setShown((s) => {
+      const next = { ...s }
+      delete next[key]
+      return next
+    })
+    void setQuery({ [key]: null })
+  }
   const clearFilters = () => {
+    setShown({})
     void setView({ from: null, to: null })
     void setQuery(
       Object.fromEntries(CLICK_FILTER_KEYS.map((k) => [k, null])) as Record<
@@ -320,10 +335,10 @@ function LiveView() {
 
   return (
     <LiveStream
-      key={`${JSON.stringify(filters)}:${range?.from}:${range?.to}:${session}`}
+      key={`${JSON.stringify(filters)}:${session}`}
       filters={filters}
       window={view.window}
-      onWindow={(w) => void setView({ window: w })}
+      onWindow={(w) => void setView({ window: w, from: null, to: null })}
       range={range}
       onRange={(r) =>
         void setView({ from: r?.from ?? null, to: r?.to ?? null })
@@ -356,7 +371,7 @@ function LiveStream({
   onWindow: (window: TimelineWindow) => void
   range: ClickRange | null
   onRange: (range: ClickRange | null) => void
-  shown: Partial<Record<ClickFilterKey, string>>
+  shown: Partial<Record<ClickFilterKey, { value: string; label: string }>>
   columns: ReturnType<typeof useColumns>
   onFilter: (row: ClickRow, column: LiveColumn) => void
   onRemoveFilter: (key: ClickFilterKey) => void
@@ -376,27 +391,43 @@ function LiveStream({
   const narrowed = active.length > 0 || range !== null
 
   const sentinel = React.useRef<HTMLDivElement>(null)
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = history
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = history
   React.useEffect(() => {
     const el = sentinel.current
-    if (!el || !hasNextPage) return
+    if (!el || !hasNextPage || isFetchNextPageError) return
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !isFetchingNextPage) void fetchNextPage()
+        if (
+          entry.isIntersecting &&
+          !isFetchingNextPage &&
+          !isFetchNextPageError
+        )
+          void fetchNextPage()
       },
       { rootMargin: "400px" }
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage])
 
   const status = STATUS[live.conn]
-  const loading =
-    rows.length === 0 && (history.isPending || live.conn === "connecting")
+  const loading = rows.length === 0 && history.isPending
 
   const chipValue = (k: ClickFilterKey) => {
-    if (shown[k]) return shown[k]
     const v = filters[k] ?? ""
+    if (shown[k] && shown[k].value === v) return shown[k].label
+    if (k === "link" && rows[0]?.short_code) return rows[0].short_code
+    if (k === "trigger") return v === "qr" ? "QR scan" : "Link"
+    if (k === "variant") {
+      if (!v) return "default"
+      const n = Number(v)
+      return Number.isInteger(n) && n >= 0 ? `variant ${n + 1}` : v
+    }
     if (v) return k === "country" ? countryName(v) : v
     return k === "referrer" ? "direct" : k === "domain" ? "spoo.me" : "none"
   }
@@ -440,7 +471,7 @@ function LiveStream({
         <Timeline
           window={win}
           filters={filters}
-          liveRows={live.rows}
+          liveRows={live.rows.filter((r) => live.liveIds.has(r.click_id))}
           selection={range}
           onSelect={onRange}
           status={status}
@@ -543,6 +574,14 @@ function LiveStream({
               loadingRows={isFetchingNextPage ? 3 : 0}
             />
             <div ref={sentinel} />
+            {isFetchNextPageError && (
+              <div className="flex items-center justify-center gap-3 border-border/40 border-t py-4 text-[13px] text-muted-foreground">
+                <span>Couldn&apos;t load older clicks.</span>
+                <Button variant="outline" onClick={() => void fetchNextPage()}>
+                  Try again
+                </Button>
+              </div>
+            )}
             {!hasNextPage && history.isSuccess && (
               <div className="border-border/40 border-t py-4 text-center text-[13px] text-muted-foreground">
                 That&apos;s every click{narrowed ? " that matches" : ""}.

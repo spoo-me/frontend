@@ -18,7 +18,7 @@ import {
   FeatureList,
   PlanPrice,
   planFeatures,
-  proPricing,
+  useProPricing,
   SoonPrice,
 } from "@/components/plan/plan-tiers"
 import { WaitlistForm } from "@/components/plan/waitlist-form"
@@ -44,7 +44,7 @@ export function PricingTiers() {
 
   const data = plans.data
   const saving = yearlySavingPercent(data?.prices)
-  const pro = proPricing(data, cadence)
+  const pro = useProPricing(data, cadence)
   const features = planFeatures(data)
 
   return (

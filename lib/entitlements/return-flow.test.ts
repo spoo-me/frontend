@@ -26,10 +26,12 @@ describe("planIsPaid", () => {
 
 describe("safeReturnPath", () => {
   it("keeps dashboard paths and refuses anything else", () => {
+    expect(safeReturnPath("/dashboard")).toBe("/dashboard")
     expect(safeReturnPath("/dashboard/links")).toBe("/dashboard/links")
     expect(safeReturnPath("/dashboard/links?tab=x#y")).toBe(
       "/dashboard/links?tab=x#y"
     )
+    expect(safeReturnPath("/dashboard-preview")).toBe("/dashboard")
     expect(safeReturnPath("https://evil.example")).toBe("/dashboard")
     expect(safeReturnPath("//evil.example")).toBe("/dashboard")
     expect(safeReturnPath("/\\evil.example")).toBe("/dashboard")

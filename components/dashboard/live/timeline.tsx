@@ -49,6 +49,12 @@ const timeFmt = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit",
   hourCycle: "h23",
 })
+const timeSecFmt = new Intl.DateTimeFormat(undefined, {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+})
 const dayFmt = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
@@ -57,10 +63,16 @@ const dayFmt = new Intl.DateTimeFormat(undefined, {
 export function formatRange(range: ClickRange) {
   const from = new Date(range.from)
   const to = new Date(range.to)
+  const fromMs = from.getTime()
+  const toMs = to.getTime()
+  if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return "selected time"
+  const showSeconds =
+    toMs - fromMs < 60_000 || from.getSeconds() !== 0 || to.getSeconds() !== 0
+  const fmt = showSeconds ? timeSecFmt : timeFmt
   const sameDay = from.toDateString() === to.toDateString()
   return sameDay
-    ? `${dayFmt.format(from)} ${timeFmt.format(from)} to ${timeFmt.format(to)}`
-    : `${dayFmt.format(from)} ${timeFmt.format(from)} to ${dayFmt.format(to)} ${timeFmt.format(to)}`
+    ? `${dayFmt.format(from)} ${fmt.format(from)} to ${fmt.format(to)}`
+    : `${dayFmt.format(from)} ${fmt.format(from)} to ${dayFmt.format(to)} ${fmt.format(to)}`
 }
 
 /**
@@ -88,10 +100,9 @@ export function Timeline({
   const histogram = useQuery({
     queryKey: ["click-histogram", user?.id ?? null, filters, win],
     queryFn: () => {
-      const to = new Date()
-      const from = new Date(to.getTime() - WINDOWS[win])
+      const from = new Date(Date.now() - WINDOWS[win])
       return getClickHistogram({
-        range: { from: from.toISOString(), to: to.toISOString() },
+        range: { from: from.toISOString() },
         filters,
         buckets: BUCKETS,
       })
@@ -104,14 +115,17 @@ export function Timeline({
   const buckets = React.useMemo(() => {
     if (!data) return null
     const step = data.interval_seconds * 1_000
+    if (step <= 0) return data.buckets.map((b) => ({ ...b }))
     const read = new Date(data.to).getTime()
     const out = data.buckets.map((b) => ({ ...b }))
     if (!out.length) return out
     const start = new Date(out[0].t).getTime()
+    const maxIndex = out.length + data.buckets.length
     for (const row of liveRows) {
       const at = new Date(row.clicked_at).getTime()
-      if (at < read) continue
+      if (!Number.isFinite(at) || at < read) continue
       const i = Math.floor((at - start) / step)
+      if (i < 0 || i >= maxIndex) continue
       while (i >= out.length)
         out.push({
           t: new Date(start + out.length * step).toISOString(),
@@ -127,6 +141,11 @@ export function Timeline({
   const step = (data?.interval_seconds ?? 0) * 1_000
   const from = selection ? new Date(selection.from).getTime() : -Infinity
   const to = selection ? new Date(selection.to).getTime() : Infinity
+  const selectionInWindow =
+    !selection ||
+    !buckets?.length ||
+    (to > new Date(buckets[0].t).getTime() &&
+      from < new Date(buckets[buckets.length - 1].t).getTime() + step)
   const total =
     buckets?.reduce((n, b) => {
       const t = new Date(b.t).getTime()
@@ -136,11 +155,17 @@ export function Timeline({
   return (
     <div className="px-5 pt-4 pb-3">
       <div className="flex items-baseline gap-2 text-[13px] text-muted-foreground">
-        <span className="font-medium font-mono text-foreground text-sm tabular-nums">
-          {data ? formatCount(total) : "0"}
-        </span>
-        {total === 1 ? "click" : "clicks"}{" "}
-        {selection ? `from ${formatRange(selection)}` : WINDOW_LABEL[win]}
+        {selection && !selectionInWindow ? (
+          <span>Showing {formatRange(selection)}</span>
+        ) : (
+          <>
+            <span className="font-medium font-mono text-foreground text-sm tabular-nums">
+              {data ? formatCount(total) : "0"}
+            </span>
+            {total === 1 ? "click" : "clicks"}{" "}
+            {selection ? `from ${formatRange(selection)}` : WINDOW_LABEL[win]}
+          </>
+        )}
         {status && (
           <span className="ml-auto flex items-center gap-1.5 self-center font-mono text-xs">
             {status.busy && <Loader2 className="size-3 animate-spin" />}
@@ -148,7 +173,18 @@ export function Timeline({
           </span>
         )}
       </div>
-      {buckets && data ? (
+      {histogram.isError && !data ? (
+        <div className="mt-3 flex h-16 items-center justify-between rounded-md border border-border/50 px-4 text-[13px] text-muted-foreground">
+          <span>Couldn&apos;t load timeline.</span>
+          <button
+            type="button"
+            onClick={() => void histogram.refetch()}
+            className="text-foreground underline-offset-4 hover:underline"
+          >
+            Retry
+          </button>
+        </div>
+      ) : buckets && buckets.length > 0 && data ? (
         <Bars
           buckets={buckets}
           stepMs={data.interval_seconds * 1_000}
@@ -231,10 +267,31 @@ function Bars({
       <div className="relative">
         <div
           ref={ref}
-          role="img"
-          aria-label="Clicks over time. Drag across the bars to pick a window."
-          className="relative flex h-16 cursor-crosshair touch-none select-none items-end gap-px border-border/60 border-b"
+          tabIndex={0}
+          role="application"
+          aria-label="Clicks over time. Drag across bars or use arrow keys and Enter to pick a window."
+          className="relative flex h-16 cursor-crosshair touch-none select-none items-end gap-px border-border/60 border-b focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault()
+              const delta = e.key === "ArrowRight" ? 1 : -1
+              setHover((prev) => {
+                const base = prev ?? (delta > 0 ? 0 : buckets.length - 1)
+                return Math.max(0, Math.min(buckets.length - 1, base + delta))
+              })
+            } else if ((e.key === "Enter" || e.key === " ") && hover !== null) {
+              e.preventDefault()
+              onSelect({
+                from: new Date(start + hover * stepMs).toISOString(),
+                to: new Date(start + (hover + 1) * stepMs).toISOString(),
+              })
+            }
+          }}
+          onBlur={() => {
+            if (!drag) setHover(null)
+          }}
           onPointerDown={(e) => {
+            if (e.button !== 0) return
             e.currentTarget.setPointerCapture(e.pointerId)
             const i = indexAt(e.clientX)
             setDrag({ a: i, b: i })
@@ -245,6 +302,7 @@ function Bars({
             if (drag) setDrag({ ...drag, b: i })
           }}
           onPointerUp={finish}
+          onPointerCancel={() => setDrag(null)}
           onPointerLeave={() => {
             if (!drag) setHover(null)
           }}

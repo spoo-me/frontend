@@ -32,9 +32,11 @@ import { PortalButton } from "@/components/plan/plan-banner"
  */
 export default function UpgradePage() {
   const params = useSearchParams()
-  const from = params.get("from")
+  const rawFrom = params.get("from")
+  const from =
+    rawFrom && /^[a-z][a-z0-9_]{0,63}$/.test(rawFrom) ? rawFrom : null
   const returnTo = safeReturnPath(params.get("return"))
-  const { entitlements } = useEntitlements()
+  const { entitlements, settled } = useEntitlements()
   const plans = useQuery({ queryKey: ["plans"], queryFn: getPlans })
   const [picked, setPicked] = React.useState<Cadence>(
     params.get("cadence") === "monthly" ? "monthly" : "year"
@@ -61,7 +63,7 @@ export default function UpgradePage() {
   }
 
   async function checkout() {
-    if (busy) return
+    if (busy || !settled) return
     setBusy(true)
     trackPlanCtaClicked("pro", cadence)
     try {
@@ -132,7 +134,7 @@ export default function UpgradePage() {
             <div className="flex flex-col gap-3">
               <Button
                 className="w-full"
-                disabled={busy || !plans.data?.prices.year}
+                disabled={busy || !settled || !plans.data?.prices.year}
                 onClick={checkout}
               >
                 {busy && <LoaderCircle className="size-3.5 animate-spin" />}
@@ -152,7 +154,7 @@ export default function UpgradePage() {
           ) : (
             <Button
               className="w-full"
-              disabled={busy || !plans.data?.prices[cadence]}
+              disabled={busy || !settled || !plans.data?.prices[cadence]}
               onClick={checkout}
             >
               {busy && <LoaderCircle className="size-3.5 animate-spin" />}

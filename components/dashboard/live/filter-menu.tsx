@@ -15,6 +15,7 @@ import {
   MapPin,
   Megaphone,
   MonitorSmartphone,
+  QrCode,
   Split,
 } from "lucide-react"
 
@@ -50,6 +51,7 @@ const FIELD_ICON: Partial<Record<LiveColumn["id"], typeof Globe>> = {
   utm_medium: Megaphone,
   utm_campaign: Megaphone,
   variant: Split,
+  trigger: QrCode,
 }
 
 type Facet = { value: string; count: number; row: ClickRow }
@@ -122,9 +124,7 @@ export function FilterMenu({
             }}
           />
           <CommandList>
-            <CommandEmpty>
-              {field ? "No matching values on screen" : "No such column"}
-            </CommandEmpty>
+            {!field && <CommandEmpty>No such column</CommandEmpty>}
             {field && (
               <CommandItem
                 value="__back"
@@ -134,6 +134,11 @@ export function FilterMenu({
                 <ChevronLeft className="size-4" />
                 {field.label}
               </CommandItem>
+            )}
+            {field && shown.length === 0 && (
+              <div className="py-6 text-center text-muted-foreground text-sm">
+                No matching values on screen
+              </div>
             )}
             {field
               ? (shown as Facet[]).map((f) => {

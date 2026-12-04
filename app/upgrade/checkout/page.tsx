@@ -38,13 +38,15 @@ declare global {
   }
 }
 
-// Paddle.js keeps its state on window; Initialize runs once per page load.
+// Paddle.js keeps its state on window; Initialize runs once per page load,
+// forwarding events through a mutable ref so remounts never read stale state.
 let initialized = false
+let onPaddleEvent: ((event: { name: string }) => void) | null = null
 
 export default function UpgradeCheckoutPage() {
   const router = useRouter()
   const params = useSearchParams()
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const email = user?.email
   const transactionId = params.get("_ptxn")
   const returnTo = safeReturnPath(params.get("return"))
@@ -52,6 +54,7 @@ export default function UpgradeCheckoutPage() {
   const [ready, setReady] = React.useState(false)
   const [problem, setProblem] = React.useState<string | null>(null)
   const completed = React.useRef(false)
+  const openedTxn = React.useRef<string | null>(null)
 
   const query = React.useMemo(() => {
     const q = new URLSearchParams({ return: returnTo })
@@ -61,7 +64,23 @@ export default function UpgradeCheckoutPage() {
   const plansHref = `/upgrade?${query}`
 
   React.useEffect(() => {
-    if (!ready) return
+    completed.current = false
+    openedTxn.current = null
+  }, [transactionId])
+
+  React.useEffect(() => {
+    onPaddleEvent = (event) => {
+      if (event.name === "checkout.completed") completed.current = true
+      if (event.name === "checkout.closed" && !completed.current)
+        router.replace(plansHref)
+    }
+    return () => {
+      onPaddleEvent = null
+    }
+  }, [plansHref, router])
+
+  React.useEffect(() => {
+    if (!ready || authLoading) return
     if (!transactionId) {
       setProblem("This checkout link is missing its transaction.")
       return
@@ -75,13 +94,11 @@ export default function UpgradeCheckoutPage() {
       window.Paddle.Environment.set(PADDLE_ENV)
       window.Paddle.Initialize({
         token: PADDLE_CLIENT_TOKEN,
-        eventCallback: (event) => {
-          if (event.name === "checkout.completed") completed.current = true
-          if (event.name === "checkout.closed" && !completed.current)
-            router.replace(plansHref)
-        },
+        eventCallback: (event) => onPaddleEvent?.(event),
       })
     }
+    if (openedTxn.current === transactionId) return
+    openedTxn.current = transactionId
     window.Paddle.Checkout.open({
       transactionId,
       ...(email ? { customer: { email } } : {}),
@@ -90,7 +107,7 @@ export default function UpgradeCheckoutPage() {
         successUrl: `${window.location.origin}/upgrade/return?${query}`,
       },
     })
-  }, [ready, transactionId, query, plansHref, email, router])
+  }, [ready, authLoading, transactionId, query, email])
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">

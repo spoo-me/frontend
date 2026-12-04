@@ -63,10 +63,13 @@ function filterParams(filters: ClickFilters, extra?: Record<string, string>) {
 /** A closed-open window of click time, ISO 8601. */
 export type ClickRange = { from: string; to: string }
 
-function rangeParams(q: URLSearchParams, range?: ClickRange | null) {
+function rangeParams(
+  q: URLSearchParams,
+  range?: { from: string; to?: string } | null
+) {
   if (!range) return q
   q.set("from", range.from)
-  q.set("to", range.to)
+  if (range.to) q.set("to", range.to)
   return q
 }
 
@@ -123,7 +126,7 @@ export type ClickHistogram = {
 }
 
 export function getClickHistogram(input: {
-  range: ClickRange
+  range: { from: string; to?: string }
   filters: ClickFilters
   buckets?: number
 }) {

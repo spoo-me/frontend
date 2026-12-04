@@ -22,7 +22,7 @@ export type InvoiceStatus = "paid" | "refunded" | "pending" | "failed"
 
 export type Invoice = {
   id: string
-  date: string
+  date: string | null
   amount: number
   currency: string
   status: InvoiceStatus

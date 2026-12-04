@@ -150,8 +150,11 @@ export const COMPARISON_LIMITS: LimitName[] = [
 export function formatLimit(key: LimitName, value: number): string {
   if (value === -1) return "Unlimited"
   switch (key) {
-    case "analytics_window_days":
-      return value >= 365 ? `${Math.round(value / 365)} years` : `${value} days`
+    case "analytics_window_days": {
+      if (value < 365) return `${value} days`
+      const years = Math.round(value / 365)
+      return years === 1 ? "1 year" : `${years} years`
+    }
     case "api_rate_multiplier":
       return `${value}x`
     default:

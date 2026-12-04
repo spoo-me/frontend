@@ -376,6 +376,13 @@ export function LinkStep({
           shortUrl={created.short_url}
           alias={created.alias}
           link={created}
+          onSaved={(saved) =>
+            setCreated((prev) =>
+              prev && prev.id === saved.id
+                ? { ...prev, qr_style: saved.qr_style }
+                : prev
+            )
+          }
         />
       )}
     </div>

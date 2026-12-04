@@ -40,8 +40,15 @@ export function Limited({
       ? { kind: "features", features: [feature] }
       : { kind: "limit", limit }
   const { entitlements } = useEntitlements()
+  const plans = useQuery({ queryKey: ["plans"], queryFn: getPlans })
+  const proMax = plans.data?.plans.find((p) => p.name === "pro")?.limits[limit]
+  const raisesLimit =
+    proMax === -1 || (proMax !== undefined && proMax > view.max)
   const gated = (feature !== undefined && locked) || view.atLimit
-  const upsell = gated && entitlements?.plan.name !== "pro"
+  const upsell =
+    gated &&
+    entitlements?.plan.name !== "pro" &&
+    ((feature !== undefined && locked) || raisesLimit)
   return (
     <>
       <Button

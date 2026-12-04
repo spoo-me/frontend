@@ -251,18 +251,9 @@ export function LinkActions({
         </AlertDialog>
       </span>
 
-      {/* Same bubbling hazard as the delete dialog: swallow row clicks and
-          treat overlay clicks as dismiss. */}
-      <span
-        onClick={(e) => {
-          e.stopPropagation()
-          if (
-            (e.target as HTMLElement).closest?.("[data-slot=dialog-overlay]")
-          ) {
-            setQrOpen(false)
-          }
-        }}
-      >
+      {/* Same bubbling hazard as the delete dialog: swallow row clicks;
+          Radix Dialog closes via onOpenChange(false). */}
+      <span onClick={(e) => e.stopPropagation()}>
         <QrModal
           open={qrOpen}
           onOpenChange={setQrOpen}

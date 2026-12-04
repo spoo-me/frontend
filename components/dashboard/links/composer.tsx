@@ -89,6 +89,7 @@ import {
   prefillDraftOf,
   prefillHasData,
   VariantsEditor,
+  variantsProblem,
   variantTotal,
   type GeoRuleDraft,
   type MetaDraft,
@@ -671,6 +672,7 @@ function AbSubDialog({
   }, [open])
 
   const total = variantTotal(draft)
+  const problem = variantsProblem(draft)
   const hasAny = draft.some((v) => v.url.trim() || v.weight.trim())
 
   return (
@@ -695,6 +697,8 @@ function AbSubDialog({
           />
         </Velvet>
 
+        {problem && <p className="text-[13px] text-destructive">{problem}</p>}
+
         <div className="flex items-center justify-between gap-2 pt-1">
           <div>
             {hasAny && (
@@ -709,7 +713,7 @@ function AbSubDialog({
           </div>
           <Button
             type="button"
-            disabled={total > 100}
+            disabled={total > 100 || Boolean(problem)}
             onClick={() => {
               onSave(draft)
               onOpenChange(false)
@@ -1149,9 +1153,11 @@ export function LinkComposer() {
         : null))
     : null
   const variantPayload = completeVariants(variants)
+  const abProblem = variantsProblem(variants)
   const metaPayload = metaCustomized ? metaTagsOf(meta) : undefined
   const metaProblem = metaCustomized ? metaTagsProblem(meta) : null
   const weights = variantTotal(variants)
+  const createdById = React.useRef<Map<string, ShortUrl>>(new Map())
 
   const create = useMutation({
     mutationFn: (input: ShortenInput) => shorten(input),
@@ -1163,7 +1169,10 @@ export function LinkComposer() {
       queryClient.invalidateQueries({ queryKey: ["stats"] })
       setOpen(false)
       reset()
-      notifyLinkCreated(created.short_url, () => setQrFor(created))
+      createdById.current.set(created.id, created)
+      notifyLinkCreated(created.short_url, () =>
+        setQrFor(createdById.current.get(created.id) ?? created)
+      )
     },
     onError: (err) => {
       if (err instanceof SpooApiError && err.field === "alias") {
@@ -1224,6 +1233,7 @@ export function LinkComposer() {
     !urlProblem(longUrl) &&
     !create.isPending &&
     weights <= 100 &&
+    !abProblem &&
     !geoProblem &&
     !scheduleProblem &&
     !metaProblem &&
@@ -1403,7 +1413,7 @@ export function LinkComposer() {
         <DialogContent
           className="gap-6 p-6 sm:max-w-[960px]"
           onKeyDown={(e) => {
-            if (sub !== null) return
+            if (sub !== null || upsellOpen) return
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
               e.preventDefault()
               submit()
@@ -1479,6 +1489,7 @@ export function LinkComposer() {
                       <DropdownMenuItem
                         onSelect={() => {
                           setOpen(false)
+                          reset()
                           router.push(
                             showDomains
                               ? "/dashboard/domains"
@@ -1852,6 +1863,14 @@ export function LinkComposer() {
           shortUrl={qrFor.short_url}
           alias={qrFor.alias}
           link={qrFor}
+          onSaved={(saved) => {
+            setQrFor((prev) => {
+              if (!prev || prev.id !== saved.id) return prev
+              const next = { ...prev, qr_style: saved.qr_style }
+              createdById.current.set(saved.id, next)
+              return next
+            })
+          }}
         />
       )}
     </>

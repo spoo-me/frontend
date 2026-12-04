@@ -70,7 +70,8 @@ import {
 } from "@/components/ui/tooltip"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { QrLogoSettings } from "@/components/dashboard/qr-logo-settings"
-import { useFeature } from "@/hooks/use-entitlements"
+import { PRICING_ENABLED } from "@/lib/flags"
+import { useFeature, usePlan } from "@/hooks/use-entitlements"
 
 const PROVIDER_LABELS: Record<OAuthProviderName, string> = {
   google: "Google",
@@ -767,6 +768,7 @@ function DeleteAccountRow({ user }: { user: AuthUser }) {
 
 export default function SettingsPage() {
   const { user } = useAuth()
+  const plan = usePlan()
   const qrLogos = useFeature("qr_custom_logo")
   if (!user) return null
 
@@ -803,12 +805,14 @@ export default function SettingsPage() {
           </Row>
         </Section>
 
-        <Section
-          title="Billing"
-          description="Your plan, payments and invoices."
-        >
-          <BillingRows />
-        </Section>
+        {PRICING_ENABLED && plan?.name !== "selfhost" && (
+          <Section
+            title="Billing"
+            description="Your plan, payments and invoices."
+          >
+            <BillingRows />
+          </Section>
+        )}
 
         {qrLogos !== "hidden" && (
           <Section

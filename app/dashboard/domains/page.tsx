@@ -9,6 +9,7 @@ import { motion } from "motion/react"
 import { toast } from "sonner"
 
 import { trackDomainAdded } from "@/lib/analytics"
+import { useEntitlements } from "@/hooks/use-entitlements"
 import { useFeatureGuard } from "@/hooks/use-features"
 import { createCustomDomain, listCustomDomains, SpooApiError } from "@/lib/api"
 import { formatWhen } from "@/lib/format"
@@ -35,7 +36,8 @@ export default function DomainsPage() {
   const domainsState = useFeatureGuard("custom_domains", () =>
     router.replace("/dashboard")
   )
-  const domainsEnabled = domainsState === "enabled"
+  const { settled } = useEntitlements()
+  const domainsCanList = domainsState !== "hidden"
   const queryClient = useQueryClient()
   const [addOpen, setAddOpen] = React.useState(false)
   const [fqdn, setFqdn] = React.useState("")
@@ -44,7 +46,7 @@ export default function DomainsPage() {
   const domains = useQuery({
     queryKey: ["domains"],
     queryFn: listCustomDomains,
-    enabled: domainsEnabled,
+    enabled: domainsCanList,
   })
 
   const create = useMutation({
@@ -93,13 +95,13 @@ export default function DomainsPage() {
       />
 
       <Panel className="mt-6">
-        {domainsState === "locked" ? (
-          <LockedView />
-        ) : domainsEnabled && domains.isPending ? (
+        {!settled || (domainsCanList && domains.isPending) ? (
           <div className="space-y-3 p-4">
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
           </div>
+        ) : domainsState === "locked" && items.length === 0 ? (
+          <LockedView />
         ) : !items.length ? (
           <div className="flex flex-col items-center justify-center gap-3 py-10">
             <span className="text-[13px] text-muted-foreground">

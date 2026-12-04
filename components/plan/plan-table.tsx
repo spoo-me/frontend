@@ -22,7 +22,7 @@ import {
   FeatureList,
   PlanPrice,
   planFeatures,
-  proPricing,
+  useProPricing,
   SoonPrice,
 } from "./plan-tiers"
 import { WaitlistForm } from "./waitlist-form"
@@ -71,7 +71,7 @@ export function PlanTable({
   className?: string
 }) {
   const saving = yearlySavingPercent(plans?.prices)
-  const pro = proPricing(plans, cadence)
+  const pro = useProPricing(plans, cadence)
   const features = planFeatures(plans)
   const dir = cadence === "year" ? -1 : 1
   const groups = buildPlanGroups(plans?.plans)

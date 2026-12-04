@@ -69,7 +69,8 @@ export function safeReturnPath(raw: string | null): string {
   } catch {
     return "/dashboard"
   }
-  return u.origin === ORIGIN && u.pathname.startsWith("/dashboard")
+  return u.origin === ORIGIN &&
+    (u.pathname === "/dashboard" || u.pathname.startsWith("/dashboard/"))
     ? `${u.pathname}${u.search}${u.hash}`
     : "/dashboard"
 }

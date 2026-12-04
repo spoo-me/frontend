@@ -10,6 +10,7 @@ import {
   getClicks,
   liveClicksUrl,
 } from "@/lib/api"
+import { refreshSession } from "@/lib/api/client"
 import { useAuth } from "@/components/auth/auth-context"
 
 export type LiveConnection =
@@ -24,6 +25,7 @@ const LIVE_CAP = 500
 const PAGE = 50
 /** History waits this long for the stream to open, so a dead stream never blocks the list. */
 const HISTORY_GRACE_MS = 2_000
+const MAX_CLOSED_RETRIES = 5
 
 /** Merge live rows over history, newest first, one row per click_id. */
 export function mergeClicks(live: ClickRow[], history: ClickRow[]): ClickRow[] {
@@ -34,6 +36,10 @@ export function mergeClicks(live: ClickRow[], history: ClickRow[]): ClickRow[] {
     seen.add(row.click_id)
     out.push(row)
   }
+  out.sort(
+    (a, b) =>
+      new Date(b.clicked_at).getTime() - new Date(a.clicked_at).getTime()
+  )
   return out
 }
 
@@ -80,21 +86,31 @@ export function useLiveClicks({
   const streamUrl = range ? null : liveClicksUrl(filters)
   const ended = React.useEffectEvent((reason: string) => onEnded(reason))
   const refetchHistory = React.useEffectEvent(() => history.refetch())
+  const isPaused = React.useEffectEvent(() => live.paused)
 
   React.useEffect(() => {
-    if (!streamUrl) return
+    if (!streamUrl) {
+      setConn("off")
+      setHistoryReady(true)
+      return
+    }
+    setConn("connecting")
     let es: EventSource | null = null
     let retry: ReturnType<typeof setTimeout> | undefined
     let attempt = 0
+    let openedOnce = false
     let closed = false
     const grace = setTimeout(() => setHistoryReady(true), HISTORY_GRACE_MS)
 
     const connect = () => {
       es = new EventSource(streamUrl)
       es.onopen = () => {
+        const wasReconnect = openedOnce
+        openedOnce = true
         attempt = 0
         setConn("open")
         setHistoryReady(true)
+        if (wasReconnect && !isPaused()) void refetchHistory()
       }
       es.addEventListener("click", (e) => {
         let row: ClickRow
@@ -121,21 +137,45 @@ export function useLiveClicks({
               }
             ).reason ?? reason
         } catch {}
-        closed = true
         es?.close()
+        // Short-lived access tokens expire every 15m; refresh transparently
+        // and reconnect before declaring the stream dead.
+        if (reason === "unauthorized") {
+          setConn("reconnecting")
+          void refreshSession().then((ok) => {
+            if (closed) return
+            if (ok) {
+              connect()
+            } else {
+              closed = true
+              setConn("ended")
+              ended(reason)
+            }
+          })
+          return
+        }
+        closed = true
         setConn("ended")
         ended(reason)
       })
       es.onerror = () => {
         if (closed) return
         setHistoryReady(true)
+        if (es?.readyState !== EventSource.CLOSED) {
+          setConn("reconnecting")
+          return
+        }
+        if (attempt >= MAX_CLOSED_RETRIES) {
+          closed = true
+          es?.close()
+          setConn("ended")
+          ended("unavailable")
+          return
+        }
         setConn("reconnecting")
-        if (es?.readyState !== EventSource.CLOSED) return
-        // A closed stream was refused (expired token, 403, 429): the history
-        // refetch refreshes the session, then the stream retries.
         const delay = Math.min(30_000, 1_000 * 2 ** attempt++)
         retry = setTimeout(async () => {
-          await refetchHistory()
+          if (attempt === 1) await refreshSession()
           if (!closed) connect()
         }, delay)
       }

@@ -6,6 +6,7 @@ export type WebhookDisabledReason =
   | "gone"
   | "consecutive_failures"
   | "secret_unreadable"
+  | "over_limit"
   | "admin"
 export type WebhookDeliveryStatus = "pending" | "success" | "failed"
 

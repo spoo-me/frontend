@@ -82,7 +82,15 @@ export function readQrDesign(): QrDesign {
       markerCenterStyle:
         oneOf(p.markerCenterStyle, MARKER_CENTER_STYLES) ??
         DEFAULT_DESIGN.markerCenterStyle,
-      logo: p.logo === "none" || p.logo === "custom" ? p.logo : "spoo",
+      logo:
+        p.logo === "none"
+          ? "none"
+          : p.logo === "custom" && typeof p.logoUrl === "string" && p.logoUrl
+            ? "custom"
+            : "spoo",
+      ...(p.logo === "custom" && typeof p.logoUrl === "string" && p.logoUrl
+        ? { logoUrl: p.logoUrl }
+        : {}),
     }
   } catch {
     return DEFAULT_DESIGN

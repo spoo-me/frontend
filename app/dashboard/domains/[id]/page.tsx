@@ -20,6 +20,8 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { trackDomainVerified } from "@/lib/analytics"
 import { useFeatureGuard } from "@/hooks/use-features"
+import { useFeature } from "@/hooks/use-entitlements"
+import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import {
   getCustomDomain,
   revokeCustomDomain,
@@ -203,9 +205,12 @@ function Enter({ i, children }: { i: number; children: React.ReactNode }) {
 export default function DomainDetailPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
-  const domainsEnabled =
-    useFeatureGuard("custom_domains", () => router.replace("/dashboard")) ===
-    "enabled"
+  const domainsState = useFeatureGuard("custom_domains", () =>
+    router.replace("/dashboard")
+  )
+  const domainsCanRead = domainsState !== "hidden"
+  const polishState = useFeature("domain_polish")
+  const [polishUpsell, setPolishUpsell] = React.useState(false)
   const queryClient = useQueryClient()
   const [confirmOpen, setConfirmOpen] = React.useState(false)
   const [cascade, setCascade] = React.useState(false)
@@ -213,7 +218,7 @@ export default function DomainDetailPage() {
   const domain = useQuery({
     queryKey: ["domains", params.id],
     queryFn: () => getCustomDomain(params.id),
-    enabled: domainsEnabled,
+    enabled: domainsCanRead,
   })
   const dom = domain.data
 
@@ -290,7 +295,25 @@ export default function DomainDetailPage() {
       toast.error(e instanceof Error ? e.message : "Couldn't revoke"),
   })
 
-  if (domain.isPending) {
+  const hasExistingPolish = Boolean(
+    dom?.root_redirect || dom?.not_found_redirect || dom?.custom_robots_txt
+  )
+  const showRouting =
+    dom?.status === "ACTIVE" && (polishState !== "hidden" || hasExistingPolish)
+  const savingNonNullPolish =
+    (rootRedirect !== null && rootRedirect.trim() !== "") ||
+    (notFound !== null && notFound.trim() !== "") ||
+    (robots !== null && robots.trim() !== "")
+
+  const handleSaveRouting = () => {
+    if (polishState === "locked" && savingNonNullPolish) {
+      setPolishUpsell(true)
+      return
+    }
+    saveRouting.mutate()
+  }
+
+  if (domainsState === "hidden" || domain.isPending) {
     return (
       <div className="mx-auto w-full max-w-4xl">
         <Skeleton className="h-4 w-20" />
@@ -432,7 +455,7 @@ export default function DomainDetailPage() {
       )}
 
       {/* Live: routing config + DNS reference */}
-      {dom.status === "ACTIVE" && (
+      {showRouting && (
         <>
           <Enter i={0}>
             <div className="mt-8">
@@ -451,7 +474,7 @@ export default function DomainDetailPage() {
                   >
                     <Button
                       disabled={saveRouting.isPending}
-                      onClick={() => saveRouting.mutate()}
+                      onClick={handleSaveRouting}
                     >
                       {saveRouting.isPending && (
                         <LoaderCircle
@@ -463,6 +486,11 @@ export default function DomainDetailPage() {
                     </Button>
                   </div>
                 }
+              />
+              <UpsellDialog
+                trigger={{ kind: "features", features: ["domain_polish"] }}
+                open={polishUpsell}
+                onOpenChange={setPolishUpsell}
               />
               <Panel className="mt-2">
                 <div className="space-y-7 p-6">

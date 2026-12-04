@@ -58,9 +58,9 @@ export function billingView(
   data: BillingSummaryData,
   now: Date = new Date()
 ): BillingView {
+  if (plan.status === "lapsed") return { kind: "lapsed", title: "Pro ended" }
   const base = billingSummary(plan)
   if (!base) return { kind: "free" }
-  if (plan.status === "lapsed") return { kind: "lapsed", title: "Pro ended" }
 
   const recurring = plan.kind === "recurring"
   const cancelling =
@@ -91,10 +91,7 @@ export function billingView(
       : null
 
   const refundUntil = data.refund_eligible_until
-  const cancellable =
-    recurring &&
-    !cancelling &&
-    ["active", "past_due"].includes(plan.status ?? "")
+  const cancellable = recurring && !cancelling && plan.status === "active"
 
   return {
     kind: "pro",
@@ -110,7 +107,7 @@ export function billingView(
     cancel: cancellable
       ? { until: untilText ?? "the end of this billing period" }
       : null,
-    resume: recurring && cancelling,
+    resume: recurring && plan.status === "cancel_at_period_end",
     refund: refundUntil !== null && new Date(refundUntil) > now,
   }
 }

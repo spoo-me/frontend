@@ -66,7 +66,7 @@ const PLAN_STATUS: Record<MockPlan, string | null> = {
 }
 
 function isMockPlan(x: string | null): x is MockPlan {
-  return x !== null && x in PLAN_STATUS
+  return x !== null && Object.hasOwn(PLAN_STATUS, x)
 }
 
 function mockUntil(s: MockState) {
@@ -1327,7 +1327,9 @@ async function handle(req: NextRequest, path: string[]) {
           : initial()
       g.__spooMock.plan = plan
       g.__spooMock.proOnboardedAt =
-        params.get("toured") === "1" ? new Date().toISOString() : null
+        plan !== "free" && params.get("toured") === "1"
+          ? new Date().toISOString()
+          : null
       return json({
         success: true,
         plan,
@@ -2757,7 +2759,7 @@ async function handle(req: NextRequest, path: string[]) {
     path[2] === "cancel" &&
     req.method === "POST"
   ) {
-    if (s.plan !== "pro" && s.plan !== "past_due")
+    if (s.plan !== "pro")
       return fail(409, "not_cancellable", "There is nothing to cancel.")
     s.plan = "cancel_at_period_end"
     s.entitlementsVersion += 1
