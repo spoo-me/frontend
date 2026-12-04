@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 export function GoneBody() {
   return (
     <div className="max-w-xl">
-      <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+      <h1 className="font-medium text-3xl text-foreground tracking-tight">
         This link has ended.
       </h1>
       <p className="mt-3 text-muted-foreground text-sm">
@@ -32,7 +32,7 @@ export function GoneBody() {
 export function BlockedBody() {
   return (
     <div className="max-w-xl">
-      <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+      <h1 className="font-medium text-3xl text-foreground tracking-tight">
         spoo.me blocked this link.
       </h1>
       <p className="mt-3 text-muted-foreground text-sm">
@@ -79,7 +79,7 @@ export function BlockedBody() {
 export function RateLimitBody() {
   return (
     <div className="max-w-xl">
-      <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+      <h1 className="font-medium text-3xl text-foreground tracking-tight">
         Slow down.
       </h1>
       <p className="mt-3 text-muted-foreground text-sm">
@@ -94,7 +94,7 @@ export function ServerErrorBody({ status }: { status: string }) {
   const upstream = status === "502" || status === "503"
   return (
     <div className="max-w-xl">
-      <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+      <h1 className="font-medium text-3xl text-foreground tracking-tight">
         {upstream
           ? "We're having trouble reaching the service."
           : "Something broke. It wasn't you."}
@@ -104,7 +104,7 @@ export function ServerErrorBody({ status }: { status: string }) {
           ? "spoo.me is up, but this request didn't make it through. It usually passes in moments."
           : "An error on our side stopped this page. We log every one of these; try again in a minute."}
       </p>
-      <p className="mt-8 font-mono text-[11px] text-muted-foreground/70">
+      <p className="mt-8 text-[13px] text-muted-foreground/70">
         live status at{" "}
         <a
           href="https://status.spoo.me"

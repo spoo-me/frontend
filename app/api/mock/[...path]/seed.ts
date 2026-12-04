@@ -592,12 +592,19 @@ const OSES: Array<[string, number]> = [
   ["Linux", 11],
 ]
 
+// How the click arrived; QR share is the story the widgets need to tell.
+const TRIGGERS: Array<[string, number]> = [
+  ["link", 86],
+  ["qr", 14],
+]
+
 export const DIMENSIONS = {
   referrer: REFERRERS,
   country: COUNTRIES,
   city: CITIES,
   browser: BROWSERS,
   os: OSES,
+  trigger: TRIGGERS,
 } as const
 
 export type StatsDimension =

@@ -62,21 +62,20 @@
     --shadow-soft:
       0 1px 2px rgb(0 0 0 / 0.06),
       0 3px 6px -3px rgb(0 0 0 / 0.08);
-    /* Card-tier shadow — tight definition + large diffused lift, fuses with hairlines */
-    --shadow-card:
-      0 1px 2px rgb(0 0 0 / 0.03),
-      0 8px 16px -4px rgb(0 0 0 / 0.04),
-      0 24px 48px -12px rgb(0 0 0 / 0.07);
-    /* Float tiers — demo artifacts hovering over marketing canvases; a touch
-       more lift than card, still hairline-fused */
+    /* Card and float tiers: a tight edge only; borders and background tiers carry depth */
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05);
     --shadow-float:
       0 1px 2px rgb(0 0 0 / 0.05),
-      0 8px 20px -6px rgb(0 0 0 / 0.1);
-    --shadow-float-sm:
-      0 1px 2px rgb(0 0 0 / 0.04),
-      0 4px 10px -4px rgb(0 0 0 / 0.08);
+      0 2px 6px -2px rgb(0 0 0 / 0.06);
+    --shadow-float-sm: 0 1px 2px rgb(0 0 0 / 0.05);
     --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
     --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  @keyframes row-fresh {
+    0%,
+    35% {
+      background-color: color-mix(in oklch, var(--live) 14%, var(--card));
+    }
+  }
   @keyframes shimmer-slide {
   to {
     transform: translate(calc(100cqw - 100%), 0);
@@ -134,7 +133,7 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: oklch(0.5 0 0);
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -192,7 +191,7 @@
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
+    --muted-foreground: oklch(0.74 0 0);
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
@@ -238,6 +237,11 @@
   * {
     @apply border-border outline-ring/50;
     }
+  /* Tailwind 4 dropped the pointer from buttons; links kept it. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
   body {
     @apply bg-background text-foreground;
     /* Clip (not hide) horizontal overflow: full-bleed w-screen rules can
@@ -256,13 +260,11 @@
   animation-timing-function: ease-out;
 }
 
-/* Micro-label — the one way small caps labels are set, everywhere */
+/* Small label: sentence-case sans, the one way section and column labels are set */
 @utility label-mono {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 /* Dot grid — single systematized size; callers control opacity + mask.
@@ -517,3 +519,4 @@
     transform: translateY(5px);
   }
 }
+

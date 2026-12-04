@@ -267,7 +267,7 @@ export function ReportForm({ initialCode }: { initialCode?: string }) {
         <button
           type="button"
           onClick={() => switchMode(mode === "single" ? "bulk" : "single")}
-          className="mt-1.5 shrink-0 font-mono text-[11px] text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+          className="mt-1.5 shrink-0 text-[13px] text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
         >
           {mode === "single" ? "switch to bulk" : "switch to single"}
         </button>
@@ -327,7 +327,7 @@ export function ReportForm({ initialCode }: { initialCode?: string }) {
                 empty bulk head keeps single mode's exact rhythm. */}
             {parsed.length > 0 && (
               <>
-                <p className="-mt-2 font-mono text-[11px] text-muted-foreground/70 tabular-nums">
+                <p className="-mt-2 text-[13px] text-muted-foreground/70 tabular-nums">
                   {ready.length} to report
                   {duplicates > 0 &&
                     ` · ${duplicates} duplicate${duplicates === 1 ? "" : "s"}`}

@@ -56,18 +56,11 @@ export default function AppsPage() {
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption="Ecosystem">
+          <Section>
             <div className="px-5 pt-28 pb-20 sm:px-9">
               <SectionHeading
                 level={1}
-                title={
-                  <>
-                    One link platform.{" "}
-                    <span className="font-normal font-serif text-muted-foreground italic">
-                      Every surface.
-                    </span>
-                  </>
-                }
+                title="One link platform, every surface"
                 description="Pick the surface where you actually work. Every client talks to the same API."
               />
 
@@ -136,7 +129,7 @@ function AppCard({ app }: { app: ConnectedApp }) {
           {app.status !== "live" && (
             <span
               className={cn(
-                "rounded-full px-1.5 py-0.5 font-medium text-[9px] uppercase tracking-wider",
+                "rounded-full px-1.5 py-0.5 font-medium text-xs capitalize",
                 app.status === "beta"
                   ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                   : "bg-muted text-muted-foreground"

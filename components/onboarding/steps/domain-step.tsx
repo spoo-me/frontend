@@ -204,11 +204,8 @@ export function DomainStep({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex w-full flex-col items-center text-center">
-      <h1 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
-        Make the link{" "}
-        <span className="font-normal font-serif text-muted-foreground italic">
-          yours
-        </span>
+      <h1 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
+        Make the link yours
       </h1>
       <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">
         Branded short links earn more clicks. Connect your domain now, or stay

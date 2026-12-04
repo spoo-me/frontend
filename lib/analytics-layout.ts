@@ -25,6 +25,7 @@ export type StatMetric =
   | "unique_clicks"
   | "unique_rate"
   | "clicks_per_visitor"
+  | "qr_scans"
 export type SeriesMetric = "total" | "unique" | "both"
 /** Stat tile faces: plain number, rolling odometer digits, or (percentage
     metrics only) a quiet gauge arc. Absent = number. */
@@ -57,6 +58,7 @@ export const BREAKDOWN_DIMENSIONS = [
   "city",
   "browser",
   "os",
+  "trigger",
 ] as const
 export type BreakdownDimension = (typeof BREAKDOWN_DIMENSIONS)[number]
 
@@ -89,6 +91,7 @@ export const SCOPE_DIMENSIONS = [
   "os",
   "city",
   "tag_id",
+  "trigger",
 ] as const
 export type ScopeDimension = (typeof SCOPE_DIMENSIONS)[number]
 
@@ -335,6 +338,7 @@ const STAT_METRICS: readonly StatMetric[] = [
   "unique_clicks",
   "unique_rate",
   "clicks_per_visitor",
+  "qr_scans",
 ]
 const TIMESERIES_VIZ: readonly TimeseriesViz[] = [
   "area",

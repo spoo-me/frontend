@@ -71,20 +71,11 @@ export function NotFoundBody({ from }: { from?: string }) {
             </h1>
             <p className="mt-3 text-lg text-muted-foreground">
               {claimed ? (
-                <>
-                  exists.{" "}
-                  <span className="font-normal font-serif text-foreground italic">
-                    since just now.
-                  </span>
-                </>
+                <>exists. Since just now.</>
               ) : (
                 <>
                   doesn&apos;t exist.{" "}
-                  {available && (
-                    <span className="font-normal font-serif text-foreground italic">
-                      yet.
-                    </span>
-                  )}
+                  {available && <span className="text-foreground">Yet.</span>}
                 </>
               )}
             </p>
@@ -108,7 +99,7 @@ export function NotFoundBody({ from }: { from?: string }) {
           </>
         ) : (
           <>
-            <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+            <h1 className="font-medium text-3xl text-foreground tracking-tight">
               This page doesn&apos;t exist.
             </h1>
             <div className="mt-6 min-h-32">

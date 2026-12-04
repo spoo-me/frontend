@@ -77,7 +77,7 @@ export function VariantBreakdown({
   const max = Math.max(...slots.map((s) => s.clicks), 1)
   return (
     <div className="space-y-1">
-      <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-1.5 font-mono text-[10px] text-muted-foreground/70 uppercase tracking-[0.12em]">
+      <div className="flex items-center gap-2.5 px-2.5 pt-1 pb-1.5 text-[13px] text-muted-foreground/70">
         <span className="flex-1">destination</span>
         <span className="w-12 text-right">split</span>
         <span className="w-14 text-right">clicks</span>
@@ -116,7 +116,7 @@ export function VariantBreakdown({
               {slot.url ? displayUrl(slot.url) : "removed variant"}
             </span>
             {slot.key === "(default)" && (
-              <span className="shrink-0 font-mono text-[11px] text-muted-foreground/70">
+              <span className="shrink-0 text-[13px] text-muted-foreground/70">
                 default
               </span>
             )}

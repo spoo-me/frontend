@@ -35,7 +35,7 @@ export function CTA() {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="relative mx-auto max-w-2xl"
       >
-        <h2 className="text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-5xl">
+        <h2 className="text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
           From one link{" "}
           <span className="font-normal font-serif text-muted-foreground italic">
             to a hundred million.

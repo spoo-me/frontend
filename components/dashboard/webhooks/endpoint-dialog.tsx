@@ -129,6 +129,9 @@ export function EndpointDialog({
     },
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ["webhooks"] })
+      if (mode === "create") {
+        queryClient.invalidateQueries({ queryKey: ["entitlements"] })
+      }
       onOpenChange(false)
       if (mode === "create") {
         // Straight to the endpoint page; the secret is one reveal away

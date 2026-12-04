@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { contrastRatio, darkenUntilScannable, qrScanProblem } from "./contrast"
 import {
   DEFAULT_DESIGN,
+  effectiveQrDesign,
   FG_PRESETS,
   QR_BG_COLOR,
   getQrRenderProps,
@@ -28,10 +29,25 @@ describe("getQrRenderProps", () => {
     margin: 4,
   })
 
-  it("encodes the tracked value at error level H with the mark excavated", () => {
+  it("encodes the tracked value at error level Q with the mark excavated", () => {
     expect(props.value).toBe("https://spoo.me/abc?qr=1")
-    expect(props.level).toBe("H")
+    expect(props.level).toBe("Q")
     expect(props.imageSettings?.excavate).toBe(true)
+  })
+
+  it("drops the mark only when the design hides it and the plan allows", () => {
+    const hidden = { ...DEFAULT_DESIGN, logo: "none" as const }
+    const size = { size: 1024, margin: 4 }
+    expect(
+      getQrRenderProps("https://spoo.me/abc", hidden, size).imageSettings
+    ).toBeUndefined()
+    expect(
+      getQrRenderProps(
+        "https://spoo.me/abc",
+        effectiveQrDesign(hidden, false),
+        size
+      ).imageSettings
+    ).toBeDefined()
   })
 
   it("keeps the mark within the error-correction budget", () => {

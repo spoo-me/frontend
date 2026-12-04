@@ -79,7 +79,7 @@ export default async function AppDetailPage({
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption={app.category}>
+          <Section>
             <div className="px-5 pt-14 pb-20 sm:px-9">
               <Link
                 href="/apps"
@@ -103,7 +103,7 @@ export default async function AppDetailPage({
                 </span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2.5">
-                    <h1 className="font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+                    <h1 className="font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
                       {app.name}
                     </h1>
                     {app.status !== "live" && (

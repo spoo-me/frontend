@@ -126,7 +126,7 @@ export function VerifyPanel({
 
   return (
     <div className="flex flex-col items-center text-center">
-      <h1 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+      <h1 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
         Verify your email
       </h1>
       <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">

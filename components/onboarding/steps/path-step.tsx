@@ -249,7 +249,7 @@ export function PathStep({
 
   return (
     <div className="flex w-full flex-col items-center text-center">
-      <h1 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+      <h1 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
         How will you use spoo.me?
       </h1>
       <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">

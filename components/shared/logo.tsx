@@ -36,7 +36,7 @@ function Wordmark({ className }: { className?: string }) {
         alt=""
         width={400}
         height={120}
-        className="block h-7 w-auto object-contain dark:hidden"
+        className="block h-full w-auto object-contain dark:hidden"
         priority
       />
       <Image
@@ -44,7 +44,7 @@ function Wordmark({ className }: { className?: string }) {
         alt=""
         width={400}
         height={120}
-        className="hidden h-7 w-auto object-contain dark:block"
+        className="hidden h-full w-auto object-contain dark:block"
         priority
       />
     </span>

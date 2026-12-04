@@ -112,7 +112,7 @@ export function handlePublicStats(
 
   const groupBy: StatsDimension[] =
     generation === "v2"
-      ? ["time", "browser", "os", "country", "city", "referrer"]
+      ? ["time", "browser", "os", "country", "city", "referrer", "trigger"]
       : ["time", "browser", "os", "country", "referrer"]
 
   const stats = generateStats(

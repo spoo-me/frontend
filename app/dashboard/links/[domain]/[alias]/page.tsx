@@ -19,6 +19,7 @@ import { useFeature } from "@/hooks/use-features"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel, SectionHeader } from "@/components/dashboard/section"
 import { StatusPill } from "@/components/dashboard/status-pill"
+import { ScheduledState } from "@/components/dashboard/links/scheduled-state"
 import { CopyButton } from "@/components/dashboard/copy-button"
 import { KpiCard } from "@/components/dashboard/kpi"
 import {
@@ -82,7 +83,7 @@ export default function LinkDetailPage() {
       getLinkStats(link!.id, {
         startDate: range.start,
         endDate: range.end,
-        groupBy: ["time", "referrer", "country", "variant"],
+        groupBy: ["time", "referrer", "country", "variant", "trigger"],
       }),
     enabled: !!link,
   })
@@ -106,8 +107,8 @@ export default function LinkDetailPage() {
   if (!url.isPending && !link) {
     return (
       <div className="mx-auto w-full max-w-5xl">
-        <div className="pattern-dots flex h-64 flex-col items-center justify-center gap-3 rounded-xl">
-          <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+        <div className="flex flex-col items-center justify-center gap-3 py-10">
+          <span className="text-[13px] text-muted-foreground">
             no link at {domain}/{alias}
           </span>
           <Link
@@ -148,7 +149,11 @@ export default function LinkDetailPage() {
                   value={shortUrlOf(link)}
                   trackAs="copy_short_link"
                 />
-                <StatusPill status={link.status} />
+                {link.status === "SCHEDULED" && link.starts_at != null ? (
+                  <ScheduledState startsAt={link.starts_at} />
+                ) : (
+                  <StatusPill status={link.status} />
+                )}
               </div>
               <a
                 href={link.long_url ?? "#"}
@@ -175,7 +180,7 @@ export default function LinkDetailPage() {
       </div>
 
       {/* KPI strip */}
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <KpiCard
           label="Total clicks"
           value={s ? formatCount(s.summary.total_clicks) : "–"}
@@ -183,6 +188,17 @@ export default function LinkDetailPage() {
         <KpiCard
           label="Unique visitors"
           value={s ? formatCount(s.summary.unique_clicks) : "–"}
+        />
+        <KpiCard
+          label="QR scans"
+          value={
+            s
+              ? formatCount(
+                  dimensionRowsOf(s, "trigger").find((r) => r.value === "qr")
+                    ?.clicks ?? 0
+                )
+              : "–"
+          }
         />
         <KpiCard
           label="Unique rate"
@@ -285,24 +301,24 @@ export default function LinkDetailPage() {
       {/* Settings — the same form the sheet renders */}
       <div className="mt-8 pb-8">
         <SectionHeader icon={Settings2} title="Settings" />
-        <Panel className="mt-2 p-5">
+        <div className="mt-2">
           {link ? (
             <LinkSettingsForm
+              key={link.id}
               link={link}
               domains={domainOptions}
               layout="wide"
-              // The route IS the link's address, so a rename strands this
-              // page on a 404 and leaves the settings panel on a skeleton.
-              // replace(), not push(), so Back doesn't return to a dead URL.
               onSaved={(next) => {
                 const path = linkDetailPath(next)
                 if (path !== window.location.pathname) router.replace(path)
               }}
             />
           ) : (
-            <Skeleton className="h-64 w-full" />
+            <Panel className="p-5">
+              <Skeleton className="h-64 w-full" />
+            </Panel>
           )}
-        </Panel>
+        </div>
       </div>
     </div>
   )

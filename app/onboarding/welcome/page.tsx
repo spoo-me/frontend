@@ -39,11 +39,11 @@ export default function WelcomePage() {
         <Logo
           withText={false}
           href={null}
-          className="relative size-20 drop-shadow-[0_8px_30px_rgba(139,92,246,0.35)] [&_img]:size-20"
+          className="relative size-20 drop-shadow-card [&_img]:size-20"
         />
       </motion.div>
 
-      <h1 className="mt-10 text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+      <h1 className="mt-10 text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
         Welcome to spoo.me
       </h1>
       <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">

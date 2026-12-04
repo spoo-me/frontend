@@ -345,7 +345,7 @@ function MenuBox({
         className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-foreground/30 to-transparent"
       />
       {label && (
-        <div className="mb-2 px-1.5 pt-1 font-medium font-mono text-[10px] text-muted-foreground/60 uppercase tracking-[0.2em]">
+        <div className="mb-2 px-1.5 pt-1 font-medium text-[13px] text-muted-foreground/60">
           {label}
         </div>
       )}

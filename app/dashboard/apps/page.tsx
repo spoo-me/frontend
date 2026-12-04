@@ -54,6 +54,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { PageHeader } from "@/components/dashboard/page-header"
 
 /** Grants → catalogue entries, so connected rows share the brand tiles and
  *  already-connected apps drop out of the catalogue below. */
@@ -118,9 +119,7 @@ function CatalogueCard({
       onClick={() => onOpen(app)}
       className={cn(
         "group flex items-start gap-3 rounded-xl border p-4 text-left transition-colors duration-150",
-        soon
-          ? "border-border/60 border-dashed bg-transparent hover:bg-accent/20"
-          : "border-border/60 bg-card hover:bg-accent/30"
+        "border-border/60 bg-card hover:bg-accent/30"
       )}
     >
       <AppIconTile
@@ -128,35 +127,27 @@ function CatalogueCard({
         className={cn(soon && "opacity-55 saturate-[0.6]")}
       />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span
-            className={cn(
-              "font-medium text-sm",
-              soon ? "text-muted-foreground" : "text-foreground"
-            )}
-          >
-            {app.name}
-          </span>
-          <span className="rounded-md border border-border/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-            {app.category}
-          </span>
+        <span
+          className={cn(
+            "block font-medium text-sm",
+            soon ? "text-muted-foreground" : "text-foreground"
+          )}
+        >
+          {app.name}
         </span>
-        <span className="mt-0.5 line-clamp-2 block text-muted-foreground text-xs">
+        <span className="mt-0.5 line-clamp-2 block text-[13px] text-muted-foreground">
           {app.tagline}
         </span>
       </span>
       {soon && (
-        <span className="label-mono shrink-0 text-[10px] text-muted-foreground/50">
-          soon
-        </span>
+        <span className="shrink-0 text-[13px] text-muted-foreground">Soon</span>
       )}
     </motion.button>
   )
 }
 
-/** Quiet mono scope chip — same recipe as the catalogue category tag. */
 const scopeChipClass =
-  "rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+  "rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-muted-foreground text-xs"
 
 function ScopeChip({
   label,
@@ -294,13 +285,10 @@ export default function AppsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-8">
-      <span className="label-mono text-muted-foreground/60">Apps</span>
-      <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
-        Connected apps
-      </h1>
-      <p className="mt-1 text-muted-foreground text-sm">
-        Devices and integrations with access to your account.
-      </p>
+      <PageHeader
+        title="Apps"
+        description="Devices and integrations with access to your account."
+      />
 
       <Panel className="mt-6">
         {grants.isPending ? (
@@ -309,9 +297,9 @@ export default function AppsPage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : !items.length ? (
-          <div className="pattern-dots m-4 flex h-40 items-center justify-center rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
-              Nothing connected yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              Nothing connected yet.
             </span>
           </div>
         ) : (
@@ -369,19 +357,14 @@ export default function AppsPage() {
         open={detail !== null}
         onOpenChange={(v) => !v && setDetail(null)}
       >
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="gap-6 sm:max-w-2xl">
           {detail && (
             <>
               <DialogHeader>
                 <div className="flex items-center gap-3">
                   <AppIconTile app={detail} className="size-11 rounded-xl" />
                   <div className="min-w-0">
-                    <DialogTitle className="flex items-center gap-2">
-                      {detail.name}
-                      <span className="rounded-md border border-border/60 px-1.5 py-0.5 font-mono font-normal text-[10px] text-muted-foreground">
-                        {detail.category}
-                      </span>
-                    </DialogTitle>
+                    <DialogTitle>{detail.name}</DialogTitle>
                     <DialogDescription className="mt-0.5 truncate">
                       {detail.tagline}
                     </DialogDescription>
@@ -404,28 +387,28 @@ export default function AppsPage() {
                         src={src}
                         alt={`${detail.name} screenshot`}
                         loading="lazy"
-                        className="h-36 w-auto"
+                        className="h-44 w-auto"
                       />
                     </button>
                   ))}
                 </div>
               )}
 
-              <p className="text-muted-foreground text-sm">
+              <p className="text-muted-foreground text-sm leading-relaxed">
                 {detail.description}
               </p>
 
               <div className="space-y-3">
-                <span className="label-mono block text-muted-foreground/60">
+                <h3 className="font-medium text-foreground text-sm">
                   Features
-                </span>
-                <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+                </h3>
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
                   {detail.features.map((f) => (
                     <li
                       key={f}
-                      className="flex items-start gap-2 text-foreground text-xs"
+                      className="flex items-start gap-2 text-[13px] text-muted-foreground"
                     >
-                      <Check className="mt-0.5 size-3 shrink-0 text-live" />
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-foreground" />
                       {f}
                     </li>
                   ))}
@@ -434,9 +417,7 @@ export default function AppsPage() {
 
               {detail.install && detail.install.length > 0 && (
                 <div className="min-w-0 space-y-3">
-                  <span className="label-mono block text-muted-foreground/60">
-                    Setup
-                  </span>
+                  <h3 className="font-medium text-foreground text-sm">Setup</h3>
                   <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60">
                     {detail.install.map((step) => {
                       const copyable =
@@ -446,21 +427,27 @@ export default function AppsPage() {
                       return (
                         <div
                           key={step.label}
-                          className="flex items-center gap-3 px-3 py-2"
+                          className="flex min-h-12 items-center gap-3 px-4 py-2.5"
                         >
-                          <span className="w-36 shrink-0 text-muted-foreground text-xs">
+                          <span className="w-40 shrink-0 text-muted-foreground text-sm">
                             {step.label}
                           </span>
-                          <code className="min-w-0 flex-1 truncate font-mono text-foreground text-xs">
-                            {step.command}
-                          </code>
+                          {copyable ? (
+                            <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-foreground">
+                              {step.command}
+                            </code>
+                          ) : (
+                            <span className="min-w-0 flex-1 truncate text-foreground text-sm">
+                              {step.command}
+                            </span>
+                          )}
                           {copyable && <CopyButton value={step.command} />}
                         </div>
                       )
                     })}
                   </div>
                   {detail.installNotes && detail.installNotes.length > 0 && (
-                    <ol className="list-decimal space-y-1 pl-4 text-muted-foreground text-xs leading-relaxed">
+                    <ol className="list-decimal space-y-1.5 pl-4 text-[13px] text-muted-foreground leading-relaxed">
                       {detail.installNotes.map((note) => (
                         <li key={note}>{note}</li>
                       ))}

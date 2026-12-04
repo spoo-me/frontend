@@ -29,7 +29,8 @@ import {
   type AuthUser,
   type OAuthProviderName,
 } from "@/lib/api"
-import { PRICING_ENABLED } from "@/lib/flags"
+import { BillingRows } from "@/components/plan/plan-row"
+import { Row } from "@/components/dashboard/settings-row"
 import { cn } from "@/lib/utils"
 import { formatDate } from "@/lib/format"
 import { SESSION_KEY, useAuth } from "@/components/auth/auth-context"
@@ -67,6 +68,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { PageHeader } from "@/components/dashboard/page-header"
+import { QrLogoSettings } from "@/components/dashboard/qr-logo-settings"
+import { PRICING_ENABLED } from "@/lib/flags"
+import { useFeature, usePlan } from "@/hooks/use-entitlements"
 
 const PROVIDER_LABELS: Record<OAuthProviderName, string> = {
   google: "Google",
@@ -75,32 +80,6 @@ const PROVIDER_LABELS: Record<OAuthProviderName, string> = {
 }
 
 const PICTURES_KEY = ["profile-pictures"] as const
-
-function Row({
-  label,
-  description,
-  children,
-}: {
-  label: React.ReactNode
-  description?: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2.5 font-medium text-foreground text-sm">
-          {label}
-        </div>
-        {description && (
-          <div className="mt-1 truncate text-[13px] text-muted-foreground">
-            {description}
-          </div>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-3">{children}</div>
-    </div>
-  )
-}
 
 /**
  * Settings grammar: the section's name and one dry sentence sit in a left
@@ -211,9 +190,7 @@ function NameRow({ user }: { user: AuthUser }) {
 
   return (
     <span className="flex items-center gap-2.5">
-      {error && (
-        <span className="font-mono text-[11px] text-destructive">{error}</span>
-      )}
+      {error && <span className="text-[13px] text-destructive">{error}</span>}
       <input
         autoFocus
         value={draft}
@@ -232,7 +209,7 @@ function NameRow({ user }: { user: AuthUser }) {
         disabled={save.isPending}
         placeholder="Your name"
         aria-label="Display name"
-        className="h-9 w-52 rounded-lg border border-border/60 bg-transparent px-2.5 text-foreground text-sm outline-none focus:border-ring disabled:opacity-50"
+        className="h-10 w-52 rounded-lg border border-border/60 bg-transparent px-2.5 text-foreground text-sm outline-none focus:border-ring disabled:opacity-50"
       />
     </span>
   )
@@ -421,7 +398,7 @@ function AvatarRow({ user }: { user: AuthUser }) {
         </div>
         <p
           className={cn(
-            "mt-3 font-mono text-[10px]",
+            "mt-3 text-xs",
             uploadError ? "text-destructive" : "text-muted-foreground/70"
           )}
         >
@@ -765,9 +742,7 @@ function DeleteAccountRow({ user }: { user: AuthUser }) {
                   aria-invalid={!!error || undefined}
                 />
                 {error && (
-                  <span className="font-mono text-[11px] text-destructive">
-                    {error}
-                  </span>
+                  <span className="text-[13px] text-destructive">{error}</span>
                 )}
               </div>
               <AlertDialogFooter>
@@ -793,14 +768,13 @@ function DeleteAccountRow({ user }: { user: AuthUser }) {
 
 export default function SettingsPage() {
   const { user } = useAuth()
+  const plan = usePlan()
+  const qrLogos = useFeature("qr_custom_logo")
   if (!user) return null
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-12">
-      <span className="label-mono text-muted-foreground/60">Settings</span>
-      <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
-        Account
-      </h1>
+      <PageHeader title="Settings" />
 
       <div className="mt-10 divide-y divide-border/50">
         <Section title="Profile" description="How your account appears.">
@@ -829,14 +803,25 @@ export default function SettingsPage() {
               </Tooltip>
             )}
           </Row>
-          {PRICING_ENABLED && (
-            <Row label="Plan" description="What this account is on.">
-              <span className="font-mono text-[11px] text-muted-foreground uppercase">
-                {user.plan ?? "free"}
-              </span>
-            </Row>
-          )}
         </Section>
+
+        {PRICING_ENABLED && plan?.name !== "selfhost" && (
+          <Section
+            title="Billing"
+            description="Your plan, payments and invoices."
+          >
+            <BillingRows />
+          </Section>
+        )}
+
+        {qrLogos !== "hidden" && (
+          <Section
+            title="QR logos"
+            description="Logos you can put in the middle of your links' QR codes."
+          >
+            <QrLogoSettings />
+          </Section>
+        )}
 
         <Section title="Preferences" description="Defaults for this browser.">
           <Row label="Theme" description="System follows your OS setting.">

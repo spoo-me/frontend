@@ -323,7 +323,7 @@ export function QrGenerator() {
                       </div>
                       {scanProblem && (
                         <div className="mt-2.5 flex items-center justify-between gap-3">
-                          <p className="font-mono text-[11px] text-destructive">
+                          <p className="text-[13px] text-destructive">
                             {scanProblem === "inverted"
                               ? "too light; scanners want dark on light"
                               : "under 4:1 contrast; may not scan"}

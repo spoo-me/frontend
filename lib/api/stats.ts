@@ -13,6 +13,8 @@ export type StatsDimension =
   | "tag_id"
   /** A/B variant index as a string ("0", "1", ...); "(default)" is long_url. */
   | "variant"
+  /** How the click arrived: "link" or "qr" (a scan of the link's QR code). */
+  | "trigger"
   /** v1 legacy only: known-bot hits on the public stats payload. */
   | "bots"
 

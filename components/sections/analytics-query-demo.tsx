@@ -266,7 +266,7 @@ export function AnalyticsQueryDemo() {
       <div className="grid gap-px bg-border lg:grid-cols-[1fr_1.5fr]">
         {/* Copy cell */}
         <div className="flex min-w-0 flex-col justify-center bg-background px-7 py-12 sm:p-12">
-          <h3 className="text-balance font-semibold text-2xl text-foreground tracking-tight sm:text-3xl">
+          <h3 className="text-balance font-medium text-2xl text-foreground tracking-tight sm:text-3xl">
             Ask for the exact slice.
           </h3>
           <p className="mt-3 max-w-md text-balance text-base text-muted-foreground">

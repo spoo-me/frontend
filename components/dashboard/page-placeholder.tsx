@@ -18,14 +18,14 @@ export function PagePlaceholder({
   return (
     <div className={cn("mx-auto w-full max-w-5xl", className)}>
       <span className="label-mono text-muted-foreground/60">{eyebrow}</span>
-      <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
+      <h1 className="mt-2 font-medium text-foreground text-xl tracking-tight">
         {title}
       </h1>
       <p className="mt-1.5 max-w-md text-muted-foreground text-sm leading-relaxed">
         {description}
       </p>
       <div className="pattern-dots mt-8 flex h-64 items-center justify-center rounded-xl border border-border/60 opacity-90">
-        <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
+        <span className="rounded-lg border border-border border-dashed px-3 py-1.5 text-[13px] text-muted-foreground/70">
           under construction
         </span>
       </div>

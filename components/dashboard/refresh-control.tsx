@@ -57,13 +57,11 @@ export function RefreshControl({
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
-            className="gap-1 rounded-l-none border-l-0 px-1.5"
+            className="gap-1 rounded-l-none border-l-0 px-2.5"
             aria-label="Auto-refresh interval"
           >
             {intervalMs !== false && (
-              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-                {active?.label}
-              </span>
+              <span className="text-sm tabular-nums">{active?.label}</span>
             )}
             <ChevronDown className="size-3 text-muted-foreground/70" />
           </Button>

@@ -365,7 +365,7 @@ function ProofBand({
             flip ? "lg:order-2" : "lg:order-1"
           )}
         >
-          <h3 className="text-balance font-semibold text-2xl text-foreground tracking-tight sm:text-3xl">
+          <h3 className="text-balance font-medium text-2xl text-foreground tracking-tight sm:text-3xl">
             {headline}
           </h3>
           <p className="mt-3 max-w-md text-balance text-base text-muted-foreground">

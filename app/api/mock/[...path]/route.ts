@@ -3,6 +3,11 @@ import path from "node:path"
 import { NextRequest, NextResponse } from "next/server"
 import { getAlpha2Codes } from "i18n-iso-countries"
 
+import {
+  FEATURE_KEYS,
+  LIMIT_KEYS,
+  MOCK_PLAN_DEFAULTS,
+} from "@/lib/entitlements/keys"
 import { LONG_URL_MAX_LENGTH, validDestinationUrl } from "@/lib/validation"
 import { handlePublicStats } from "./public"
 import { handlePublicPreview } from "./public-preview"
@@ -25,6 +30,7 @@ import {
   buildTags,
   type MockTag,
 } from "./seed"
+import { mockClickHistory, mockLiveStream } from "./live"
 import { TAG_ICON_KEYS } from "@/lib/api/tags"
 
 /**
@@ -41,6 +47,156 @@ import { TAG_ICON_KEYS } from "@/lib/api/tags"
  */
 
 const MOCK = process.env.SPOO_MOCK === "1"
+
+type MockPlan =
+  | "free"
+  | "pro"
+  | "prepaid"
+  | "grace"
+  | "past_due"
+  | "cancel_at_period_end"
+
+const PLAN_STATUS: Record<MockPlan, string | null> = {
+  free: null,
+  pro: "active",
+  prepaid: "active",
+  grace: "grace",
+  past_due: "past_due",
+  cancel_at_period_end: "cancel_at_period_end",
+}
+
+function isMockPlan(x: string | null): x is MockPlan {
+  return x !== null && Object.hasOwn(PLAN_STATUS, x)
+}
+
+function mockUntil(s: MockState) {
+  return s.plan === "free"
+    ? null
+    : new Date(
+        Date.now() + (s.plan === "prepaid" ? 335 : 12) * 86_400_000
+      ).toISOString()
+}
+
+const DAY = 86_400_000
+const REFUNDABLE: MockPlan[] = ["pro", "cancel_at_period_end", "prepaid"]
+
+function billingSummaryBody(s: MockState) {
+  if (s.plan === "free")
+    return {
+      kind: null,
+      status: null,
+      price: null,
+      next_payment: null,
+      payment_method: null,
+      cancel_scheduled_for: null,
+      update_payment_method_url: null,
+      refund_eligible_until: null,
+    }
+  const until = mockUntil(s)
+  const prepaid = s.plan === "prepaid"
+  const card = { kind: "card", label: "Visa ending 4242" }
+  return {
+    kind: prepaid ? "prepaid" : "recurring",
+    status: PLAN_STATUS[s.plan],
+    price: prepaid
+      ? { amount: 9000, currency: "USD", interval: "year" }
+      : { amount: 900, currency: "USD", interval: "month" },
+    next_payment:
+      s.plan === "pro" ? { amount: 900, currency: "USD", date: until } : null,
+    payment_method: prepaid ? null : card,
+    cancel_scheduled_for: s.plan === "cancel_at_period_end" ? until : null,
+    update_payment_method_url:
+      s.plan === "pro" || s.plan === "past_due"
+        ? "/dashboard/settings?update-payment=mock"
+        : null,
+    refund_eligible_until: REFUNDABLE.includes(s.plan)
+      ? new Date(Date.now() + 9 * DAY).toISOString()
+      : null,
+  }
+}
+
+function invoicesBody(s: MockState) {
+  if (s.plan === "free") return { invoices: [] }
+  const prepaid = s.plan === "prepaid"
+  const ago = prepaid ? [5, 370, 735] : [5, 35, 65]
+  const statuses = ["paid", "paid", "refunded"]
+  return {
+    invoices: ago.map((days, i) => ({
+      id: `inv_mock_${i + 1}`,
+      date: new Date(Date.now() - days * DAY).toISOString(),
+      amount: prepaid ? 9000 : 900,
+      currency: "USD",
+      status: statuses[i],
+      description: prepaid ? "Pro, yearly" : "Pro, monthly",
+    })),
+  }
+}
+
+function entitlementsBody(s: MockState) {
+  const pro = s.plan !== "free"
+  const defaults = MOCK_PLAN_DEFAULTS[pro ? "pro" : "free"]
+  const features = Object.fromEntries(
+    FEATURE_KEYS.map((k) => {
+      // Rolled out in the mock: everything but the surfaces that have no
+      // page yet, which stay hidden exactly like production does today.
+      const rolledOut = !["domain_polish", "viral_full_tracking"].includes(k)
+      if (!rolledOut) return [k, "hidden"]
+      return [k, defaults.features[k] ? "enabled" : "locked"]
+    })
+  )
+  const used: Record<string, number | null> = {
+    custom_domains_max: s.domains.length,
+    webhook_endpoints_max: s.webhooks.length,
+    api_keys_max: s.keys.length,
+    analytics_window_days: null,
+    api_rate_multiplier: null,
+    bulk_batch_max: null,
+  }
+  const limits = Object.fromEntries(
+    LIMIT_KEYS.map((k) => [k, { max: defaults.limits[k], used: used[k] }])
+  )
+  const until = mockUntil(s)
+  return {
+    version: s.entitlementsVersion,
+    plan: {
+      name: pro ? "pro" : "free",
+      status: PLAN_STATUS[s.plan],
+      until,
+      founding: pro,
+      renews: s.plan === "pro",
+      kind:
+        s.plan === "free"
+          ? null
+          : s.plan === "prepaid"
+            ? "prepaid"
+            : "recurring",
+    },
+    features,
+    limits,
+    over_limit: {},
+  }
+}
+
+function plansBody() {
+  return {
+    plans: (["free", "pro"] as const).map((name) => ({
+      name,
+      features: MOCK_PLAN_DEFAULTS[name].features,
+      limits: MOCK_PLAN_DEFAULTS[name].limits,
+    })),
+    prices: {
+      monthly: { amount: 15, currency: "USD" },
+      year: { amount: 144, currency: "USD" },
+    },
+    founding: {
+      monthly: { amount: 9, currency: "USD" },
+      year: { amount: 90, currency: "USD" },
+      seats_total: 100,
+      seats_left: 37,
+      until: new Date(Date.now() + 61 * 86_400_000).toISOString(),
+    },
+  }
+}
 
 type MockState = {
   email: string
@@ -64,6 +220,10 @@ type MockState = {
   onboardedAt: string | null
   /** ISO purge deadline while a deletion is scheduled; null = active. */
   pendingDeletion: string | null
+  /** Plan state served by /me/entitlements; ?plan= on reset picks one. */
+  plan: MockPlan
+  entitlementsVersion: number
+  proOnboardedAt: string | null
   links: MockLink[]
   tags: MockTag[]
   domains: MockDomain[]
@@ -100,6 +260,9 @@ const initial = (): MockState => ({
   verified: true,
   passwordSet: true,
   pendingDeletion: null,
+  plan: "free",
+  entitlementsVersion: 0,
+  proOnboardedAt: null,
   providers: [
     {
       provider: "github",
@@ -144,7 +307,13 @@ const SYSTEM_HOSTS = new Set(["spoo.me", "www.spoo.me", "beta.spoo.me"])
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function json(body: unknown, init?: ResponseInit) {
-  return NextResponse.json(body, init)
+  const res = NextResponse.json(body, init)
+  // Every authenticated production response carries the owner's version;
+  // the mock stamps it everywhere so the fetch layer's invalidation runs.
+  const s = g.__spooMock
+  if (s)
+    res.headers.set("X-Entitlements-Version", String(s.entitlementsVersion))
+  return res
 }
 
 function fail(status: number, code: string, error: string, field?: string) {
@@ -245,8 +414,9 @@ function user() {
     email: s.email,
     email_verified: s.verified,
     user_name: s.userName,
-    plan: "free",
+    plan: s.plan === "free" ? "free" : "pro",
     onboarded_at: s.onboardedAt,
+    pro_onboarded_at: s.proOnboardedAt,
     password_set: s.passwordSet,
     auth_providers: s.providers.map((p) => ({
       provider: p.provider,
@@ -1130,6 +1300,8 @@ async function handle(req: NextRequest, path: string[]) {
       // Exercises the gate ordering in app/onboarding/layout.tsx: this state
       // must land on /onboarding/verify, not bounce between the gates.
       const mode = params.get("mode")
+      const planParam = params.get("plan")
+      const plan: MockPlan = isMockPlan(planParam) ? planParam : "free"
       const fresh = mode === "fresh"
       const ONBOARDED_AT = "2026-05-14T00:12:18+00:00"
       g.__spooMock = fresh
@@ -1153,8 +1325,14 @@ async function handle(req: NextRequest, path: string[]) {
               onboardedAt: ONBOARDED_AT,
             }
           : initial()
+      g.__spooMock.plan = plan
+      g.__spooMock.proOnboardedAt =
+        plan !== "free" && params.get("toured") === "1"
+          ? new Date().toISOString()
+          : null
       return json({
         success: true,
+        plan,
         note: fresh
           ? "mock reset (fresh account)"
           : mode === "unverified"
@@ -2520,23 +2698,98 @@ async function handle(req: NextRequest, path: string[]) {
 
   /* ---------- per-user page layouts (sparse overrides; absent = default) ---------- */
   /* ---------- feature availability: the walkthrough shows everything ---------- */
+  if (path[0] === "v1" && path[1] === "clicks" && req.method === "GET") {
+    if (entitlementsBody(s).features.live_click_stream !== "enabled")
+      return fail(403, "plan_required", "Live click stream needs Pro")
+    const params = req.nextUrl.searchParams
+    if (path[2] === "live")
+      return mockLiveStream(s.links, params.get("link"), req.signal)
+    if (!path[2]) return json(mockClickHistory(s.links, params))
+  }
+  if (path[0] === "v1" && path[1] === "me" && path[2] === "entitlements") {
+    return json(entitlementsBody(s))
+  }
+  if (path[0] === "v1" && path[1] === "me" && path[2] === "features") {
+    return json({ features: entitlementsBody(s).features })
+  }
   if (
     path[0] === "v1" &&
     path[1] === "me" &&
-    path[2] === "features" &&
-    req.method === "GET"
+    path[2] === "pro-onboarding" &&
+    req.method === "POST"
   ) {
-    return json({
-      features: {
-        custom_domains: "enabled",
-        geo_targeting: "enabled",
-        custom_meta_tags: "enabled",
-        ab_testing: "enabled",
-        webhooks: "enabled",
-        expired_fallback: "enabled",
-        link_scheduling: "enabled",
-      },
-    })
+    if (s.plan === "free") return json({ error: "forbidden" }, { status: 403 })
+    s.proOnboardedAt ??= new Date().toISOString()
+    return new NextResponse(null, { status: 204 })
+  }
+  if (path[0] === "v1" && path[1] === "plans") {
+    return json(plansBody())
+  }
+  if (path[0] === "v1" && path[1] === "billing" && path[2] === "checkout") {
+    const cadence = body.cadence === "year" ? "year" : "monthly"
+    const returnTo =
+      typeof body.return === "string" ? body.return : "/dashboard"
+    // The mock has no Paddle: "paying" flips the plan a moment after the
+    // return page starts polling, so the flow is walkable end to end.
+    setTimeout(() => {
+      const cur = g.__spooMock
+      if (!cur) return
+      cur.plan = "pro"
+      cur.entitlementsVersion += 1
+    }, 3000)
+    const params = new URLSearchParams({ return: returnTo, cadence })
+    if (typeof body.from === "string") params.set("from", body.from)
+    return json({ url: `/upgrade/return?${params.toString()}` })
+  }
+  if (path[0] === "v1" && path[1] === "billing" && path[2] === "portal") {
+    if (s.plan === "free")
+      return fail(404, "not_found", "no billing account for this user")
+    return json({ url: "/dashboard/settings?portal=mock" })
+  }
+  if (path[0] === "v1" && path[1] === "billing" && path[2] === "summary")
+    return json(billingSummaryBody(s))
+  if (path[0] === "v1" && path[1] === "billing" && path[2] === "invoices") {
+    if (path[4] === "download" && req.method === "POST")
+      return json({ url: `/dashboard/settings?invoice=${path[3]}` })
+    return json(invoicesBody(s))
+  }
+  if (
+    path[0] === "v1" &&
+    path[1] === "billing" &&
+    path[2] === "cancel" &&
+    req.method === "POST"
+  ) {
+    if (s.plan !== "pro")
+      return fail(409, "not_cancellable", "There is nothing to cancel.")
+    s.plan = "cancel_at_period_end"
+    s.entitlementsVersion += 1
+    return json({ cancel_scheduled_for: mockUntil(s) })
+  }
+  if (
+    path[0] === "v1" &&
+    path[1] === "billing" &&
+    path[2] === "resume" &&
+    req.method === "POST"
+  ) {
+    if (s.plan !== "cancel_at_period_end")
+      return fail(409, "nothing_to_resume", "No cancellation is scheduled.")
+    s.plan = "pro"
+    s.entitlementsVersion += 1
+    return json({})
+  }
+  if (
+    path[0] === "v1" &&
+    path[1] === "billing" &&
+    path[2] === "refund-request" &&
+    req.method === "POST"
+  ) {
+    if (!REFUNDABLE.includes(s.plan))
+      return fail(
+        409,
+        "refund_window_closed",
+        "The 14-day refund window for your last payment has closed."
+      )
+    return json({}, { status: 202 })
   }
 
   if (

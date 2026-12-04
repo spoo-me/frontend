@@ -1,11 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { CalendarDays, Check } from "lucide-react"
+import { CalendarDays, Check, Crown } from "lucide-react"
 import type { DateRange } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
+import { useLimit } from "@/hooks/use-entitlements"
 import { Button } from "@/components/ui/button"
+import { PRO_BUTTON, ProMark } from "@/components/plan/pro-mark"
+import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import { Calendar } from "@/components/ui/calendar"
 import { Input } from "@/components/ui/input"
 import {
@@ -25,7 +28,9 @@ import {
 /**
  * The ref-27 (Cloudflare) time-range control: three modalities editing one
  * draft — parse box / calendar + presets / start-end inputs — committed by
- * Apply. Trigger shows the humanized applied value.
+ * Apply. Trigger shows the humanized applied value. Ranges that start before
+ * the plan's analytics window are never clamped quietly: they carry the Pro
+ * mark and open the upsell instead of applying.
  */
 
 /**
@@ -58,8 +63,8 @@ function DateTimeText({
   }
 
   return (
-    <label className="space-y-1">
-      <span className="text-muted-foreground text-xs">{label}</span>
+    <label className="flex flex-col gap-1.5">
+      <span className="font-medium text-muted-foreground text-xs">{label}</span>
       <Input
         value={raw}
         onChange={(e) => setRaw(e.target.value)}
@@ -69,7 +74,7 @@ function DateTimeText({
         }}
         placeholder="2026-01-01 00:00"
         spellCheck={false}
-        className="font-mono text-xs"
+        className="px-3 tabular-nums"
       />
     </label>
   )
@@ -87,14 +92,29 @@ export function TimeRangePicker({
   placeholder?: string
 }) {
   const [open, setOpen] = React.useState(false)
+  const [upsellOpen, setUpsellOpen] = React.useState(false)
   // Null draft = nothing selected yet; the popover must not pretend a range
   // is active when the applied value is "all time".
   const [draft, setDraft] = React.useState<TimeRange | null>(value)
   const [expr, setExpr] = React.useState("")
   const parsed = expr ? parseExpression(expr) : null
 
+  // The plan window; 0 means the plan is not known yet, so nothing is marked.
+  // Anchor `now` when the popover opens and floor to start-of-day so the
+  // "Last 90 days" preset and minute-truncated URL ranges never falsely trip.
+  const windowDays = useLimit("analytics_window_days")
+  const [anchorNow, setAnchorNow] = React.useState(() => Date.now())
+  const windowStart = React.useMemo(() => {
+    if (windowDays.unlimited || windowDays.max === 0) return null
+    const d = new Date(anchorNow - windowDays.max * 86_400_000)
+    d.setHours(0, 0, 0, 0)
+    return d
+  }, [anchorNow, windowDays.unlimited, windowDays.max])
+  const beforeWindow = (d: Date) => windowStart !== null && d < windowStart
+
   React.useEffect(() => {
     if (open) {
+      setAnchorNow(Date.now())
       setDraft(value)
       setExpr("")
     }
@@ -102,8 +122,13 @@ export function TimeRangePicker({
 
   const effective = parsed ?? draft
 
+  const gated = effective !== null && beforeWindow(effective.from)
   const apply = () => {
     if (!effective) return
+    if (gated) {
+      setUpsellOpen(true)
+      return
+    }
     onApply(effective)
     setOpen(false)
   }
@@ -146,13 +171,13 @@ export function TimeRangePicker({
             placeholder="Custom range: 3h, last 7 days, now-3d to now-1d…"
             spellCheck={false}
             autoComplete="off"
-            className="h-11 min-w-0 flex-1 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground/60"
+            className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
           />
           {expr && (
             <span
               className={cn(
-                "shrink-0 font-mono text-[11px]",
-                parsed ? "text-muted-foreground/70" : "text-destructive"
+                "shrink-0 text-xs",
+                parsed ? "text-muted-foreground" : "text-destructive"
               )}
             >
               {parsed ? `→ ${humanize(parsed)}` : "can't parse that yet"}
@@ -161,29 +186,51 @@ export function TimeRangePicker({
         </div>
 
         {/* Calendar sized to content; preset rail takes the remainder.
-            Below sm the pair can't share a row (calendar + 10rem rail beats
+            Below sm the pair can't share a row (calendar + 11rem rail beats
             the viewport), so the rail becomes a wrapping chip row under the
             calendar instead of clipping off-screen. */}
         <div className="flex max-sm:flex-col">
-          <div className="flex-1 border-border/60 px-3 py-2 max-sm:border-b sm:border-r">
+          <div className="flex-1 border-border/60 p-3 max-sm:border-b sm:border-r">
             <div className="relative w-full">
               <Calendar
                 mode="range"
                 numberOfMonths={1}
-                className="w-full p-2"
+                className="w-full p-1"
                 classNames={{
                   month: "flex w-full flex-col gap-3",
                   month_caption: "flex h-7 items-center pl-1",
-                  nav: "absolute top-2 right-2 flex items-center gap-1",
+                  nav: "absolute top-1 right-1 flex items-center gap-1",
                   weekdays: "flex justify-between",
                   week: "mt-1.5 flex w-full justify-between",
-                  range_middle:
-                    "aria-selected:bg-accent/50 aria-selected:text-accent-foreground",
                 }}
                 selected={calendarRange}
                 defaultMonth={effective?.from}
+                modifiers={{ pro: windowStart ? { before: windowStart } : [] }}
+                modifiersClassNames={{ pro: "text-muted-foreground/60" }}
+                components={{
+                  // `day` is pulled out so only DOM props reach the button.
+                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                  DayButton: ({ day, modifiers, children, ...rest }) => (
+                    <button {...rest}>
+                      {modifiers.pro ? (
+                        <span className="flex flex-col items-center gap-px">
+                          <span className="text-xs leading-none">
+                            {children}
+                          </span>
+                          <ProMark size="xs" />
+                        </span>
+                      ) : (
+                        children
+                      )}
+                    </button>
+                  ),
+                }}
                 onSelect={(r) => {
                   if (!r?.from) return
+                  if (beforeWindow(r.from)) {
+                    setUpsellOpen(true)
+                    return
+                  }
                   const to = r.to ?? r.from
                   setExpr("")
                   setDraft({
@@ -199,26 +246,35 @@ export function TimeRangePicker({
               />
             </div>
           </div>
-          <div className="shrink-0 p-1.5 max-sm:flex max-sm:flex-wrap max-sm:gap-1 max-sm:p-2 sm:w-40">
+          <div className="flex shrink-0 flex-col gap-0.5 p-2 max-sm:flex-row max-sm:flex-wrap max-sm:gap-1.5 sm:w-44">
             {PRESETS.map((p) => {
               const active = effective?.preset === p.token
+              const pro = beforeWindow(p.from(new Date(anchorNow)))
               return (
                 <button
                   key={p.token}
                   type="button"
                   onClick={() => {
+                    if (pro) {
+                      setUpsellOpen(true)
+                      return
+                    }
                     setExpr("")
                     setDraft(presetRange(p.token)!)
                   }}
                   className={cn(
-                    "flex h-8 items-center justify-between rounded-lg px-2.5 text-left text-[13px] transition-colors duration-150 max-sm:gap-1.5 max-sm:border sm:w-full",
+                    "flex h-9 cursor-pointer select-none items-center justify-between gap-2 rounded-md px-2.5 text-left text-sm transition-colors duration-150 max-sm:h-8 max-sm:border sm:w-full",
                     active
-                      ? "bg-accent/70 text-foreground max-sm:border-border"
-                      : "text-muted-foreground hover:bg-accent/50 hover:text-foreground max-sm:border-border/60"
+                      ? "bg-accent font-medium text-foreground max-sm:border-border"
+                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground max-sm:border-border/60"
                   )}
                 >
                   {p.label}
-                  {active && <Check className="size-3.5" />}
+                  {pro ? (
+                    <ProMark />
+                  ) : (
+                    active && <Check className="size-3.5 shrink-0" />
+                  )}
                 </button>
               )
             })}
@@ -226,7 +282,7 @@ export function TimeRangePicker({
         </div>
 
         {/* Start / End + footer */}
-        <div className="grid grid-cols-2 gap-3 border-border/60 border-t px-3 py-3">
+        <div className="grid grid-cols-2 gap-3 border-border/60 border-t px-4 py-3.5">
           <DateTimeText
             label="Start"
             value={effective?.from ?? null}
@@ -248,7 +304,7 @@ export function TimeRangePicker({
             }}
           />
         </div>
-        <div className="flex h-12 items-center justify-between border-border/60 border-t px-3">
+        <div className="flex items-center justify-between border-border/60 border-t px-4 py-3">
           <span className="text-muted-foreground text-xs">{tz}</span>
           <span className="flex items-center gap-1.5">
             {onClear && value && (
@@ -265,11 +321,18 @@ export function TimeRangePicker({
             <Button
               onClick={apply}
               disabled={!effective || effective.from >= effective.to}
+              className={cn(gated && PRO_BUTTON)}
             >
+              {gated && <Crown data-icon="inline-start" />}
               Apply
             </Button>
           </span>
         </div>
+        <UpsellDialog
+          trigger={{ kind: "limit", limit: "analytics_window_days" }}
+          open={upsellOpen}
+          onOpenChange={setUpsellOpen}
+        />
       </PopoverContent>
     </Popover>
   )

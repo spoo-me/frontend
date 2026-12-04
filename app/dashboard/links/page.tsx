@@ -26,6 +26,7 @@ import {
   Globe,
   ChevronLeft,
   ChevronRight,
+  Columns3,
   EyeOff,
   Gauge,
   KeyRound,
@@ -70,7 +71,7 @@ import {
   parseLinkSheetParam,
 } from "@/lib/link-detail"
 import { trackLinksBulkAction, trackUiAction } from "@/lib/analytics"
-import { displayUrl, domainOf, formatCount, formatWhen } from "@/lib/format"
+import { displayUrl, domainOf, formatCount } from "@/lib/format"
 import { faviconUrl } from "@/lib/favicon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -110,8 +111,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Panel } from "@/components/dashboard/section"
-import { StatusPill } from "@/components/dashboard/status-pill"
-import { ScheduledState } from "@/components/dashboard/links/scheduled-state"
 import { useFeature } from "@/hooks/use-features"
 import { CopyButton } from "@/components/dashboard/copy-button"
 import {
@@ -122,11 +121,15 @@ import { LinkSheet } from "@/components/dashboard/links/link-sheet"
 import { FilterChip } from "@/components/dashboard/filter-chip"
 import {
   TAGS_QUERY_KEY,
-  TagList,
   TagPicker,
   useTags,
 } from "@/components/dashboard/tags/tag-picker"
 import { TagGlyph } from "@/components/dashboard/tags/tag-glyph"
+import {
+  LINK_COLUMNS,
+  type LinkColumn,
+  useLinkColumns,
+} from "@/components/dashboard/links/columns"
 import { openLinkComposer } from "@/components/dashboard/links/composer"
 import { TimeRangePicker } from "@/components/dashboard/analytics/time-range-picker"
 import { RefreshControl } from "@/components/dashboard/refresh-control"
@@ -139,7 +142,7 @@ const STATUSES = [
   "EXPIRED",
   "BLOCKED",
 ] as const
-const SORTS = ["created_at", "last_click", "total_clicks"] as const
+const SORTS = ["created_at", "last_click", "total_clicks", "qr_scans"] as const
 const PAGE_SIZE = 15
 
 function Favicon({ url }: { url: string | null }) {
@@ -346,6 +349,10 @@ export default function LinksPage() {
   // Column presence is a session-level fact (the account uses tags), not a
   // per-page one, so paging never reflows the table.
   const showTags = (knownTags.data?.items.length ?? 0) > 0
+  const columnPrefs = useLinkColumns()
+  const columns = LINK_COLUMNS.filter(
+    (c) => columnPrefs.ids.includes(c.id) && (c.id !== "tags" || showTags)
+  )
   const selectedRef = selected === null ? null : parseLinkSheetParam(selected)
   const selectedInPage = selectedRef
     ? (items.find(
@@ -710,7 +717,7 @@ export default function LinksPage() {
                       s === "INACTIVE" && "bg-muted-foreground/50",
                       s === "EXPIRED" && "bg-amber-500",
                       s === "BLOCKED" && "bg-destructive",
-                      s === "SCHEDULED" && "border border-muted-foreground/50"
+                      s === "SCHEDULED" && "bg-blue-500"
                     )}
                   />
                   {s.charAt(0) + s.slice(1).toLowerCase()}
@@ -790,6 +797,32 @@ export default function LinksPage() {
           }
           refreshing={urls.isFetching}
         />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+              <Columns3 data-icon="inline-start" />
+              Columns
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            {LINK_COLUMNS.filter((c) => c.id !== "tags" || showTags).map(
+              (c) => (
+                <DropdownMenuCheckboxItem
+                  key={c.id}
+                  checked={columnPrefs.ids.includes(c.id)}
+                  onSelect={(e) => e.preventDefault()}
+                  onCheckedChange={(on) => columnPrefs.toggle(c.id, on)}
+                >
+                  {c.label}
+                </DropdownMenuCheckboxItem>
+              )
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={columnPrefs.reset}>
+              Reset to default
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Applied filter chips — always visible, dismissible (SPEC §7) */}
@@ -823,8 +856,7 @@ export default function LinksPage() {
                     status === "INACTIVE" && "bg-muted-foreground/50",
                     status === "EXPIRED" && "bg-amber-500",
                     status === "BLOCKED" && "bg-destructive",
-                    status === "SCHEDULED" &&
-                      "border border-muted-foreground/50"
+                    status === "SCHEDULED" && "bg-blue-500"
                   )}
                 />
               }
@@ -924,112 +956,114 @@ export default function LinksPage() {
 
       {/* Table */}
       <Panel className="mt-4">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-border/60 border-b bg-muted text-left text-muted-foreground dark:bg-muted/40">
-              <th className="label-mono relative h-10 w-full px-4 font-medium">
-                {/* Same swap grammar as rows: label at rest, select-all on
+        <div className="overflow-x-auto overscroll-x-contain">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-border/60 border-b bg-muted text-left text-muted-foreground dark:bg-muted/40">
+                <th className="label-mono relative h-10 w-full min-w-72 px-4 font-medium">
+                  {/* Same swap grammar as rows: label at rest, select-all on
                       header hover or while a selection exists. */}
-                <span
-                  className={cn(
-                    "transition-opacity duration-150",
-                    selectedIds.size > 0
-                      ? "opacity-0"
-                      : "[thead:hover_&]:opacity-0"
-                  )}
-                >
-                  Link
-                </span>
-                <span
-                  className={cn(
-                    "absolute inset-y-0 left-4 flex w-7 items-center justify-center transition-opacity duration-150",
-                    selectedIds.size > 0
-                      ? "opacity-100"
-                      : "opacity-0 [thead:hover_&]:opacity-100"
-                  )}
-                >
-                  <Checkbox
-                    checked={allPageSelected}
-                    onCheckedChange={togglePage}
-                    aria-label="Select all on this page"
-                  />
-                </span>
-              </th>
-              {showTags && (
-                <th className="label-mono hidden h-10 px-3 font-medium lg:table-cell">
-                  Tags
+                  <span
+                    className={cn(
+                      "transition-opacity duration-150",
+                      selectedIds.size > 0
+                        ? "opacity-0"
+                        : "[thead:hover_&]:opacity-0"
+                    )}
+                  >
+                    Link
+                  </span>
+                  <span
+                    className={cn(
+                      "absolute inset-y-0 left-4 flex w-7 items-center justify-center transition-opacity duration-150",
+                      selectedIds.size > 0
+                        ? "opacity-100"
+                        : "opacity-0 [thead:hover_&]:opacity-100"
+                    )}
+                  >
+                    <Checkbox
+                      checked={allPageSelected}
+                      onCheckedChange={togglePage}
+                      aria-label="Select all on this page"
+                    />
+                  </span>
                 </th>
-              )}
-              <th className="label-mono hidden h-10 px-3 font-medium sm:table-cell">
-                Status
-              </th>
-              <th className="label-mono h-10 px-3 font-medium">
-                <span className="flex justify-end">
-                  {sortHeader("total_clicks", "Clicks")}
-                </span>
-              </th>
-              <th className="label-mono hidden h-10 whitespace-nowrap px-3 font-medium md:table-cell">
-                {sortHeader("last_click", "Last click")}
-              </th>
-              <th className="label-mono hidden h-10 whitespace-nowrap px-3 font-medium lg:table-cell">
-                {sortHeader("created_at", "Created")}
-              </th>
-              <th className="h-10 w-10 px-2" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
-            {urls.isPending &&
-              Array.from({ length: 8 }).map((_, i) => (
-                <tr key={i}>
-                  <td className="px-4 py-3" colSpan={showTags ? 7 : 6}>
-                    <div className="flex items-center gap-3">
-                      <Skeleton className="size-9 rounded-lg" />
-                      <div className="flex-1 space-y-1.5">
-                        <Skeleton className="h-3.5 w-44" />
-                        <Skeleton className="h-3 w-64" />
+                {columns.map((c) => (
+                  <th
+                    key={c.id}
+                    className={cn(
+                      "label-mono h-10 whitespace-nowrap px-3 font-medium",
+                      c.hide && `hidden ${c.hide}`
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex",
+                        c.align === "center" && "justify-center",
+                        c.align === "right" && "justify-end"
+                      )}
+                    >
+                      {c.sort ? sortHeader(c.sort, c.label) : c.label}
+                    </span>
+                  </th>
+                ))}
+                <th className="h-10 w-10 px-2" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/60">
+              {urls.isPending &&
+                Array.from({ length: 8 }).map((_, i) => (
+                  <tr key={i}>
+                    <td className="px-4 py-3" colSpan={columns.length + 2}>
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="size-9 rounded-lg" />
+                        <div className="flex-1 space-y-1.5">
+                          <Skeleton className="h-3.5 w-44" />
+                          <Skeleton className="h-3 w-64" />
+                        </div>
                       </div>
+                    </td>
+                  </tr>
+                ))}
+
+              {!urls.isPending && !items.length && (
+                <tr>
+                  <td colSpan={columns.length + 2}>
+                    <div className="flex flex-col items-center justify-center gap-3 py-10">
+                      <span className="text-[13px] text-muted-foreground">
+                        {q || activeFilterCount || tagFilter.length
+                          ? "Nothing matches these filters."
+                          : "No links yet."}
+                      </span>
+                      {!q && !activeFilterCount && !tagFilter.length && (
+                        <Button onClick={() => openLinkComposer()}>
+                          <Plus data-icon="inline-start" />
+                          Create your first link
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>
+              )}
+
+              {items.map((link) => (
+                <LinkRow
+                  key={link.id}
+                  link={link}
+                  onOpen={() => setSelected(linkSheetParam(link))}
+                  rowSelected={selectedIds.has(link.id)}
+                  onToggleSelect={() => toggleId(link.id)}
+                  columns={columns}
+                  onTagClick={(tag) => {
+                    if (!tagFilter.includes(tag))
+                      setTagFilter([...tagFilter, tag])
+                    setPage(null)
+                  }}
+                />
               ))}
-
-            {!urls.isPending && !items.length && (
-              <tr>
-                <td colSpan={showTags ? 7 : 6}>
-                  <div className="pattern-dots m-4 flex h-48 flex-col items-center justify-center gap-3 rounded-lg">
-                    <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
-                      {q || activeFilterCount || tagFilter.length
-                        ? "Nothing matches these filters"
-                        : "No links yet"}
-                    </span>
-                    {!q && !activeFilterCount && !tagFilter.length && (
-                      <Button onClick={() => openLinkComposer()}>
-                        <Plus data-icon="inline-start" />
-                        Create your first link
-                      </Button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            )}
-
-            {items.map((link) => (
-              <LinkRow
-                key={link.id}
-                link={link}
-                onOpen={() => setSelected(linkSheetParam(link))}
-                rowSelected={selectedIds.has(link.id)}
-                onToggleSelect={() => toggleId(link.id)}
-                showTags={showTags}
-                onTagClick={(tag) => {
-                  if (!tagFilter.includes(tag))
-                    setTagFilter([...tagFilter, tag])
-                  setPage(null)
-                }}
-              />
-            ))}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
 
         {/* Footer rail: the totals' one home — count always, pager only
             when there are pages to move between. */}
@@ -1079,7 +1113,7 @@ export default function LinksPage() {
             {/* max-w keeps the pill inside the viewport; below sm the action
                 labels collapse to their icons so it fits a phone. */}
             <div className="pointer-events-auto flex min-w-0 max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-full border border-border/60 bg-popover/95 p-1.5 pl-3.5 shadow-[0_4px_12px_rgba(0,0,0,0.06),0_18px_45px_-10px_rgba(0,0,0,0.22)] backdrop-blur-sm dark:shadow-[0_4px_12px_rgba(0,0,0,0.3),0_18px_45px_-10px_rgba(0,0,0,0.65)]">
-              <span className="mr-1 shrink-0 font-mono text-foreground text-xs tabular-nums">
+              <span className="mr-1.5 shrink-0 font-medium text-[13px] text-foreground tabular-nums">
                 {selectedIds.size} selected
               </span>
               <Button
@@ -1404,16 +1438,15 @@ function LinkRow({
   rowSelected,
   onToggleSelect,
   onTagClick,
-  showTags,
+  columns,
 }: {
   link: UrlListItem
   onOpen: () => void
   rowSelected: boolean
   onToggleSelect: () => void
   onTagClick: (id: string) => void
-  showTags: boolean
+  columns: LinkColumn[]
 }) {
-  const tags = link.tags ?? []
   return (
     <tr
       onClick={onOpen}
@@ -1439,7 +1472,7 @@ function LinkRow({
           : "even:bg-muted/40 hover:bg-accent/40 dark:even:bg-transparent"
       )}
     >
-      <td className="w-full max-w-0 px-4 py-2.5">
+      <td className="w-full min-w-72 max-w-0 px-4 py-2.5">
         <div className="flex items-center gap-3">
           {/* Favicon <-> checkbox swap: no dedicated column, no dead gutter.
               Identity at rest, selection affordance on hover. */}
@@ -1533,29 +1566,19 @@ function LinkRow({
           </span>
         </div>
       </td>
-      {showTags && (
-        <td className="hidden max-w-56 whitespace-nowrap px-3 py-2.5 lg:table-cell">
-          <TagList tags={tags} limit={2} onTagClick={onTagClick} />
+      {columns.map((c) => (
+        <td
+          key={c.id}
+          className={cn(
+            "max-w-56 whitespace-nowrap px-3 py-2.5",
+            c.align === "center" && "text-center",
+            c.align === "right" && "text-right",
+            c.hide && `hidden ${c.hide}`
+          )}
+        >
+          {c.cell(link, { onTagClick })}
         </td>
-      )}
-      <td className="hidden whitespace-nowrap px-3 py-2.5 sm:table-cell">
-        {link.status === "SCHEDULED" && link.starts_at != null ? (
-          <ScheduledState startsAt={link.starts_at} />
-        ) : (
-          <StatusPill status={link.status} />
-        )}
-      </td>
-      <td className="whitespace-nowrap px-3 py-2.5 text-right">
-        <span className="font-medium font-mono text-foreground text-sm tabular-nums">
-          {formatCount(link.total_clicks)}
-        </span>
-      </td>
-      <td className="hidden whitespace-nowrap px-3 py-2.5 text-[13px] text-muted-foreground md:table-cell">
-        {formatWhen(link.last_click)}
-      </td>
-      <td className="hidden whitespace-nowrap px-3 py-2.5 text-[13px] text-muted-foreground lg:table-cell">
-        {formatWhen(link.created_at)}
-      </td>
+      ))}
       <td className="px-2 py-2.5 text-right">
         <LinkActions link={link} />
       </td>

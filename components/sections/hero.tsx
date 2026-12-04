@@ -74,7 +74,7 @@ export function Hero() {
           <motion.h1
             variants={fadeUp}
             transition={{ duration: 0.6 }}
-            className="text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-6xl md:text-7xl"
+            className="text-balance font-medium text-4xl text-foreground tracking-tight sm:text-6xl md:text-7xl"
           >
             The link platform
             <br />

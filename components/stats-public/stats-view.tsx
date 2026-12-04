@@ -161,7 +161,7 @@ export function PublicStatsView({
               visitors now go to {displayUrl(link.expired_redirect_url)}
             </p>
           )}
-          <p className="mt-2 font-mono text-[11px] text-muted-foreground/70 tabular-nums">
+          <p className="mt-2 text-[13px] text-muted-foreground/70 tabular-nums">
             created {formatDate(link.created_at)}
             {link.status !== "active" && (
               <>
@@ -194,8 +194,14 @@ export function PublicStatsView({
         </Button>
       </div>
 
-      {/* KPI strip */}
-      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* KPI strip (v2 adds the scan split; v1 payloads have no trigger) */}
+      <div
+        className={
+          generation === "v2"
+            ? "mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5"
+            : "mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4"
+        }
+      >
         <KpiCard
           label="Total clicks"
           value={formatCount(s.summary.total_clicks)}
@@ -206,6 +212,16 @@ export function PublicStatsView({
           value={formatCount(s.summary.unique_clicks)}
           footer={`${formatPercent(s.computed_metrics?.unique_click_rate ?? (s.summary.total_clicks ? 0 : null))} of all clicks`}
         />
+        {generation === "v2" && (
+          <KpiCard
+            label="QR scans"
+            value={formatCount(
+              dimensionRowsOf(s, "trigger").find((r) => r.value === "qr")
+                ?.clicks ?? 0
+            )}
+            footer="clicks via the qr code"
+          />
+        )}
         <KpiCard
           label="Per visitor"
           value={
@@ -335,7 +351,7 @@ function ExportRow({
   passwordProtected: boolean
 }) {
   const linkClass =
-    "font-mono text-muted-foreground text-xs uppercase underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+    " text-muted-foreground text-[13px] underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className="label-mono text-muted-foreground/70">export</span>

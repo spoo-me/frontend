@@ -94,7 +94,7 @@ export function Faq() {
       <FaqJsonLd items={FAQ} />
       <div className="lg:sticky lg:top-28 lg:self-start">
         <span className="label-mono text-muted-foreground">FAQ</span>
-        <h2 className="mt-3 text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+        <h2 className="mt-3 text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
           Frequently asked questions
         </h2>
         <p className="mt-4 text-muted-foreground">

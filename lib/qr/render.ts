@@ -292,7 +292,7 @@ export function qrSvgString(props: QrRenderProps): string {
         h: Math.ceil(h + y - floorY),
       })
     }
-    image = `<image href="${imageSettings.src}" height="${h}" width="${w}" x="${x + margin}" y="${y + margin}" preserveAspectRatio="none"></image>`
+    image = `<image href="${imageSettings.src}" height="${h}" width="${w}" x="${x + margin}" y="${y + margin}" preserveAspectRatio="xMidYMid meet"></image>`
   }
 
   const fgPath =

@@ -42,13 +42,10 @@ export default function ToolsPage() {
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption="Free tools">
+          <Section>
             <div className="px-5 pt-24 pb-16 sm:px-9 sm:pt-28">
-              <h1 className="text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-5xl">
-                Tools for{" "}
-                <span className="font-normal font-serif text-muted-foreground italic">
-                  working with links.
-                </span>
+              <h1 className="text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
+                Tools for working with links
               </h1>
               <p className="mt-4 max-w-xl text-lg text-muted-foreground">
                 Each one works without an account. The links they make come with

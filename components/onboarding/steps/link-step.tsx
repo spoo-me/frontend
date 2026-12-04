@@ -2,28 +2,14 @@
 
 import * as React from "react"
 import { AnimatePresence, motion } from "motion/react"
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Copy,
-  Download,
-  QrCode,
-} from "lucide-react"
-import { BaseQr, encodeData } from "simple-qrbtf"
+import { ArrowRight, ArrowUpRight, Check, Copy, QrCode } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { QrModal } from "@/components/shared/qr-modal"
 import { celebrate } from "@/lib/confetti"
-import { trackLinkCreated, trackUiAction } from "@/lib/analytics"
+import { trackLinkCreated } from "@/lib/analytics"
 import {
   shorten,
   SpooApiError,
@@ -198,7 +184,7 @@ export function LinkStep({
 
   return (
     <div className="flex w-full flex-col items-center text-center">
-      <h1 className="text-balance font-semibold text-3xl text-foreground tracking-tight sm:text-4xl">
+      <h1 className="text-balance font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
         {created ? "Your first link is live" : "Create your first link"}
       </h1>
       <p className="mt-3 max-w-sm text-muted-foreground text-sm leading-relaxed">
@@ -384,7 +370,20 @@ export function LinkStep({
       </AnimatePresence>
 
       {created && (
-        <QrDialog open={qrOpen} onOpenChange={setQrOpen} created={created} />
+        <QrModal
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+          shortUrl={created.short_url}
+          alias={created.alias}
+          link={created}
+          onSaved={(saved) =>
+            setCreated((prev) =>
+              prev && prev.id === saved.id
+                ? { ...prev, qr_style: saved.qr_style }
+                : prev
+            )
+          }
+        />
       )}
     </div>
   )
@@ -459,93 +458,4 @@ function AliasBadge({ state }: { state: BadgeState }) {
           : state.reason}
     </p>
   )
-}
-
-/* Scannable QR (dark-on-white) in a bright tile, downloadable as PNG. */
-function QrDialog({
-  open,
-  onOpenChange,
-  created,
-}: {
-  open: boolean
-  onOpenChange: (v: boolean) => void
-  created: ShortUrl
-}) {
-  const tileRef = React.useRef<HTMLDivElement>(null)
-  const svg = React.useMemo(() => {
-    const data = encodeData({ text: created.short_url })
-    return BaseQr({ qrcode: data, otherColor: "#0a0a0a", posColor: "#0a0a0a" })
-  }, [created.short_url])
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      {/* Darker than the default popover grey; no close X (backdrop + Esc
-          dismiss); generous padding; no separate footer band. */}
-      <DialogContent
-        showCloseButton={false}
-        className="gap-5 bg-background p-7 text-center sm:max-w-xs"
-      >
-        <DialogHeader className="gap-1.5">
-          <DialogTitle className="text-lg">QR code</DialogTitle>
-          <DialogDescription>Scan it, or download to share.</DialogDescription>
-        </DialogHeader>
-
-        <div
-          ref={tileRef}
-          className="justify-self-center rounded-2xl bg-white p-2.5 ring-1 ring-foreground/10"
-        >
-          {/* Crop most of the QR's built-in quiet zone for a tighter look;
-              the downloaded PNG re-serializes the full-margin svg. */}
-          <div
-            role="img"
-            aria-label={`QR code for ${created.short_url}`}
-            className="size-40 overflow-hidden [&_svg]:size-full [&_svg]:scale-[1.16]"
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
-        </div>
-
-        <Button
-          onClick={() => {
-            trackUiAction("qr_downloaded")
-            downloadQrPng(tileRef.current, `spoo-${created.alias}.png`)
-          }}
-          size="sm"
-          className="justify-self-center"
-        >
-          <Download className="size-3.5" />
-          Download PNG
-        </Button>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-/* Rasterize the inline QR svg to a padded 1024px PNG on white. */
-function downloadQrPng(container: HTMLElement | null, filename: string) {
-  const source = container?.querySelector("svg")
-  if (!source) return
-  const clone = source.cloneNode(true) as SVGSVGElement
-  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg")
-  const SIZE = 1024
-  const PAD = Math.round(SIZE * 0.08)
-  clone.setAttribute("width", String(SIZE))
-  clone.setAttribute("height", String(SIZE))
-  const xml = new XMLSerializer().serializeToString(clone)
-
-  const img = new Image()
-  img.onload = () => {
-    const canvas = document.createElement("canvas")
-    canvas.width = SIZE
-    canvas.height = SIZE
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-    ctx.fillStyle = "#ffffff"
-    ctx.fillRect(0, 0, SIZE, SIZE)
-    ctx.drawImage(img, PAD, PAD, SIZE - PAD * 2, SIZE - PAD * 2)
-    const a = document.createElement("a")
-    a.href = canvas.toDataURL("image/png")
-    a.download = filename
-    a.click()
-  }
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml)
 }

@@ -24,6 +24,7 @@ import {
 import { formatWhen } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { LimitUsage, Limited } from "@/components/plan/limited"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -52,6 +53,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { PageHeader } from "@/components/dashboard/page-header"
+import { StatusPill } from "@/components/dashboard/status-pill"
+import { BrandIcons } from "@/components/icons/brand-icons"
 
 /** Superuser scope: implies everything, so picking it locks the rest. */
 const ADMIN_SCOPE = "admin:all"
@@ -72,6 +76,7 @@ function KeyRow({ apiKey }: { apiKey: ApiKey }) {
     onSuccess: (_, revoke) => {
       trackApiKeyDeleted(revoke ? "revoke" : "delete")
       queryClient.invalidateQueries({ queryKey: ["keys"] })
+      queryClient.invalidateQueries({ queryKey: ["entitlements"] })
       toast.success(revoke ? "Key revoked" : "Key deleted")
     },
     onError: (e) =>
@@ -93,13 +98,9 @@ function KeyRow({ apiKey }: { apiKey: ApiKey }) {
           <span className="font-medium text-foreground text-sm">
             {apiKey.name}
           </span>
-          {apiKey.revoked && (
-            <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-[10px] text-destructive">
-              revoked
-            </span>
-          )}
+          {apiKey.revoked && <StatusPill status="revoked" kind="key" />}
         </div>
-        <div className="mt-1 truncate font-mono text-muted-foreground text-xs">
+        <div className="mt-0.5 truncate font-mono text-[13px] text-muted-foreground">
           <Tooltip>
             <TooltipTrigger asChild>
               <span>{apiKey.token_prefix}…</span>
@@ -131,7 +132,7 @@ function KeyRow({ apiKey }: { apiKey: ApiKey }) {
       <div className="hidden items-center gap-1 md:flex">
         {apiKey.scopes.map((s) => {
           const chip = (
-            <span className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <span className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-muted-foreground text-xs">
               {s}
             </span>
           )
@@ -217,6 +218,7 @@ export default function DeveloperPage() {
     onSuccess: (created) => {
       trackApiKeyCreated({ scopes, hasExpiry: !!expiresAt }, "developer")
       queryClient.invalidateQueries({ queryKey: ["keys"] })
+      queryClient.invalidateQueries({ queryKey: ["entitlements"] })
       setNewToken(created.token)
       resetForm()
     },
@@ -228,21 +230,22 @@ export default function DeveloperPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <span className="label-mono text-muted-foreground/60">Developer</span>
-          <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
-            API keys
-          </h1>
-          <p className="mt-1 text-muted-foreground text-sm">
+      <PageHeader
+        title="API keys"
+        description={
+          <>
             Scoped keys for the spoo.me API. Keys are shown once, at creation.
-          </p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus data-icon="inline-start" />
-          New key
-        </Button>
-      </div>
+            <LimitUsage limit="api_keys_max" noun="API keys" />
+          </>
+        }
+        action={
+          items.length > 0 && (
+            <Limited limit="api_keys_max" onAdd={() => setCreateOpen(true)}>
+              New key
+            </Limited>
+          )
+        }
+      />
 
       <Panel className="mt-6">
         {keys.isPending ? (
@@ -251,9 +254,9 @@ export default function DeveloperPage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : !items.length ? (
-          <div className="pattern-dots m-4 flex h-40 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
-              No API keys yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              No API keys yet.
             </span>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus data-icon="inline-start" />
@@ -290,7 +293,8 @@ export default function DeveloperPage() {
         />
         <Panel className="mt-2">
           <div className="flex h-9 items-center justify-between border-border/60 border-b bg-muted/30 px-3">
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="flex items-center gap-1.5 font-mono text-muted-foreground text-xs">
+              <BrandIcons.terminal className="size-3.5" />
               curl
             </span>
             <CopyButton
@@ -474,7 +478,7 @@ export default function DeveloperPage() {
                         type="button"
                         onClick={() => setExpiry(p.token)}
                         className={cn(
-                          "h-9 rounded-lg border px-2.5 text-[13px] transition-colors duration-150",
+                          "h-10 rounded-lg border px-3 text-[13px] transition-colors duration-150",
                           expiry === p.token
                             ? "border-border bg-accent/70 text-foreground"
                             : "border-border/60 text-muted-foreground hover:bg-accent/50 hover:text-foreground"

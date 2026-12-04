@@ -69,15 +69,12 @@ export default function ContactPage() {
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption="Contact">
+          <Section>
             <div className="grid lg:grid-cols-[1fr_1.2fr] lg:divide-x lg:divide-border/60">
               {/* Left — pitch */}
               <div className="px-5 pt-28 pb-10 sm:px-9 lg:pb-20">
-                <h1 className="text-balance font-semibold text-4xl text-foreground tracking-tight sm:text-5xl">
-                  Talk to{" "}
-                  <span className="font-normal font-serif text-muted-foreground italic">
-                    a human.
-                  </span>
+                <h1 className="text-balance font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
+                  Talk to a human
                 </h1>
                 <p className="mt-5 max-w-md text-base text-muted-foreground leading-relaxed sm:text-lg">
                   Questions, bug reports, feedback, partnership ideas. Every
@@ -118,7 +115,7 @@ export default function ContactPage() {
           </Section>
 
           {/* Channel grid — label-over-value cells with shared hairlines */}
-          <Section caption="Channels">
+          <Section>
             <div className="px-5 py-16 sm:px-9 sm:py-20">
               <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border/60 bg-border/60 shadow-card sm:grid-cols-2 lg:grid-cols-3 dark:shadow-none">
                 {channels.map((c) => (

@@ -1,3 +1,5 @@
+import type { QrStyle } from "@/lib/api/qr-style"
+
 import { SPOO_MARK_DATA_URI } from "./logo"
 import type {
   DotStyle,
@@ -29,15 +31,13 @@ export const FG_PRESETS = [
 export const DEFAULT_DESIGN: QrDesign = {
   v: 1,
   fgColor: "#1B1B1F",
-  dotStyle: "rounded",
+  dotStyle: "square",
   markerBorderStyle: "rounded-square",
   markerCenterStyle: "circle",
 }
 
-/** Fixed non-choices: the tile stays light (scannability floor) and the
-    center always carries the spoo mark; user logo control is a later,
-    paid feature. The COLOR ghost, deliberately: the ink silhouette has no
-    interior detail and reads as a smudge at code scale. */
+/** The tile always stays light (scannability floor), so the mark is the
+    solid black ghost. Hiding it is the Pro qr_custom_logo feature. */
 export const QR_BG_COLOR = "#ffffff"
 // 0.26 compensates for the white pad baked into the asset; the excavated
 // area stays ~7% of the code, well inside level H's 30% budget.
@@ -45,6 +45,9 @@ export const QR_CENTER_LOGO: { src: string; scale: number } | null = {
   src: SPOO_MARK_DATA_URI,
   scale: 0.26,
 }
+
+// An uploaded logo carries no white pad of its own, so it sits smaller.
+const CUSTOM_LOGO_SCALE = 0.22
 
 export const QR_STORAGE_KEY = "spoo.qr_design.v1"
 export const QR_DESIGN_CHANGED = "spoo:qr-design-changed"
@@ -79,6 +82,15 @@ export function readQrDesign(): QrDesign {
       markerCenterStyle:
         oneOf(p.markerCenterStyle, MARKER_CENTER_STYLES) ??
         DEFAULT_DESIGN.markerCenterStyle,
+      logo:
+        p.logo === "none"
+          ? "none"
+          : p.logo === "custom" && typeof p.logoUrl === "string" && p.logoUrl
+            ? "custom"
+            : "spoo",
+      ...(p.logo === "custom" && typeof p.logoUrl === "string" && p.logoUrl
+        ? { logoUrl: p.logoUrl }
+        : {}),
     }
   } catch {
     return DEFAULT_DESIGN
@@ -110,17 +122,52 @@ export function qrValue(shortUrl: string): string {
   return `${shortUrl}${shortUrl.includes("?") ? "&" : "?"}qr=1`
 }
 
+/** What actually renders: without the Pro feature the mark always shows,
+    even if a design saved while on Pro hid it. */
+export function effectiveQrDesign(design: QrDesign, canHideLogo: boolean) {
+  return canHideLogo ? design : { ...design, logo: "spoo" as const }
+}
+
+export function designFromStyle(style: QrStyle): QrDesign {
+  return {
+    v: 1,
+    fgColor: style.color,
+    dotStyle: style.dot_style,
+    markerBorderStyle: style.marker_border,
+    markerCenterStyle: style.marker_center,
+    logo: style.logo,
+    logoUrl: style.logo_url ?? undefined,
+  }
+}
+
+export function styleFromDesign(design: QrDesign): QrStyle {
+  return {
+    color: design.fgColor.toUpperCase(),
+    dot_style: design.dotStyle,
+    marker_border: design.markerBorderStyle,
+    marker_center: design.markerCenterStyle,
+    logo: design.logo ?? "spoo",
+    logo_url: design.logo === "custom" ? design.logoUrl : null,
+  }
+}
+
 export function getQrRenderProps(
   shortUrl: string,
   design: QrDesign,
   opts: { size: number; margin: number }
 ): QrRenderProps {
+  const logo =
+    design.logo === "none"
+      ? null
+      : design.logo === "custom" && design.logoSrc
+        ? { src: design.logoSrc, scale: CUSTOM_LOGO_SCALE }
+        : QR_CENTER_LOGO
   return {
     value: qrValue(shortUrl),
     size: opts.size,
-    // H whenever the mark occupies the center, so the excavated modules
-    // stay within the error-correction budget.
-    level: QR_CENTER_LOGO ? "H" : "Q",
+    // The mark clears about 7% of the modules; Q recovers 25%, and H would
+    // add a version (more, smaller dots) for nothing.
+    level: "Q",
     bgColor: QR_BG_COLOR,
     fgColor: design.fgColor,
     margin: opts.margin,
@@ -128,11 +175,11 @@ export function getQrRenderProps(
     markerBorderStyle: design.markerBorderStyle,
     markerCenterStyle: design.markerCenterStyle,
     markerColor: design.markerColor,
-    ...(QR_CENTER_LOGO && {
+    ...(logo && {
       imageSettings: {
-        src: QR_CENTER_LOGO.src,
-        width: Math.round(opts.size * QR_CENTER_LOGO.scale),
-        height: Math.round(opts.size * QR_CENTER_LOGO.scale),
+        src: logo.src,
+        width: Math.round(opts.size * logo.scale),
+        height: Math.round(opts.size * logo.scale),
         excavate: true,
       },
     }),

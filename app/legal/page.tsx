@@ -25,13 +25,13 @@ export const metadata: Metadata = {
 
 const live = legalDocs.map((d) => ({
   title: d.title,
-  meta: `updated ${d.lastUpdated}`,
+  meta: `Updated ${d.lastUpdated}`,
   href: `/${d.slug}`,
 }))
 
 const placeholders = upcomingPolicies.map((title) => ({
   title,
-  meta: "coming soon",
+  meta: "Coming soon",
   href: null,
 }))
 
@@ -46,18 +46,11 @@ export default function LegalIndexPage() {
       <Header />
       <main className="overflow-hidden pt-20">
         <PageFrame>
-          <Section caption="Legal">
+          <Section>
             <div className="px-5 pt-24 pb-24 sm:px-9">
               <SectionHeading
                 level={1}
-                title={
-                  <>
-                    The paperwork,{" "}
-                    <span className="font-normal font-serif text-muted-foreground italic">
-                      kept honest.
-                    </span>
-                  </>
-                }
+                title="The paperwork, kept honest"
                 description="Everything that governs your use of spoo.me, in one place."
               />
 

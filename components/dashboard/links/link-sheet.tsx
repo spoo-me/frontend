@@ -1,29 +1,33 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUpRight } from "lucide-react"
-import { motion } from "motion/react"
+import { X } from "lucide-react"
 
 import { listCustomDomains, type UrlListItem } from "@/lib/api"
-import { linkDetailPath } from "@/lib/link-detail"
-import { formatCount, formatWhen } from "@/lib/format"
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { domainOf, formatCount, formatWhen } from "@/lib/format"
+import { cn } from "@/lib/utils"
+import { Favicon } from "@/components/dashboard/dim-icon"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+} from "@/components/ui/sheet"
 import { StatusPill } from "@/components/dashboard/status-pill"
 import { ScheduledState } from "@/components/dashboard/links/scheduled-state"
-import { useFeature } from "@/hooks/use-features"
+import { useFeature } from "@/hooks/use-entitlements"
 import { CopyButton } from "@/components/dashboard/copy-button"
 import {
   LinkActions,
   shortUrlOf,
 } from "@/components/dashboard/links/link-actions"
 import { LinkSettingsForm } from "@/components/dashboard/links/link-settings-form"
-import { TagList } from "@/components/dashboard/tags/tag-picker"
 
 /**
- * Quick sheet — URL-addressable (?link=alias, wired by the links page).
- * At-a-glance stats + the SAME settings form the detail page renders.
+ * Quick edit sidebar: URL-addressable (?link=alias, wired by the links page).
+ * Sticky header + scrollable settings bands + pinned save bar when dirty.
  */
 export function LinkSheet({
   link,
@@ -34,11 +38,27 @@ export function LinkSheet({
   link: UrlListItem | null
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The saved link. The page re-addresses ?link= with it: a rename moves
-      the link out from under the old param, which otherwise resolves to a
-      404 and leaves the sheet stuck on "loading…" forever. */
   onSaved?: (next: UrlListItem) => void
 }) {
+  const [collapsed, setCollapsed] = React.useState(false)
+  React.useEffect(() => {
+    setCollapsed(false)
+  }, [link?.id, open])
+
+  const handleBodyScroll = React.useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      const el = e.currentTarget
+      const y = el.scrollTop
+      setCollapsed((prev) => {
+        if (!prev && y > 40 && el.scrollHeight - el.clientHeight > 140)
+          return true
+        if (prev && y < 10) return false
+        return prev
+      })
+    },
+    []
+  )
+
   const showDomains = useFeature("custom_domains") === "enabled"
   const domains = useQuery({
     queryKey: ["domains"],
@@ -55,14 +75,10 @@ export function LinkSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      {/* Full width on phones: the base primitive's w-3/4 leaves a useless
-          blurred sliver of the list and starves the form. The data-variant
-          override is what actually beats data-[side=right]:w-3/4; ≥sm the
-          sheet widens past the primitive's max-w-sm, which read cramped
-          for the settings form. */}
       <SheetContent
         side="right"
-        className="gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
+        showCloseButton={!link}
+        className="flex flex-col gap-0 overflow-hidden bg-background p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[680px]"
       >
         {!link ? (
           <>
@@ -73,95 +89,107 @@ export function LinkSheet({
           </>
         ) : (
           <>
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.25,
-                ease: [0.16, 1, 0.3, 1],
-                delay: 0.05,
-              }}
-              className="border-border/60 border-b bg-muted px-5 pt-5 pb-4 dark:bg-muted/40"
+            <div
+              className={cn(
+                "shrink-0 border-border/60 border-b bg-muted px-6 pt-5 pb-4 transition-shadow duration-200 dark:bg-muted/40",
+                collapsed && "shadow-[0_1px_3px_rgb(0_0_0/0.06)]"
+              )}
             >
-              <SheetTitle className="flex items-center gap-2 pr-8 text-left">
-                <span className="truncate font-medium font-mono text-foreground text-sm">
-                  {(link.domain ?? "spoo.me") + "/" + link.alias}
+              <div className="flex items-center gap-3.5">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-card">
+                  <Favicon
+                    domain={domainOf(link.long_url) || "spoo.me"}
+                    className="size-6"
+                  />
                 </span>
-                <CopyButton
-                  value={shortUrlOf(link)}
-                  trackAs="copy_short_link"
-                />
-                <span className="ml-auto flex items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <SheetTitle className="flex items-center gap-1.5 text-left">
+                    <span className="truncate font-medium font-mono text-[15px] text-foreground">
+                      {(link.domain ?? "spoo.me") + "/" + link.alias}
+                    </span>
+                    <CopyButton
+                      value={shortUrlOf(link)}
+                      trackAs="copy_short_link"
+                    />
+                  </SheetTitle>
+                  <p className="ph-no-capture mt-0.5 truncate text-muted-foreground text-sm">
+                    {link.long_url}
+                  </p>
+                </div>
+                <span className="flex shrink-0 items-center gap-1">
                   {link.status === "SCHEDULED" && link.starts_at != null ? (
                     <ScheduledState startsAt={link.starts_at} />
                   ) : (
                     <StatusPill status={link.status} />
                   )}
                   <LinkActions
+                    key={link.id}
                     link={link}
                     onDeleted={() => onOpenChange(false)}
                   />
+                  <SheetClose asChild>
+                    <Button variant="ghost" size="icon-sm" aria-label="Close">
+                      <X />
+                    </Button>
+                  </SheetClose>
                 </span>
-              </SheetTitle>
-              <p className="ph-no-capture mt-1 truncate text-muted-foreground text-xs">
-                {link.long_url}
-              </p>
-              {link.tags && link.tags.length > 0 && (
-                <TagList tags={link.tags} limit={6} className="mt-2" />
-              )}
+              </div>
 
-              <div className="mt-4 grid grid-cols-3 divide-x divide-border/60 rounded-xl border border-border/60 bg-card">
-                <div className="px-3 py-2.5">
-                  <div className="label-mono text-[10px] text-muted-foreground/70">
-                    Clicks
-                  </div>
-                  <div className="mt-0.5 font-mono font-semibold text-foreground text-lg tabular-nums">
-                    {formatCount(link.total_clicks)}
-                  </div>
-                </div>
-                <div className="px-3 py-2.5">
-                  <div className="label-mono text-[10px] text-muted-foreground/70">
-                    Last click
-                  </div>
-                  <div className="mt-0.5 truncate text-foreground text-xs leading-7">
-                    {formatWhen(link.last_click)}
-                  </div>
-                </div>
-                <div className="px-3 py-2.5">
-                  <div className="label-mono text-[10px] text-muted-foreground/70">
-                    Created
-                  </div>
-                  <div className="mt-0.5 truncate text-foreground text-xs leading-7">
-                    {formatWhen(link.created_at)}
+              <div
+                aria-hidden={collapsed}
+                className={cn(
+                  "grid transition-[grid-template-rows] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                  collapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+                )}
+              >
+                <div className="overflow-hidden">
+                  <div
+                    className={cn(
+                      "pt-4 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                      collapsed
+                        ? "pointer-events-none -translate-y-2 scale-[0.98] opacity-0"
+                        : "translate-y-0 scale-100 opacity-100"
+                    )}
+                  >
+                    <div className="grid grid-cols-3 divide-x divide-border/60 rounded-xl border border-border/60 bg-card">
+                      <div className="px-4 py-3">
+                        <div className="text-[13px] text-muted-foreground">
+                          Clicks
+                        </div>
+                        <div className="mt-1 font-medium font-mono text-foreground text-lg tabular-nums leading-7">
+                          {formatCount(link.total_clicks)}
+                        </div>
+                      </div>
+                      <div className="px-4 py-3">
+                        <div className="text-[13px] text-muted-foreground">
+                          Last click
+                        </div>
+                        <div className="mt-1 truncate text-foreground text-sm leading-7">
+                          {formatWhen(link.last_click)}
+                        </div>
+                      </div>
+                      <div className="px-4 py-3">
+                        <div className="text-[13px] text-muted-foreground">
+                          Created
+                        </div>
+                        <div className="mt-1 truncate text-foreground text-sm leading-7">
+                          {formatWhen(link.created_at)}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
+            </div>
 
-              <Link
-                href={linkDetailPath(link)}
-                className="mt-3 inline-flex items-center gap-1 text-muted-foreground text-xs underline underline-offset-4 transition-colors duration-150 hover:text-foreground"
-              >
-                Open full page for analytics and history
-                <ArrowUpRight className="size-3" />
-              </Link>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.25,
-                ease: [0.16, 1, 0.3, 1],
-                delay: 0.12,
-              }}
-              className="px-5 py-5"
-            >
-              <LinkSettingsForm
-                link={link}
-                domains={domainOptions}
-                onSaved={onSaved}
-              />
-            </motion.div>
+            <LinkSettingsForm
+              key={link.id}
+              link={link}
+              domains={domainOptions}
+              layout="sheet"
+              onSaved={onSaved}
+              onBodyScroll={handleBodyScroll}
+            />
           </>
         )}
       </SheetContent>

@@ -122,7 +122,7 @@ export function DomainRecords({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        <span className="font-mono text-[11px] text-muted-foreground/70">
+        <span className="text-[13px] text-muted-foreground/70">
           check elsewhere:
         </span>
         {checkLinks.map((link) => (
@@ -131,7 +131,7 @@ export function DomainRecords({
             href={link.href}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-0.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
           >
             {link.label}
             <ArrowUpRight className="size-3" />
@@ -151,9 +151,7 @@ function RecordGroup({
 }) {
   return (
     <div className="px-5 py-3.5">
-      <div className="font-mono text-[10px] text-muted-foreground/60 uppercase tracking-widest">
-        {title}
-      </div>
+      <div className="text-[13px] text-muted-foreground/60">{title}</div>
       <div className="mt-1.5">{children}</div>
     </div>
   )
@@ -230,7 +228,7 @@ function ListRow({ name, values }: { name: string; values: string[] }) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+            className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
           >
             show all {values.length}
           </button>

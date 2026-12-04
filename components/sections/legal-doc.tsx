@@ -14,7 +14,7 @@ export function LegalDocPage({ doc }: { doc: LegalDoc }) {
       {/* No overflow-hidden here — it would break the sticky sidebar */}
       <main className="pt-20">
         <PageFrame className="overflow-visible">
-          <Section caption="Legal">
+          <Section>
             <div className="grid lg:grid-cols-[17rem_1fr] lg:divide-x lg:divide-border/60">
               {/* Doc switcher rail */}
               <aside className="hidden px-5 pt-20 sm:px-9 lg:block lg:px-8">
@@ -50,7 +50,7 @@ export function LegalDocPage({ doc }: { doc: LegalDoc }) {
                   </Link>
                 </nav>
                 <header className="mt-6 max-w-3xl lg:mt-0">
-                  <h1 className="text-balance font-semibold text-5xl text-foreground tracking-tight sm:text-6xl lg:text-7xl">
+                  <h1 className="text-balance font-medium text-5xl text-foreground tracking-tight sm:text-6xl lg:text-7xl">
                     {doc.title}
                   </h1>
                   <p className="mt-8 text-base text-muted-foreground">

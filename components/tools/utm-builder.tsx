@@ -167,7 +167,7 @@ export function UtmBuilder() {
           <label key={f.key} className="block">
             <span className="flex items-center gap-1.5">
               <f.icon className="size-3.5 text-muted-foreground/70" />
-              <span className="label-mono text-muted-foreground">
+              <span className="font-mono text-muted-foreground text-xs">
                 {f.label}
               </span>
             </span>

@@ -24,6 +24,7 @@ import {
 import { formatWhen } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useFeatureGuard } from "@/hooks/use-features"
+import { LimitUsage, Limited } from "@/components/plan/limited"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -44,6 +45,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Panel } from "@/components/dashboard/section"
 import { EndpointDialog } from "@/components/dashboard/webhooks/endpoint-dialog"
+import { PageHeader } from "@/components/dashboard/page-header"
+import { StatusPill } from "@/components/dashboard/status-pill"
 
 function hostOf(url: string) {
   try {
@@ -61,8 +64,10 @@ function EndpointRow({ endpoint }: { endpoint: WebhookEndpoint }) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [confirmOpen, setConfirmOpen] = React.useState(false)
-  const invalidate = () =>
+  const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["webhooks"] })
+    queryClient.invalidateQueries({ queryKey: ["entitlements"] })
+  }
 
   const sendTest = useMutation({
     mutationFn: () => sendTestWebhook(endpoint.id),
@@ -129,18 +134,11 @@ function EndpointRow({ endpoint }: { endpoint: WebhookEndpoint }) {
           <span className="truncate font-medium text-foreground text-sm">
             {endpointName(endpoint)}
           </span>
-          {disabled && (
-            <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-[10px] text-destructive">
-              disabled
-            </span>
-          )}
-          {paused && (
-            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[10px] text-muted-foreground">
-              paused
-            </span>
+          {(disabled || paused) && (
+            <StatusPill status={endpoint.status} kind="webhook" explain />
           )}
         </div>
-        <div className="mt-1 truncate text-muted-foreground text-xs">
+        <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
           {hostOf(endpoint.url)} ·{" "}
           {endpoint.last_delivery_at
             ? `last delivery ${formatWhen(endpoint.last_delivery_at)}`
@@ -216,9 +214,9 @@ function EndpointRow({ endpoint }: { endpoint: WebhookEndpoint }) {
 
 export default function WebhooksPage() {
   const router = useRouter()
-  const webhooksEnabled = useFeatureGuard("webhooks", () =>
-    router.replace("/dashboard")
-  )
+  const webhooksEnabled =
+    useFeatureGuard("webhooks", () => router.replace("/dashboard")) ===
+    "enabled"
   const [createOpen, setCreateOpen] = React.useState(false)
 
   const webhooks = useQuery({
@@ -230,21 +228,25 @@ export default function WebhooksPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl pb-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <span className="label-mono text-muted-foreground/60">Webhooks</span>
-          <h1 className="mt-2 font-semibold text-foreground text-xl tracking-tight">
-            Endpoints
-          </h1>
-          <p className="mt-1 text-muted-foreground text-sm">
-            Signed event deliveries for your account&apos;s events.
-          </p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus data-icon="inline-start" />
-          New endpoint
-        </Button>
-      </div>
+      <PageHeader
+        title="Webhooks"
+        description={
+          <>
+            Signed event deliveries for your account's events.
+            <LimitUsage limit="webhook_endpoints_max" noun="endpoints" />
+          </>
+        }
+        action={
+          items.length > 0 && (
+            <Limited
+              limit="webhook_endpoints_max"
+              onAdd={() => setCreateOpen(true)}
+            >
+              New endpoint
+            </Limited>
+          )
+        }
+      />
 
       <Panel className="mt-6">
         {webhooks.isPending ? (
@@ -253,9 +255,9 @@ export default function WebhooksPage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : !items.length ? (
-          <div className="pattern-dots m-4 flex h-40 flex-col items-center justify-center gap-3 rounded-lg">
-            <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
-              No endpoints yet
+          <div className="flex flex-col items-center justify-center gap-3 py-10">
+            <span className="text-[13px] text-muted-foreground">
+              No endpoints yet.
             </span>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus data-icon="inline-start" />

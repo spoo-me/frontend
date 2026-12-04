@@ -194,7 +194,7 @@ export function TagFields({
             )
           })}
           {!icons.length && (
-            <span className="col-span-10 py-3 text-center font-mono text-[11px] text-muted-foreground/60">
+            <span className="col-span-10 py-3 text-center text-[13px] text-muted-foreground/60">
               no icons match
             </span>
           )}

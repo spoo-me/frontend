@@ -13,6 +13,7 @@ import {
   EyeOff,
   Link2,
   Loader2,
+  QrCode,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -34,6 +35,7 @@ import {
   type ShortUrl,
 } from "@/lib/api"
 import { useCreateOptionTracker } from "@/hooks/use-create-option-tracker"
+import { QrModal } from "@/components/shared/qr-modal"
 
 /* v1 field names -> the options fold's fields, so a server rejection on a
    folded-away input can open the fold before showing its message. */
@@ -79,6 +81,7 @@ export function InstantShortener({
   const [showPassword, setShowPassword] = React.useState(false)
   const [state, setState] = React.useState<State>({ kind: "idle" })
   const [copied, setCopied] = React.useState(false)
+  const [qrOpen, setQrOpen] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const cardRef = React.useRef<HTMLDivElement>(null)
   // Deliberate option use (set <-> cleared edges only) — server logs can't
@@ -273,6 +276,15 @@ export function InstantShortener({
                   </>
                 )}
               </Button>
+              <Button
+                onClick={() => setQrOpen(true)}
+                size="sm"
+                variant="ghost"
+                aria-label="QR code"
+                className="h-9 text-muted-foreground hover:text-foreground"
+              >
+                <QrCode className="size-3.5" />
+              </Button>
               <Button onClick={reset} size="sm" variant="ghost" className="h-9">
                 New
               </Button>
@@ -437,6 +449,15 @@ export function InstantShortener({
           </motion.form>
         )}
       </AnimatePresence>
+
+      {state.kind === "success" && (
+        <QrModal
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+          shortUrl={state.short}
+          alias={state.code}
+        />
+      )}
     </div>
   )
 }

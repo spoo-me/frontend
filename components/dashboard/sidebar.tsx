@@ -7,6 +7,7 @@ import { motion } from "motion/react"
 import {
   BookOpen,
   ChevronsUpDown,
+  Crown,
   LogOut,
   PanelLeft,
   Search,
@@ -34,16 +35,24 @@ import {
 } from "@/components/dashboard/nav"
 import { openDashboardCommandMenu } from "@/components/dashboard/command-menu"
 import { useFeatures } from "@/hooks/use-features"
+import { PRO_BUTTON, ProMark } from "@/components/plan/pro-mark"
+import { Button } from "@/components/ui/button"
+import { usePlan } from "@/hooks/use-entitlements"
+import { PRICING_ENABLED } from "@/lib/flags"
 
 const COLLAPSE_KEY = "spoo:sidebar-collapsed"
 
 function NavRow({
   item,
   collapsed,
+  locked = false,
   onNavigate,
 }: {
   item: DashboardNavItem
   collapsed: boolean
+  /** The plan does not include this surface: the row leads to the real
+      page as usual and carries the Pro mark. */
+  locked?: boolean
   onNavigate?: () => void
 }) {
   const pathname = usePathname()
@@ -53,7 +62,9 @@ function NavRow({
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? item.title : undefined}
+      aria-label={
+        collapsed ? (locked ? `${item.title} (Pro)` : item.title) : undefined
+      }
       className={cn(
         "relative flex h-10 items-center gap-2.5 rounded-lg font-medium text-sm transition-colors duration-150",
         collapsed ? "justify-center px-0" : "px-2.5",
@@ -75,36 +86,26 @@ function NavRow({
         />
       )}
       <item.icon className="relative size-4 shrink-0" strokeWidth={1.75} />
-      {!collapsed && <span className="relative">{item.title}</span>}
+      {!collapsed && <span className="relative flex-1">{item.title}</span>}
+      {!collapsed && locked && <ProMark className="relative" />}
     </Link>
   )
 }
 
-function ResourceRow({
-  href,
-  icon: Icon,
-  label,
-  collapsed,
-}: {
-  href: string
-  icon: React.ElementType
-  label: string
-  collapsed: boolean
-}) {
+function UpgradeButton({ collapsed }: { collapsed: boolean }) {
+  const plan = usePlan()
+  if (!PRICING_ENABLED || plan?.name !== "free") return null
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={collapsed ? label : undefined}
-      className={cn(
-        "flex h-10 items-center gap-2.5 rounded-lg text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-accent/60 hover:text-foreground",
-        collapsed ? "justify-center px-0" : "px-2.5"
-      )}
-    >
-      <Icon className="size-4 shrink-0" />
-      {!collapsed && label}
-    </a>
+    <Button asChild className={cn("mb-3 w-full", PRO_BUTTON)}>
+      <Link
+        href="/upgrade?from=sidebar&return=/dashboard"
+        aria-label={collapsed ? "Upgrade to Pro" : undefined}
+        title={collapsed ? "Upgrade to Pro" : undefined}
+      >
+        <Crown data-icon="inline-start" />
+        {!collapsed && "Upgrade to Pro"}
+      </Link>
+    </Button>
   )
 }
 
@@ -115,8 +116,10 @@ function ResourceRow({
 function ProfilePill({ collapsed }: { collapsed: boolean }) {
   const { user, signOut } = useAuth()
   const router = useRouter()
+  const plan = usePlan()
   if (!user) return <div aria-hidden className="h-[52px]" />
   const name = user.user_name?.trim() || user.email.split("@")[0]
+  const isPro = PRICING_ENABLED && plan?.name === "pro"
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -126,7 +129,7 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
           className={cn(
             // Fixed height in both states: the peek animation stays a
             // pure horizontal reveal, nothing above the pill moves.
-            "flex h-[52px] w-full items-center gap-2.5 rounded-lg border border-border bg-card transition-colors duration-150 hover:bg-accent/40",
+            "flex h-[52px] w-full cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-card transition-colors duration-150 hover:bg-accent/40",
             collapsed
               ? "justify-center border-transparent bg-transparent p-0"
               : "px-2.5"
@@ -136,8 +139,11 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1 text-left">
-                <span className="block truncate font-medium text-[13px] text-foreground">
-                  {name}
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate font-medium text-[13px] text-foreground">
+                    {name}
+                  </span>
+                  {isPro && <ProMark className="shrink-0" />}
                 </span>
                 <span className="ph-no-capture block truncate text-[11px] text-muted-foreground">
                   {user.email}
@@ -150,8 +156,11 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
         <DropdownMenuLabel>
-          <span className="block truncate font-medium text-foreground text-xs">
-            {name}
+          <span className="flex items-center gap-1.5">
+            <span className="truncate font-medium text-foreground text-xs">
+              {name}
+            </span>
+            {isPro && <ProMark className="shrink-0" />}
           </span>
           <span className="ph-no-capture block truncate font-normal text-[11px] text-muted-foreground">
             {user.email}
@@ -161,6 +170,18 @@ function ProfilePill({ collapsed }: { collapsed: boolean }) {
         <DropdownMenuItem onSelect={() => router.push("/dashboard/settings")}>
           <Settings />
           Settings
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="https://spoo.me/docs" target="_blank" rel="noreferrer">
+            <BookOpen />
+            Docs
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="https://spoo.me/discord" target="_blank" rel="noreferrer">
+            <BrandIcons.discord />
+            Discord
+          </a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -201,14 +222,7 @@ export function SidebarContent({
           collapsed ? "justify-center" : "justify-between"
         )}
       >
-        {!collapsed && (
-          <span className="flex items-center gap-2">
-            <Logo withText={false} href="/dashboard" className="size-6" />
-            <span className="font-semibold text-[15px] text-foreground tracking-tight">
-              spoo.me
-            </span>
-          </span>
-        )}
+        {!collapsed && <Logo href="/dashboard" className="h-6" />}
         {collapsed ? (
           // Collapsed rail at rest: just the mark. Hovering the rail peeks
           // the whole sidebar open, so the logo needs no second job.
@@ -254,11 +268,11 @@ export function SidebarContent({
 
       <nav aria-label="Dashboard" className="mt-6">
         {dashboardNav.map((group, i) => {
-          const items = group.items.filter(
-            (item) =>
-              (!item.flag || dashboardFlags[item.flag]) &&
-              (!item.feature || features?.[item.feature] === "enabled")
-          )
+          const items = group.items.filter((item) => {
+            if (item.flag && !dashboardFlags[item.flag]) return false
+            const state = item.feature ? features?.[item.feature] : "enabled"
+            return state === "enabled" || state === "locked"
+          })
           if (!items.length) return null
           return (
             <div key={group.label}>
@@ -273,6 +287,10 @@ export function SidebarContent({
                   <NavRow
                     key={item.href}
                     item={item}
+                    locked={
+                      item.feature !== undefined &&
+                      features?.[item.feature] === "locked"
+                    }
                     collapsed={collapsed}
                     onNavigate={onNavigate}
                   />
@@ -292,20 +310,7 @@ export function SidebarContent({
           collapsed ? "-mx-2.5 px-2.5" : "-mx-4 px-4"
         )}
       >
-        <div className="mb-3 space-y-0.5">
-          <ResourceRow
-            href="https://spoo.me/docs"
-            icon={BookOpen}
-            label="Docs"
-            collapsed={collapsed}
-          />
-          <ResourceRow
-            href="https://spoo.me/discord"
-            icon={BrandIcons.discord}
-            label="Discord"
-            collapsed={collapsed}
-          />
-        </div>
+        <UpgradeButton collapsed={collapsed} />
         <ProfilePill collapsed={collapsed} />
       </div>
     </div>

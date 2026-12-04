@@ -69,6 +69,8 @@ const DISABLED_REASONS: Record<string, string> = {
     "Too many deliveries failed in a row after exhausting their retries.",
   secret_unreadable:
     "The stored secret can no longer be read. Delete this endpoint and create it again.",
+  over_limit:
+    "Paused because your plan allows fewer active webhook endpoints. Upgrade to Pro or remove another endpoint to resume.",
   admin: "Disabled by an administrator.",
 }
 
@@ -109,8 +111,8 @@ function DetailRow({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-baseline gap-3 px-4 py-2.5">
-      <span className="label-mono w-24 shrink-0 text-muted-foreground/60">
+    <div className="flex items-center gap-3 px-4 py-3">
+      <span className="w-24 shrink-0 text-muted-foreground text-sm">
         {label}
       </span>
       <div className="min-w-0 flex-1">{children}</div>
@@ -122,7 +124,7 @@ function DeliveryStatusText({ status }: { status: WebhookDelivery["status"] }) {
   return (
     <span
       className={cn(
-        "font-mono text-[11px]",
+        "text-sm",
         status === "failed" ? "text-destructive" : "text-muted-foreground"
       )}
     >
@@ -150,6 +152,7 @@ function DeliverySheet({
         queryKey: ["webhooks", webhookId, "deliveries"],
       })
       queryClient.invalidateQueries({ queryKey: ["webhooks"] })
+      queryClient.invalidateQueries({ queryKey: ["entitlements"] })
       if (next.status === "success") toast.success("Delivered")
       else
         toast.error("Still failing", {
@@ -210,7 +213,7 @@ function DeliverySheet({
                 </span>
                 <div className="mt-1.5 divide-y divide-border/60 rounded-lg border border-border/60">
                   {delivery.attempts.length === 0 && (
-                    <p className="px-3 py-2.5 font-mono text-[11px] text-muted-foreground/60">
+                    <p className="px-3 py-2.5 text-[13px] text-muted-foreground/60">
                       none yet
                       {delivery.next_attempt_at &&
                         ` · next ${formatWhen(delivery.next_attempt_at)}`}
@@ -263,7 +266,7 @@ function DeliverySheet({
                           {attempt.error &&
                             attempt.error !==
                               `status ${attempt.status_code}` && (
-                              <p className="mt-1 font-mono text-[11px] text-destructive">
+                              <p className="mt-1 text-[13px] text-destructive">
                                 {attempt.error}
                               </p>
                             )}
@@ -305,9 +308,10 @@ function DeliverySheet({
 export default function WebhookDetailPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
-  const webhooksEnabled = useFeatureGuard("webhooks", () =>
+  const webhooksState = useFeatureGuard("webhooks", () =>
     router.replace("/dashboard")
   )
+  const webhooksCanRead = webhooksState !== "hidden"
   const queryClient = useQueryClient()
   const [editOpen, setEditOpen] = React.useState(false)
   const [confirmOpen, setConfirmOpen] = React.useState(false)
@@ -320,7 +324,7 @@ export default function WebhookDetailPage() {
   const endpoint = useQuery({
     queryKey: ["webhooks", params.id],
     queryFn: () => getWebhook(params.id),
-    enabled: webhooksEnabled,
+    enabled: webhooksCanRead,
   })
   const ep = endpoint.data
 
@@ -328,14 +332,14 @@ export default function WebhookDetailPage() {
     queryKey: ["webhook-event-types"],
     queryFn: listWebhookEventTypes,
     staleTime: Number.POSITIVE_INFINITY,
-    enabled: webhooksEnabled,
+    enabled: webhooksCanRead,
   })
 
   const deliveries = useQuery({
     queryKey: ["webhooks", params.id, "deliveries", { page }],
     queryFn: () =>
       listWebhookDeliveries(params.id, { page, pageSize: PAGE_SIZE }),
-    enabled: webhooksEnabled,
+    enabled: webhooksCanRead,
     // The retry ladder resolves pending rows minutes later on its own
     // schedule; keep the log honest while any are in flight.
     refetchInterval: (query) =>
@@ -346,6 +350,7 @@ export default function WebhookDetailPage() {
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["webhooks"] })
+    queryClient.invalidateQueries({ queryKey: ["entitlements"] })
   }
 
   const sendTest = useMutation({
@@ -404,7 +409,7 @@ export default function WebhookDetailPage() {
       toast.error(e instanceof Error ? e.message : "Couldn't reveal"),
   })
 
-  if (endpoint.isPending) {
+  if (webhooksState === "hidden" || endpoint.isPending) {
     return (
       <div className="mx-auto w-full max-w-4xl">
         <Skeleton className="h-4 w-20" />
@@ -435,7 +440,7 @@ export default function WebhookDetailPage() {
           Webhooks
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <h1 className="truncate font-semibold text-foreground text-xl tracking-tight">
+          <h1 className="truncate font-medium text-foreground text-xl tracking-tight">
             {name}
           </h1>
           <StatusPill status={ep.status} kind="webhook" explain />
@@ -485,7 +490,7 @@ export default function WebhookDetailPage() {
           </div>
         </div>
         {/* The Deliveries list below already timestamps the latest one. */}
-        <p className="mt-1.5 font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+        <p className="mt-1 text-muted-foreground text-sm tabular-nums">
           created {formatWhen(ep.created_at)}
         </p>
       </div>
@@ -499,7 +504,7 @@ export default function WebhookDetailPage() {
                 <div className="font-medium text-foreground text-sm">
                   Deliveries stopped
                 </div>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-[13px] text-muted-foreground">
                   {DISABLED_REASONS[ep.disabled_reason ?? ""] ??
                     "Disabled by the system."}
                   {ep.last_failure_reason && (
@@ -510,13 +515,23 @@ export default function WebhookDetailPage() {
                   )}
                 </p>
               </div>
-              {ep.disabled_reason !== "secret_unreadable" && (
-                <Button
-                  disabled={setStatus.isPending}
-                  onClick={() => setStatus.mutate("active")}
-                >
-                  Resume deliveries
+              {ep.disabled_reason === "over_limit" ? (
+                <Button asChild>
+                  <Link
+                    href={`/upgrade?from=webhook_endpoints_max&return=${encodeURIComponent(`/dashboard/webhooks/${ep.id}`)}`}
+                  >
+                    Upgrade to Pro
+                  </Link>
                 </Button>
+              ) : (
+                ep.disabled_reason !== "secret_unreadable" && (
+                  <Button
+                    disabled={setStatus.isPending}
+                    onClick={() => setStatus.mutate("active")}
+                  >
+                    Resume deliveries
+                  </Button>
+                )
               )}
             </div>
           </Panel>
@@ -533,9 +548,9 @@ export default function WebhookDetailPage() {
                 <Skeleton className="h-8 w-full" />
               </div>
             ) : !rows.length ? (
-              <div className="pattern-dots m-4 flex h-28 flex-col items-center justify-center gap-2 rounded-lg">
-                <span className="rounded-lg border border-border border-dashed px-3 py-1.5 font-mono text-[11px] text-muted-foreground/70">
-                  No deliveries yet
+              <div className="flex flex-col items-center justify-center gap-3 py-10">
+                <span className="text-[13px] text-muted-foreground">
+                  No deliveries yet.
                 </span>
               </div>
             ) : (
@@ -546,25 +561,25 @@ export default function WebhookDetailPage() {
                       key={delivery.id}
                       type="button"
                       onClick={() => setOpenDeliveryId(delivery.id)}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150 hover:bg-accent/30"
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-accent/30"
                     >
-                      <span className="w-14 shrink-0">
+                      <span className="w-16 shrink-0">
                         <DeliveryStatusText status={delivery.status} />
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-mono text-foreground text-xs">
+                      <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-foreground">
                         {delivery.event_type}
                       </span>
                       {delivery.is_test && (
-                        <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[10px] text-muted-foreground">
+                        <span className="text-muted-foreground text-sm">
                           test
                         </span>
                       )}
                       {delivery.attempt_count > 1 && (
-                        <span className="font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+                        <span className="font-mono text-muted-foreground text-xs tabular-nums">
                           ×{delivery.attempt_count}
                         </span>
                       )}
-                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground/60 tabular-nums">
+                      <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
                         {formatWhen(delivery.created_at)}
                       </span>
                     </button>
@@ -618,7 +633,7 @@ export default function WebhookDetailPage() {
           <Panel className="mt-2 divide-y divide-border/60">
             <DetailRow label="URL">
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate font-mono text-foreground text-xs">
+                <span className="truncate font-mono text-[13px] text-foreground">
                   {ep.url}
                 </span>
                 <CopyButton value={ep.url} />
@@ -628,14 +643,14 @@ export default function WebhookDetailPage() {
               <span className="flex min-w-0 items-center gap-1.5">
                 {secret ? (
                   <>
-                    <code className="ph-no-capture truncate font-mono text-foreground text-xs">
+                    <code className="ph-no-capture truncate font-mono text-[13px] text-foreground">
                       {secret}
                     </code>
                     <CopyButton value={secret} trackAs="copy_webhook_secret" />
                   </>
                 ) : (
                   <>
-                    <span className="font-mono text-muted-foreground text-xs">
+                    <span className="font-mono text-[13px] text-muted-foreground">
                       {ep.signing_secret_prefix}…
                     </span>
                     <Button
@@ -657,7 +672,7 @@ export default function WebhookDetailPage() {
                 {ep.events.map((event) => (
                   <span
                     key={event}
-                    className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                    className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-muted-foreground text-xs"
                   >
                     {event}
                   </span>
@@ -665,7 +680,7 @@ export default function WebhookDetailPage() {
               </span>
             </DetailRow>
             <DetailRow label="Links">
-              <span className="font-mono text-foreground text-xs">
+              <span className="text-foreground text-sm">
                 {ep.scope_links
                   ? `${ep.scope_links.length} selected`
                   : "all links"}
@@ -673,13 +688,13 @@ export default function WebhookDetailPage() {
             </DetailRow>
             {ep.description && (
               <DetailRow label="Notes">
-                <span className="text-foreground text-xs">
+                <span className="text-foreground text-sm">
                   {ep.description}
                 </span>
               </DetailRow>
             )}
             <DetailRow label="Delivered">
-              <span className="font-mono text-foreground text-xs tabular-nums">
+              <span className="font-mono text-[13px] text-foreground tabular-nums">
                 {ep.total_successes} of {ep.total_deliveries}
               </span>
             </DetailRow>
@@ -695,7 +710,7 @@ export default function WebhookDetailPage() {
               <div className="font-medium text-foreground text-sm">
                 Delete this endpoint
               </div>
-              <div className="text-muted-foreground text-xs">
+              <div className="mt-0.5 text-[13px] text-muted-foreground">
                 Deliveries stop immediately and the secret stops working.
               </div>
             </div>
