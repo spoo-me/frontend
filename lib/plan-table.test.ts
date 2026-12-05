@@ -57,6 +57,11 @@ describe("buildPlanGroups", () => {
       plan: "Pro",
     })
     expect(row("Geo targeting").cells.pro).toEqual({ kind: "included" })
+    expect(row("Branded QR codes").cells).toEqual({
+      free: { kind: "needs", plan: "Pro" },
+      pro: { kind: "included" },
+      business: { kind: "included" },
+    })
     expect(row("Team seats").cells).toEqual({
       free: { kind: "needs", plan: "Business" },
       pro: { kind: "needs", plan: "Business" },
@@ -71,7 +76,6 @@ describe("buildPlanGroups", () => {
     for (const key of [
       "viral_full_tracking",
       "domain_polish",
-      "qr_custom_logo",
       "live_click_stream",
       "analytics_extra_views",
     ] as const)
