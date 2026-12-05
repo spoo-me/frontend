@@ -120,6 +120,7 @@ export function planFeatures(plans: PlansResponse | undefined): {
         ),
       },
       { icon: Image, text: "Custom social preview cards" },
+      { icon: QrCode, text: "Branded QR codes" },
       { icon: MapPin, text: "Geo targeting" },
       { icon: Split, text: "A/B split testing" },
       { icon: CalendarClock, text: "Link scheduling" },

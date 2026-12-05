@@ -127,6 +127,7 @@ export function buildPlanGroups(
         { key: "links", label: "Links and clicks", cells: all("Unlimited") },
         limit("custom_domains_max", free, pro, (n) => n.toLocaleString("en")),
         feature("custom_meta_tags", free, pro),
+        feature("qr_custom_logo", free, pro),
         limit("bulk_batch_max", free, pro, (n) => n.toLocaleString("en")),
       ],
     },
