@@ -10,6 +10,7 @@ import { displayUrl, domainOf } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useFeature } from "@/hooks/use-entitlements"
 import { DimensionIcon, dimensionLabel } from "@/components/dashboard/dim-icon"
+import { InfoHint } from "@/components/dashboard/info-hint"
 import { FeatureMark, PRO_BUTTON } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import {
@@ -67,6 +68,10 @@ export function GeoTargetingSection({
             <h3 className="font-medium text-[15px] text-foreground">
               Geo targeting
             </h3>
+            <InfoHint label="How geo targeting works">
+              Matches the visitor&apos;s country at redirect time. One rule per
+              country, up to 50; everyone else follows the main destination.
+            </InfoHint>
             <FeatureMark feature="geo_targeting" />
           </div>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
@@ -196,8 +201,12 @@ function GeoRulesModal({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="gap-5 p-6 sm:max-w-[640px]">
           <DialogHeader>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <DialogTitle>Geo targeting</DialogTitle>
+              <InfoHint label="How geo targeting works">
+                Country lookup runs at the edge using visitor IP. Rules take
+                effect right after saving.
+              </InfoHint>
               <FeatureMark feature="geo_targeting" />
             </div>
             <DialogDescription>
@@ -283,6 +292,10 @@ export function AbTestingSection({
             <h3 className="font-medium text-[15px] text-foreground">
               A/B testing
             </h3>
+            <InfoHint label="How A/B testing works">
+              Split clicks by percentage weight across alternate URLs. The main
+              destination keeps any remaining percentage.
+            </InfoHint>
             <FeatureMark feature="ab_variants" />
           </div>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
@@ -437,8 +450,12 @@ function VariantsModal({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="gap-5 p-6 sm:max-w-[640px]">
           <DialogHeader>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <DialogTitle>A/B testing</DialogTitle>
+              <InfoHint label="How A/B testing works">
+                Click analytics break down by variant so you can compare
+                performance across destinations.
+              </InfoHint>
               <FeatureMark feature="ab_variants" />
             </div>
             <DialogDescription>

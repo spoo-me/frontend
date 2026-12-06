@@ -17,6 +17,7 @@ import {
   Lock,
   Pencil,
   Plus,
+  QrCode,
   RotateCcw,
   Shield,
   Shuffle,
@@ -69,6 +70,7 @@ import {
 import { FeatureMark, ProMark, PRO_BUTTON } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import { DateTimeField } from "@/components/dashboard/date-time-field"
+import { InfoHint } from "@/components/dashboard/info-hint"
 import { Kbd } from "@/components/dashboard/kbd"
 import { PasswordInput } from "@/components/dashboard/password-input"
 import { Segmented } from "@/components/dashboard/segmented"
@@ -115,6 +117,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 const OPEN_EVENT = "spoo:new-link"
 const STATE_EVENT = "spoo:composer-open"
@@ -215,6 +222,16 @@ const pickWord = () => WORDS[randInt(WORDS.length)]
 // two words and two digits was under 16, small enough to walk online.
 const suggestPassword = () =>
   `${pickWord()}.${pickWord()}.${pickWord()}.${100 + randInt(900)}`
+const SHORT_CODE_ALPHABET =
+  "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ"
+// Backend v2 uses 7-char codes; 6-char codes fall back to legacy v1-first lookup.
+const suggestRandomCode = (len = 7) => {
+  let out = ""
+  for (let i = 0; i < len; i++) {
+    out += SHORT_CODE_ALPHABET[randInt(SHORT_CODE_ALPHABET.length)]
+  }
+  return out
+}
 const suggestAlias = () => `${pickWord()}-${10 + randInt(89)}`
 
 const SOCIAL_PLATFORMS = [
@@ -227,12 +244,14 @@ const SOCIAL_PLATFORMS = [
 
 function Field({
   label,
+  info,
   hint,
   error,
   badge,
   children,
 }: {
   label: string
+  info?: React.ReactNode
   hint?: string
   error?: string | null
   badge?: React.ReactNode
@@ -242,6 +261,7 @@ function Field({
     <div className="space-y-1.5">
       <span className="flex min-h-5 items-center gap-1.5">
         <Label className="font-medium text-foreground text-sm">{label}</Label>
+        {info}
         {badge}
       </span>
       {children}
@@ -377,7 +397,13 @@ function ScheduleSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>Schedule &amp; limits</DialogTitle>
+          <DialogTitle className="flex items-center gap-1.5">
+            Schedule &amp; limits
+            <InfoHint label="About schedule and limits">
+              Times use your local timezone and apply automatically at redirect
+              time.
+            </InfoHint>
+          </DialogTitle>
           <DialogDescription>
             Control when this link goes live, expires, or reaches a click cap.
           </DialogDescription>
@@ -389,6 +415,11 @@ function ScheduleSubDialog({
               <div className="space-y-4">
                 <Field
                   label="Starts"
+                  info={
+                    <InfoHint label="About start time">
+                      Keep this link inactive until the scheduled date and time.
+                    </InfoHint>
+                  }
                   badge={<FeatureMark feature="link_scheduling" />}
                   error={startPassed}
                 >
@@ -404,6 +435,12 @@ function ScheduleSubDialog({
                 {draft.startsAt && (
                   <Field
                     label="Before it starts"
+                    info={
+                      <InfoHint label="About pre-start redirect">
+                        Optional URL to redirect visitors who open this link
+                        before it goes live.
+                      </InfoHint>
+                    }
                     error={preStartProblem}
                     hint="Blank shows a waiting page."
                   >
@@ -419,7 +456,15 @@ function ScheduleSubDialog({
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Expires" error={orderProblem}>
+            <Field
+              label="Expires"
+              info={
+                <InfoHint label="About expiration">
+                  Stop redirecting to the destination after this date and time.
+                </InfoHint>
+              }
+              error={orderProblem}
+            >
               <ClearableDate
                 value={draft.expiry}
                 onChange={(v) => patch({ expiry: v })}
@@ -428,7 +473,16 @@ function ScheduleSubDialog({
                 clearLabel="Clear expiration"
               />
             </Field>
-            <Field label="Max clicks" error={maxClicksProblem}>
+            <Field
+              label="Max clicks"
+              info={
+                <InfoHint label="About click limit">
+                  Automatically expire this link once it reaches this total
+                  click count.
+                </InfoHint>
+              }
+              error={maxClicksProblem}
+            >
               <Input
                 type="number"
                 min={1}
@@ -445,6 +499,12 @@ function ScheduleSubDialog({
             <Velvet feature="expired_fallback">
               <Field
                 label="After it ends"
+                info={
+                  <InfoHint label="About expired redirect">
+                    Optional URL to send visitors to once the link expires or
+                    hits its click cap.
+                  </InfoHint>
+                }
                 badge={<FeatureMark feature="expired_fallback" />}
                 error={fallbackProblem}
                 hint="Blank shows an ended page."
@@ -527,7 +587,13 @@ function PasswordSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[460px]">
         <DialogHeader>
-          <DialogTitle>Password</DialogTitle>
+          <DialogTitle className="flex items-center gap-1.5">
+            Password
+            <InfoHint label="About password protection">
+              Passwords are stored hashed and can be changed or removed anytime
+              from link settings.
+            </InfoHint>
+          </DialogTitle>
           <DialogDescription>
             Visitors must enter this password before being redirected.
           </DialogDescription>
@@ -616,8 +682,12 @@ function GeoSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[640px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-1.5">
             Geo targeting
+            <InfoHint label="How geo targeting works">
+              Matches the visitor&apos;s country at redirect time. One rule per
+              country, up to 50; everyone else follows the main destination.
+            </InfoHint>
             <FeatureMark feature="geo_targeting" />
           </DialogTitle>
           <DialogDescription>
@@ -689,8 +759,13 @@ function AbSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[640px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-1.5">
             A/B testing
+            <InfoHint label="How A/B testing works">
+              Split clicks by percentage weight across alternate URLs. Any
+              remaining share goes to the main destination, and stats stay
+              per-variant.
+            </InfoHint>
             <FeatureMark feature="ab_variants" />
           </DialogTitle>
           <DialogDescription>
@@ -772,7 +847,13 @@ function QrSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[580px]">
         <DialogHeader>
-          <DialogTitle>QR code</DialogTitle>
+          <DialogTitle className="flex items-center gap-1.5">
+            QR code
+            <InfoHint label="About QR code">
+              Saved style applies to downloaded PNG, SVG, and JPEG exports for
+              this link.
+            </InfoHint>
+          </DialogTitle>
           <DialogDescription>
             Customize how this link&apos;s QR code looks. Scans land in this
             link&apos;s analytics.
@@ -858,8 +939,12 @@ function MetaSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[880px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-1.5">
             Social preview
+            <InfoHint label="About social preview">
+              Overrides the destination page&apos;s Open Graph card when shared
+              on X, Slack, Discord, WhatsApp, and LinkedIn.
+            </InfoHint>
             <FeatureMark feature="custom_meta_tags" />
           </DialogTitle>
           <DialogDescription>
@@ -933,7 +1018,15 @@ export function LinkComposer() {
   const [qrFor, setQrFor] = React.useState<ShortUrl | null>(null)
   const optionUse = useCreateOptionTracker("composer")
 
+  const openRef = React.useRef(false)
+  const suppressChipTooltipUntilRef = React.useRef(0)
+  const closeSub = React.useCallback(() => {
+    suppressChipTooltipUntilRef.current = performance.now() + 250
+    setSub(null)
+  }, [])
+
   React.useEffect(() => {
+    openRef.current = open
     if (open) trackUiAction("composer_opened")
     window.dispatchEvent(new CustomEvent(STATE_EVENT, { detail: open }))
   }, [open])
@@ -945,10 +1038,14 @@ export function LinkComposer() {
 
   // Backend-gated capabilities: hidden features simply don't exist here;
   // locked ones keep their place and render with the Pro mark / Velvet.
-  const showGeo = useFeature("geo_targeting") !== "hidden"
+  const geoState = useFeature("geo_targeting")
+  const showGeo = geoState !== "hidden"
+  const geoLocked = geoState === "locked"
   const showScheduling = useFeature("link_scheduling") !== "hidden"
   const showFallback = useFeature("expired_fallback") !== "hidden"
-  const showVariants = useFeature("ab_variants") !== "hidden"
+  const abState = useFeature("ab_variants")
+  const showVariants = abState !== "hidden"
+  const abLocked = abState === "locked"
   const metaState = useFeature("custom_meta_tags")
   const showMeta = metaState !== "hidden"
   const metaEnabled = metaState === "enabled"
@@ -956,7 +1053,13 @@ export function LinkComposer() {
 
   const [longUrl, setLongUrl] = React.useState("")
   const [alias, setAlias] = React.useState("")
+  const autoAliasRef = React.useRef<{ code: string; retries: number } | null>(
+    null
+  )
   const [domain, setDomain] = React.useState("spoo.me")
+  const [knownActiveDomain, setKnownActiveDomain] = React.useState<
+    string | null
+  >(null)
   const [password, setPassword] = React.useState("")
   const [passwordVisible, setPasswordVisible] = React.useState(false)
   const [expiry, setExpiry] = React.useState("")
@@ -1017,7 +1120,9 @@ export function LinkComposer() {
     setSub(null)
     setLongUrl("")
     setAlias("")
+    autoAliasRef.current = null
     setDomain("spoo.me")
+    setKnownActiveDomain(null)
     setPassword("")
     setPasswordVisible(false)
     setExpiry("")
@@ -1083,17 +1188,28 @@ export function LinkComposer() {
   React.useEffect(() => {
     const onOpen = (e: Event) => {
       const preset = (e as CustomEvent<ComposerPreset | undefined>).detail
-      if (preset?.draft) applyDraft(preset.draft)
+      if (preset?.draft) {
+        autoAliasRef.current = null
+        applyDraft(preset.draft)
+      } else if (!openRef.current) {
+        const code = suggestRandomCode()
+        autoAliasRef.current = { code, retries: 0 }
+        setAlias(code)
+      }
       if (preset?.longUrl) setLongUrl(preset.longUrl)
       if (preset?.tab) setSub(subDialogFromTab(preset.tab))
       if (preset?.domain) {
         setDomain(preset.domain)
+        if (preset.domain !== "spoo.me") setKnownActiveDomain(preset.domain)
       } else if (!preset?.draft) {
         const id = pathname.match(/^\/dashboard\/domains\/([^/]+)$/)?.[1]
         const dom = id
           ? queryClient.getQueryData<CustomDomain>(["domains", id])
           : undefined
-        if (dom?.status === "ACTIVE") setDomain(dom.fqdn)
+        if (dom?.status === "ACTIVE") {
+          setDomain(dom.fqdn)
+          setKnownActiveDomain(dom.fqdn)
+        }
       }
       setOpen(true)
     }
@@ -1129,12 +1245,31 @@ export function LinkComposer() {
       .filter((d) => d.status === "ACTIVE")
       .map((d) => d.fqdn) ?? []
   )
+  if (knownActiveDomain) customDomains.add(knownActiveDomain)
   const activeDomains = ["spoo.me", ...customDomains]
+  const domainReadyForCheck = domain === "spoo.me" || customDomains.has(domain)
 
   const aliasVerdict = useAliasCheck({
     alias,
-    domain: customDomains.has(domain) ? domain : undefined,
+    domain:
+      domain !== "spoo.me" && customDomains.has(domain) ? domain : undefined,
+    enabled: open && domainReadyForCheck,
   })
+  React.useEffect(() => {
+    const auto = autoAliasRef.current
+    if (
+      !auto ||
+      auto.code !== alias ||
+      auto.retries >= 3 ||
+      aliasVerdict.state !== "problem" ||
+      (aliasVerdict.reason !== "taken" && aliasVerdict.reason !== "reserved")
+    )
+      return
+    let nextCode = suggestRandomCode()
+    while (nextCode === alias) nextCode = suggestRandomCode()
+    autoAliasRef.current = { code: nextCode, retries: auto.retries + 1 }
+    setAlias(nextCode)
+  }, [alias, aliasVerdict])
   const [serverAliasError, setServerAliasError] = React.useState<{
     alias: string
     domain: string
@@ -1149,6 +1284,7 @@ export function LinkComposer() {
       : null
   const acceptedEmoji = useAcceptedEmoji()
   const generateEmoji = useGenerateEmoji()
+  const isAutoAlias = autoAliasRef.current?.code === alias && alias !== ""
   const aliasHint =
     aliasVerdict.state === "available"
       ? `${domain}/${alias} is available.`
@@ -1156,7 +1292,9 @@ export function LinkComposer() {
         ? aliasVerdict.reason === "emoji_policy"
           ? emojiPolicyHint(alias, acceptedEmoji)
           : aliasVerdict.message
-        : "Leave the alias empty for a random one."
+        : isAutoAlias
+          ? "Random code ready, or type your own."
+          : "Leave empty to assign a random code on create."
 
   const geoPayload = completeGeoRules(geoRules)
   const geoCount = Object.keys(geoPayload).length
@@ -1179,9 +1317,10 @@ export function LinkComposer() {
   const createdById = React.useRef<Map<string, ShortUrl>>(new Map())
 
   const create = useMutation({
-    mutationFn: (input: ShortenInput) => shorten(input),
-    onSuccess: (created, input) => {
-      trackLinkCreated(input, "composer")
+    mutationFn: ({ input }: { input: ShortenInput; isCustomAlias: boolean }) =>
+      shorten(input),
+    onSuccess: (created, { input, isCustomAlias }) => {
+      trackLinkCreated(input, "composer", { isCustomAlias })
       queryClient.invalidateQueries({ queryKey: ["urls"] })
       if (input.tag_ids?.length)
         queryClient.invalidateQueries({ queryKey: ["tags"] })
@@ -1193,9 +1332,26 @@ export function LinkComposer() {
         setQrFor(createdById.current.get(created.id) ?? created)
       )
     },
-    onError: (err) => {
-      if (err instanceof SpooApiError && err.field === "alias") {
+    onError: (err, { input, isCustomAlias }) => {
+      if (
+        err instanceof SpooApiError &&
+        (err.field === "alias" || err.status === 409)
+      ) {
         setSub(null)
+        if (
+          !isCustomAlias &&
+          input.alias &&
+          autoAliasRef.current?.code === alias
+        ) {
+          let nextCode = suggestRandomCode()
+          while (nextCode === alias) nextCode = suggestRandomCode()
+          autoAliasRef.current = { code: nextCode, retries: 0 }
+          setAlias(nextCode)
+          toast.info(
+            "That random code was just taken. Generated a fresh one; click Create link again."
+          )
+          return
+        }
         setServerAliasError({ alias, domain, message: err.message })
       } else if (err instanceof SpooApiError && err.field === "long_url") {
         setSub(null)
@@ -1277,31 +1433,35 @@ export function LinkComposer() {
       return
     }
     if (!canCreate) return
+    const isCustomAlias = autoAliasRef.current === null && alias.trim() !== ""
     create.mutate({
-      long_url: normalizeUrl(longUrl),
-      ...(alias ? { alias } : {}),
-      ...(domain !== "spoo.me" ? { domain } : {}),
-      ...(password ? { password } : {}),
-      ...(expiry
-        ? { expire_after: Math.floor(new Date(expiry).getTime() / 1000) }
-        : {}),
-      ...(startsAt
-        ? { starts_at: Math.floor(new Date(startsAt).getTime() / 1000) }
-        : {}),
-      ...(startsAt && preStartUrl.trim()
-        ? { pre_start_url: normalizeUrl(preStartUrl) }
-        : {}),
-      ...(maxClicks ? { max_clicks: Number(maxClicks) } : {}),
-      ...(fallbackActive
-        ? { expired_redirect_url: normalizeUrl(fallbackUrl) }
-        : {}),
-      ...(blockBots ? { block_bots: true } : {}),
-      ...(privateStats ? { private_stats: true } : {}),
-      ...(geoCount ? { geo_rules: geoPayload } : {}),
-      ...(variantPayload.length ? { ab_variants: variantPayload } : {}),
-      ...(metaPayload ? { meta_tags: metaPayload } : {}),
-      ...(tagIds.length ? { tag_ids: tagIds } : {}),
-      ...(qrDesign ? { qr_style: styleFromDesign(qrDesign) } : {}),
+      isCustomAlias,
+      input: {
+        long_url: normalizeUrl(longUrl),
+        ...(alias ? { alias } : {}),
+        ...(domain !== "spoo.me" ? { domain } : {}),
+        ...(password ? { password } : {}),
+        ...(expiry
+          ? { expire_after: Math.floor(new Date(expiry).getTime() / 1000) }
+          : {}),
+        ...(startsAt
+          ? { starts_at: Math.floor(new Date(startsAt).getTime() / 1000) }
+          : {}),
+        ...(startsAt && preStartUrl.trim()
+          ? { pre_start_url: normalizeUrl(preStartUrl) }
+          : {}),
+        ...(maxClicks ? { max_clicks: Number(maxClicks) } : {}),
+        ...(fallbackActive
+          ? { expired_redirect_url: normalizeUrl(fallbackUrl) }
+          : {}),
+        ...(blockBots ? { block_bots: true } : {}),
+        ...(privateStats ? { private_stats: true } : {}),
+        ...(geoCount ? { geo_rules: geoPayload } : {}),
+        ...(variantPayload.length ? { ab_variants: variantPayload } : {}),
+        ...(metaPayload ? { meta_tags: metaPayload } : {}),
+        ...(tagIds.length ? { tag_ids: tagIds } : {}),
+        ...(qrDesign ? { qr_style: styleFromDesign(qrDesign) } : {}),
+      },
     })
   }
 
@@ -1334,14 +1494,18 @@ export function LinkComposer() {
     (blockBots ? 1 : 0) +
     (privateStats ? 1 : 0)
 
+  const hasAlias = alias.trim() !== ""
   const previewAlias = alias.trim() || "your-link"
   const previewShortUrl = `https://${domain}/${previewAlias}`
-  const previewDisplayUrl = `${domain}/${previewAlias}`
+  const previewDisplayUrl = hasAlias
+    ? `${domain}/${alias.trim()}`
+    : "Short link assigned on create"
   const renderedQr = qr.render(qrDesign ?? qr.base)
 
   const optionChips: {
     key: string
     label: string
+    tooltip?: string
     badge?: string
     icon: React.ElementType
     featureMark?: React.ReactNode
@@ -1352,6 +1516,7 @@ export function LinkComposer() {
     {
       key: "schedule",
       label: "Schedule & limits",
+      tooltip: "Set a go-live time, expiration date, or click cap.",
       badge: scheduleBadge,
       icon: CalendarClock,
       active: scheduleSet,
@@ -1361,6 +1526,7 @@ export function LinkComposer() {
     {
       key: "password",
       label: "Password",
+      tooltip: "Require a password before redirecting visitors.",
       icon: KeyRound,
       active: password !== "",
       onClick: () => openSub("password"),
@@ -1370,6 +1536,9 @@ export function LinkComposer() {
           {
             key: "geo",
             label: "Geo targeting",
+            tooltip: geoLocked
+              ? undefined
+              : "Send visitors to different URLs based on their country.",
             badge: geoCount > 0 ? `${geoCount}` : undefined,
             icon: Globe,
             featureMark: <FeatureMark feature="geo_targeting" />,
@@ -1384,6 +1553,9 @@ export function LinkComposer() {
           {
             key: "ab",
             label: "A/B testing",
+            tooltip: abLocked
+              ? undefined
+              : "Split clicks by percentage across multiple destination URLs.",
             badge:
               variantPayload.length > 0
                 ? `${variantPayload.length}`
@@ -1399,6 +1571,8 @@ export function LinkComposer() {
     {
       key: "bots",
       label: "Block bots",
+      tooltip:
+        "Ignore clicks from known crawlers, link unfurlers, and automated scanners.",
       icon: Shield,
       active: blockBots,
       onClick: () => {
@@ -1410,6 +1584,8 @@ export function LinkComposer() {
     {
       key: "private",
       label: "Private stats",
+      tooltip:
+        "Hide this link's public stats page so only you can view its analytics.",
       icon: Lock,
       active: privateStats,
       onClick: () => {
@@ -1452,6 +1628,12 @@ export function LinkComposer() {
             <div className="min-w-0 space-y-5">
               <Field
                 label="Destination"
+                info={
+                  <InfoHint label="About destination URL">
+                    The full URL visitors are redirected to when they open your
+                    short link.
+                  </InfoHint>
+                }
                 error={destProblem}
                 hint={showNormalization ? `Saved as ${normalized}` : undefined}
               >
@@ -1475,7 +1657,17 @@ export function LinkComposer() {
                 />
               </Field>
 
-              <Field label="Short link" error={aliasServerMsg} hint={aliasHint}>
+              <Field
+                label="Short link"
+                info={
+                  <InfoHint label="About short link">
+                    Pick a domain and edit the code, or roll a new random code
+                    with the dice menu.
+                  </InfoHint>
+                }
+                error={aliasServerMsg}
+                hint={aliasHint}
+              >
                 <div className="flex items-center gap-1.5">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -1529,6 +1721,7 @@ export function LinkComposer() {
                         value={alias}
                         onChange={(e) => {
                           const v = e.target.value.replace(/\s+/g, "")
+                          autoAliasRef.current = null
                           optionUse.note("alias", v !== "")
                           setAlias(v)
                         }}
@@ -1570,7 +1763,19 @@ export function LinkComposer() {
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem
                         onSelect={() => {
+                          trackUiAction("alias_suggested", "random")
+                          optionUse.note("alias", false)
+                          const code = suggestRandomCode()
+                          autoAliasRef.current = { code, retries: 0 }
+                          setAlias(code)
+                        }}
+                      >
+                        Random code
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() => {
                           trackUiAction("alias_suggested", "words")
+                          autoAliasRef.current = null
                           optionUse.note("alias", true)
                           setAlias(suggestAlias())
                         }}
@@ -1580,6 +1785,7 @@ export function LinkComposer() {
                       <DropdownMenuItem
                         onSelect={() => {
                           trackUiAction("alias_suggested", "emoji")
+                          autoAliasRef.current = null
                           optionUse.note("alias", true)
                           setAlias(
                             suggestEmojiAlias(3, generateEmoji ?? undefined)
@@ -1594,6 +1800,7 @@ export function LinkComposer() {
                   <EmojiPicker
                     remaining={15 - aliasGraphemes}
                     onPick={(emoji) => {
+                      autoAliasRef.current = null
                       optionUse.note("alias", true)
                       setAlias((a) => a.replace(/\s+/g, "") + emoji)
                     }}
@@ -1601,7 +1808,15 @@ export function LinkComposer() {
                 </div>
               </Field>
 
-              <Field label="Tags">
+              <Field
+                label="Tags"
+                info={
+                  <InfoHint label="About tags">
+                    Group related links to filter them and view combined
+                    analytics.
+                  </InfoHint>
+                }
+              >
                 <TagPicker
                   selected={tagIds}
                   onChange={(next) => {
@@ -1618,11 +1833,24 @@ export function LinkComposer() {
                 <div className="flex flex-wrap gap-2">
                   {optionChips.map((c) => {
                     const Icon = c.icon
-                    return (
+                    const button = (
                       <button
                         key={c.key}
                         type="button"
                         onClick={c.onClick}
+                        onFocus={(e) => {
+                          if (
+                            performance.now() <
+                            suppressChipTooltipUntilRef.current
+                          ) {
+                            suppressChipTooltipUntilRef.current = 0
+                            e.preventDefault()
+                            return
+                          }
+                          if (!e.currentTarget.matches(":focus-visible")) {
+                            e.preventDefault()
+                          }
+                        }}
                         className={cn(
                           "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors duration-150",
                           c.hasError
@@ -1649,6 +1877,13 @@ export function LinkComposer() {
                         )}
                       </button>
                     )
+                    if (!c.tooltip) return button
+                    return (
+                      <Tooltip key={c.key}>
+                        <TooltipTrigger asChild>{button}</TooltipTrigger>
+                        <TooltipContent>{c.tooltip}</TooltipContent>
+                      </Tooltip>
+                    )
                   })}
                 </div>
               </div>
@@ -1658,36 +1893,91 @@ export function LinkComposer() {
             <div className="min-w-0 space-y-5">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-foreground text-sm">
+                  <span className="flex items-center gap-1.5 font-medium text-foreground text-sm">
                     QR code
+                    <InfoHint label="About QR code">
+                      Live QR preview for your short link. Customize color,
+                      logo, and dot style.
+                    </InfoHint>
                   </span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon-sm"
-                    aria-label="Edit QR code"
-                    onClick={() => openSub("qr")}
-                  >
-                    <Pencil />
-                  </Button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openSub("qr")}
-                  className={cn(
-                    "flex w-full cursor-pointer items-center justify-center rounded-xl border bg-muted/30 py-4 transition-colors",
-                    qrProblem
-                      ? "border-destructive/60"
-                      : "border-border/60 hover:border-foreground/25"
+                  {hasAlias ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label="Edit QR code"
+                      onClick={() => openSub("qr")}
+                    >
+                      <Pencil />
+                    </Button>
+                  ) : (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="inline-flex">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon-sm"
+                            aria-label="Edit QR code"
+                            disabled
+                          >
+                            <Pencil />
+                          </Button>
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Enter or generate a short link first.
+                      </TooltipContent>
+                    </Tooltip>
                   )}
-                >
-                  <QrPreview
-                    shortUrl={previewShortUrl}
-                    design={renderedQr}
-                    size={132}
-                    className="p-2"
-                  />
-                </button>
+                </div>
+                {hasAlias ? (
+                  <button
+                    type="button"
+                    onClick={() => openSub("qr")}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-center rounded-xl border bg-muted/30 py-4 transition-colors",
+                      qrProblem
+                        ? "border-destructive/60"
+                        : "border-border/60 hover:border-foreground/25"
+                    )}
+                  >
+                    <QrPreview
+                      shortUrl={previewShortUrl}
+                      design={renderedQr}
+                      size={132}
+                      className="p-2"
+                    />
+                  </button>
+                ) : (
+                  <div
+                    className={cn(
+                      "flex min-h-[182px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/30 px-4 py-6 text-center",
+                      qrProblem ? "border-destructive/60" : "border-border/60"
+                    )}
+                  >
+                    <QrCode
+                      className="size-6 text-muted-foreground/55"
+                      strokeWidth={1.5}
+                    />
+                    <p className="text-muted-foreground text-xs">
+                      Enter a short link to preview its QR code
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackUiAction("alias_suggested", "random")
+                        optionUse.note("alias", false)
+                        const code = suggestRandomCode()
+                        autoAliasRef.current = { code, retries: 0 }
+                        setAlias(code)
+                      }}
+                      className="cursor-pointer font-medium text-foreground text-xs underline underline-offset-4 transition-colors hover:text-foreground/80"
+                    >
+                      Generate code
+                    </button>
+                  </div>
+                )}
               </div>
 
               {showMeta && (
@@ -1695,6 +1985,10 @@ export function LinkComposer() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-medium text-foreground text-sm">
                       Social preview
+                      <InfoHint label="About social preview">
+                        Control the title, description, and image shown when
+                        this link is shared on social apps.
+                      </InfoHint>
                       <FeatureMark feature="custom_meta_tags" />
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -1790,7 +2084,7 @@ export function LinkComposer() {
       {/* Focused sub-dialogs */}
       <ScheduleSubDialog
         open={sub === "schedule"}
-        onOpenChange={(v) => !v && setSub(null)}
+        onOpenChange={(v) => !v && closeSub()}
         initial={{ startsAt, preStartUrl, expiry, maxClicks, fallbackUrl }}
         showScheduling={showScheduling}
         showFallback={showFallback}
@@ -1810,7 +2104,7 @@ export function LinkComposer() {
 
       <PasswordSubDialog
         open={sub === "password"}
-        onOpenChange={(v) => !v && setSub(null)}
+        onOpenChange={(v) => !v && closeSub()}
         initial={password}
         initialVisible={passwordVisible}
         onSave={(nextPw, nextVis) => {
@@ -1822,7 +2116,7 @@ export function LinkComposer() {
 
       <GeoSubDialog
         open={sub === "geo"}
-        onOpenChange={(v) => !v && setSub(null)}
+        onOpenChange={(v) => !v && closeSub()}
         initial={geoRules}
         onSave={(next) => {
           optionUse.note(
@@ -1835,7 +2129,7 @@ export function LinkComposer() {
 
       <AbSubDialog
         open={sub === "ab"}
-        onOpenChange={(v) => !v && setSub(null)}
+        onOpenChange={(v) => !v && closeSub()}
         initial={variants}
         onSave={(next) => {
           optionUse.note("ab_variants", completeVariants(next).length > 0)
@@ -1844,8 +2138,8 @@ export function LinkComposer() {
       />
 
       <QrSubDialog
-        open={sub === "qr"}
-        onOpenChange={(v) => !v && setSub(null)}
+        open={sub === "qr" && hasAlias}
+        onOpenChange={(v) => !v && closeSub()}
         shortUrl={previewShortUrl}
         displayUrl={previewDisplayUrl}
         initial={qrDesign}
@@ -1855,7 +2149,7 @@ export function LinkComposer() {
 
       <MetaSubDialog
         open={sub === "meta"}
-        onOpenChange={(v) => !v && setSub(null)}
+        onOpenChange={(v) => !v && closeSub()}
         initial={meta}
         initialCustomized={metaCustomized}
         source={metaSource}

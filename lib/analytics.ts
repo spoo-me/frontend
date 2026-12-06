@@ -83,13 +83,14 @@ export function trackLoggedIn(method: "password") {
 
 export function trackLinkCreated(
   input: ShortenInput,
-  surface: "composer" | "onboarding" | "overview"
+  surface: "composer" | "onboarding" | "overview",
+  opts?: { isCustomAlias?: boolean }
 ) {
   const geoCount = Object.keys(input.geo_rules ?? {}).length
   const variantCount = input.ab_variants?.length ?? 0
   capture("link_created", {
     surface,
-    is_custom_alias: !!input.alias,
+    is_custom_alias: opts?.isCustomAlias ?? !!input.alias,
     has_custom_domain: !!input.domain,
     has_password: !!input.password,
     has_expiry: input.expire_after != null,
