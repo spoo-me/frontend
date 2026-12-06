@@ -10,9 +10,10 @@ import {
 } from "@/components/ui/tooltip"
 
 /**
- * The one help-icon tooltip: a quiet `?` glyph that explains behavior on hover
- * or focus. Sits next to modal titles and field labels without shifting them
- * (size-5 hit target, size-3.5 glyph, muted at rest) and never carries color.
+ * The one help-icon tooltip: a quiet `?` glyph that explains behavior on hover.
+ * Sits next to modal titles and field labels without shifting them (size-5 hit
+ * target, size-3.5 glyph, muted at rest) and uses tabIndex={-1} so dialogs do
+ * not auto-focus it on open and pop the tooltip unexpectedly.
  */
 export function InfoHint({
   children,
@@ -30,6 +31,7 @@ export function InfoHint({
       <TooltipTrigger asChild>
         <button
           type="button"
+          tabIndex={-1}
           aria-label={label}
           className={cn(
             "inline-flex size-5 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/65 transition-colors duration-150 hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",

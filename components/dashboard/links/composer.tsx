@@ -1786,6 +1786,11 @@ export function LinkComposer() {
                           <button
                             type="button"
                             onClick={c.onClick}
+                            onFocus={(e) => {
+                              if (!e.currentTarget.matches(":focus-visible")) {
+                                e.preventDefault()
+                              }
+                            }}
                             className={cn(
                               "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors duration-150",
                               c.hasError
