@@ -21,6 +21,7 @@ import {
 } from "@/components/shared/meta-preview"
 import { FeatureMark, PRO_BUTTON } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
+import { InfoHint } from "@/components/dashboard/info-hint"
 import { Segmented } from "@/components/dashboard/segmented"
 import {
   metaColorValid,
@@ -101,6 +102,10 @@ export function MetaPreviewSection({
             <h3 className="font-medium text-[15px] text-foreground">
               Social preview
             </h3>
+            <InfoHint label="About social previews">
+              Control the Open Graph title, description, and image shown when
+              this link is shared on social apps.
+            </InfoHint>
             <FeatureMark feature="custom_meta_tags" />
           </div>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
@@ -242,8 +247,12 @@ function MetaTagsModal({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="gap-5 p-6 sm:max-w-[880px]">
           <DialogHeader>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <DialogTitle>Social preview</DialogTitle>
+              <InfoHint label="About social previews">
+                Override the Open Graph title, description, and image shown when
+                this link is shared on social apps.
+              </InfoHint>
               <FeatureMark feature="custom_meta_tags" />
             </div>
             <DialogDescription>

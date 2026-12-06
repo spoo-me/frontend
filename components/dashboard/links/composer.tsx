@@ -17,6 +17,7 @@ import {
   Lock,
   Pencil,
   Plus,
+  QrCode,
   RotateCcw,
   Shield,
   Shuffle,
@@ -69,6 +70,7 @@ import {
 import { FeatureMark, ProMark, PRO_BUTTON } from "@/components/plan/pro-mark"
 import { UpsellDialog } from "@/components/plan/upsell-dialog"
 import { DateTimeField } from "@/components/dashboard/date-time-field"
+import { InfoHint } from "@/components/dashboard/info-hint"
 import { Kbd } from "@/components/dashboard/kbd"
 import { PasswordInput } from "@/components/dashboard/password-input"
 import { Segmented } from "@/components/dashboard/segmented"
@@ -115,6 +117,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 const OPEN_EVENT = "spoo:new-link"
 const STATE_EVENT = "spoo:composer-open"
@@ -215,6 +222,15 @@ const pickWord = () => WORDS[randInt(WORDS.length)]
 // two words and two digits was under 16, small enough to walk online.
 const suggestPassword = () =>
   `${pickWord()}.${pickWord()}.${pickWord()}.${100 + randInt(900)}`
+const SHORT_CODE_ALPHABET =
+  "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
+const suggestRandomCode = (len = 6) => {
+  let out = ""
+  for (let i = 0; i < len; i++) {
+    out += SHORT_CODE_ALPHABET[randInt(SHORT_CODE_ALPHABET.length)]
+  }
+  return out
+}
 const suggestAlias = () => `${pickWord()}-${10 + randInt(89)}`
 
 const SOCIAL_PLATFORMS = [
@@ -227,12 +243,14 @@ const SOCIAL_PLATFORMS = [
 
 function Field({
   label,
+  info,
   hint,
   error,
   badge,
   children,
 }: {
   label: string
+  info?: React.ReactNode
   hint?: string
   error?: string | null
   badge?: React.ReactNode
@@ -242,6 +260,7 @@ function Field({
     <div className="space-y-1.5">
       <span className="flex min-h-5 items-center gap-1.5">
         <Label className="font-medium text-foreground text-sm">{label}</Label>
+        {info}
         {badge}
       </span>
       {children}
@@ -377,7 +396,13 @@ function ScheduleSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>Schedule &amp; limits</DialogTitle>
+          <DialogTitle className="flex items-center gap-1.5">
+            Schedule &amp; limits
+            <InfoHint label="About schedule and limits">
+              Control when this link becomes active, expires, or stops
+              redirecting after a click cap.
+            </InfoHint>
+          </DialogTitle>
           <DialogDescription>
             Control when this link goes live, expires, or reaches a click cap.
           </DialogDescription>
@@ -389,6 +414,12 @@ function ScheduleSubDialog({
               <div className="space-y-4">
                 <Field
                   label="Starts"
+                  info={
+                    <InfoHint label="About start time">
+                      Keep this link inactive until the scheduled date and time
+                      in your local timezone.
+                    </InfoHint>
+                  }
                   badge={<FeatureMark feature="link_scheduling" />}
                   error={startPassed}
                 >
@@ -404,6 +435,12 @@ function ScheduleSubDialog({
                 {draft.startsAt && (
                   <Field
                     label="Before it starts"
+                    info={
+                      <InfoHint label="About pre-start redirect">
+                        Where visitors are sent if they open this link before
+                        its start time. Leave blank for a waiting page.
+                      </InfoHint>
+                    }
                     error={preStartProblem}
                     hint="Blank shows a waiting page."
                   >
@@ -419,7 +456,15 @@ function ScheduleSubDialog({
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Expires" error={orderProblem}>
+            <Field
+              label="Expires"
+              info={
+                <InfoHint label="About expiration">
+                  Stop redirecting to the destination after this date and time.
+                </InfoHint>
+              }
+              error={orderProblem}
+            >
               <ClearableDate
                 value={draft.expiry}
                 onChange={(v) => patch({ expiry: v })}
@@ -428,7 +473,16 @@ function ScheduleSubDialog({
                 clearLabel="Clear expiration"
               />
             </Field>
-            <Field label="Max clicks" error={maxClicksProblem}>
+            <Field
+              label="Max clicks"
+              info={
+                <InfoHint label="About click limit">
+                  Automatically expire this link once it reaches this total
+                  click count.
+                </InfoHint>
+              }
+              error={maxClicksProblem}
+            >
               <Input
                 type="number"
                 min={1}
@@ -445,6 +499,12 @@ function ScheduleSubDialog({
             <Velvet feature="expired_fallback">
               <Field
                 label="After it ends"
+                info={
+                  <InfoHint label="About expired redirect">
+                    Where visitors go after the link expires or hits its click
+                    cap. Leave blank for an ended page.
+                  </InfoHint>
+                }
                 badge={<FeatureMark feature="expired_fallback" />}
                 error={fallbackProblem}
                 hint="Blank shows an ended page."
@@ -527,7 +587,13 @@ function PasswordSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[460px]">
         <DialogHeader>
-          <DialogTitle>Password</DialogTitle>
+          <DialogTitle className="flex items-center gap-1.5">
+            Password
+            <InfoHint label="About password protection">
+              Visitors must enter this password on an interstitial screen before
+              being redirected.
+            </InfoHint>
+          </DialogTitle>
           <DialogDescription>
             Visitors must enter this password before being redirected.
           </DialogDescription>
@@ -616,8 +682,12 @@ function GeoSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[640px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-1.5">
             Geo targeting
+            <InfoHint label="How geo targeting works">
+              Matches the visitor&apos;s country at redirect time. One rule per
+              country, up to 50; everyone else follows the main destination.
+            </InfoHint>
             <FeatureMark feature="geo_targeting" />
           </DialogTitle>
           <DialogDescription>
@@ -689,8 +759,13 @@ function AbSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[640px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-1.5">
             A/B testing
+            <InfoHint label="How A/B testing works">
+              Split clicks by percentage weight across alternate URLs. Any
+              remaining share goes to the main destination, and stats stay
+              per-variant.
+            </InfoHint>
             <FeatureMark feature="ab_variants" />
           </DialogTitle>
           <DialogDescription>
@@ -772,7 +847,13 @@ function QrSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[580px]">
         <DialogHeader>
-          <DialogTitle>QR code</DialogTitle>
+          <DialogTitle className="flex items-center gap-1.5">
+            QR code
+            <InfoHint label="About QR codes">
+              Style how this link&apos;s QR code renders when downloaded or
+              copied. Scans are counted in this link&apos;s analytics.
+            </InfoHint>
+          </DialogTitle>
           <DialogDescription>
             Customize how this link&apos;s QR code looks. Scans land in this
             link&apos;s analytics.
@@ -858,8 +939,12 @@ function MetaSubDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[880px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-1.5">
             Social preview
+            <InfoHint label="About social previews">
+              Override the Open Graph title, description, and image shown when
+              this link is shared on social apps.
+            </InfoHint>
             <FeatureMark feature="custom_meta_tags" />
           </DialogTitle>
           <DialogDescription>
@@ -956,6 +1041,9 @@ export function LinkComposer() {
 
   const [longUrl, setLongUrl] = React.useState("")
   const [alias, setAlias] = React.useState("")
+  const autoAliasRef = React.useRef<{ code: string; retries: number } | null>(
+    null
+  )
   const [domain, setDomain] = React.useState("spoo.me")
   const [password, setPassword] = React.useState("")
   const [passwordVisible, setPasswordVisible] = React.useState(false)
@@ -1017,6 +1105,7 @@ export function LinkComposer() {
     setSub(null)
     setLongUrl("")
     setAlias("")
+    autoAliasRef.current = null
     setDomain("spoo.me")
     setPassword("")
     setPasswordVisible(false)
@@ -1083,7 +1172,14 @@ export function LinkComposer() {
   React.useEffect(() => {
     const onOpen = (e: Event) => {
       const preset = (e as CustomEvent<ComposerPreset | undefined>).detail
-      if (preset?.draft) applyDraft(preset.draft)
+      if (preset?.draft) {
+        autoAliasRef.current = null
+        applyDraft(preset.draft)
+      } else {
+        const code = suggestRandomCode()
+        autoAliasRef.current = { code, retries: 0 }
+        setAlias(code)
+      }
       if (preset?.longUrl) setLongUrl(preset.longUrl)
       if (preset?.tab) setSub(subDialogFromTab(preset.tab))
       if (preset?.domain) {
@@ -1134,7 +1230,22 @@ export function LinkComposer() {
   const aliasVerdict = useAliasCheck({
     alias,
     domain: customDomains.has(domain) ? domain : undefined,
+    enabled: open,
   })
+  React.useEffect(() => {
+    const auto = autoAliasRef.current
+    if (
+      !auto ||
+      auto.code !== alias ||
+      auto.retries >= 3 ||
+      aliasVerdict.state !== "problem" ||
+      (aliasVerdict.reason !== "taken" && aliasVerdict.reason !== "reserved")
+    )
+      return
+    const nextCode = suggestRandomCode()
+    autoAliasRef.current = { code: nextCode, retries: auto.retries + 1 }
+    setAlias(nextCode)
+  }, [alias, aliasVerdict])
   const [serverAliasError, setServerAliasError] = React.useState<{
     alias: string
     domain: string
@@ -1156,7 +1267,7 @@ export function LinkComposer() {
         ? aliasVerdict.reason === "emoji_policy"
           ? emojiPolicyHint(alias, acceptedEmoji)
           : aliasVerdict.message
-        : "Leave the alias empty for a random one."
+        : "Leave empty to assign a random code on create."
 
   const geoPayload = completeGeoRules(geoRules)
   const geoCount = Object.keys(geoPayload).length
@@ -1334,14 +1445,18 @@ export function LinkComposer() {
     (blockBots ? 1 : 0) +
     (privateStats ? 1 : 0)
 
+  const hasAlias = alias.trim() !== ""
   const previewAlias = alias.trim() || "your-link"
   const previewShortUrl = `https://${domain}/${previewAlias}`
-  const previewDisplayUrl = `${domain}/${previewAlias}`
+  const previewDisplayUrl = hasAlias
+    ? `${domain}/${alias.trim()}`
+    : "Short link assigned on create"
   const renderedQr = qr.render(qrDesign ?? qr.base)
 
   const optionChips: {
     key: string
     label: string
+    tooltip: string
     badge?: string
     icon: React.ElementType
     featureMark?: React.ReactNode
@@ -1352,6 +1467,7 @@ export function LinkComposer() {
     {
       key: "schedule",
       label: "Schedule & limits",
+      tooltip: "Set a go-live time, expiration date, or click cap.",
       badge: scheduleBadge,
       icon: CalendarClock,
       active: scheduleSet,
@@ -1361,6 +1477,7 @@ export function LinkComposer() {
     {
       key: "password",
       label: "Password",
+      tooltip: "Require a password before redirecting visitors.",
       icon: KeyRound,
       active: password !== "",
       onClick: () => openSub("password"),
@@ -1370,6 +1487,7 @@ export function LinkComposer() {
           {
             key: "geo",
             label: "Geo targeting",
+            tooltip: "Send visitors to different URLs based on their country.",
             badge: geoCount > 0 ? `${geoCount}` : undefined,
             icon: Globe,
             featureMark: <FeatureMark feature="geo_targeting" />,
@@ -1384,6 +1502,8 @@ export function LinkComposer() {
           {
             key: "ab",
             label: "A/B testing",
+            tooltip:
+              "Split clicks by percentage across multiple destination URLs.",
             badge:
               variantPayload.length > 0
                 ? `${variantPayload.length}`
@@ -1399,6 +1519,8 @@ export function LinkComposer() {
     {
       key: "bots",
       label: "Block bots",
+      tooltip:
+        "Ignore clicks from known crawlers, link unfurlers, and automated scanners.",
       icon: Shield,
       active: blockBots,
       onClick: () => {
@@ -1410,6 +1532,8 @@ export function LinkComposer() {
     {
       key: "private",
       label: "Private stats",
+      tooltip:
+        "Hide this link's public stats page so only you can view its analytics.",
       icon: Lock,
       active: privateStats,
       onClick: () => {
@@ -1452,6 +1576,12 @@ export function LinkComposer() {
             <div className="min-w-0 space-y-5">
               <Field
                 label="Destination"
+                info={
+                  <InfoHint label="About destination URL">
+                    The full URL visitors are redirected to when they open your
+                    short link.
+                  </InfoHint>
+                }
                 error={destProblem}
                 hint={showNormalization ? `Saved as ${normalized}` : undefined}
               >
@@ -1475,7 +1605,17 @@ export function LinkComposer() {
                 />
               </Field>
 
-              <Field label="Short link" error={aliasServerMsg} hint={aliasHint}>
+              <Field
+                label="Short link"
+                info={
+                  <InfoHint label="About short link">
+                    Pick a domain and edit the code, or roll a new random code
+                    with the dice menu.
+                  </InfoHint>
+                }
+                error={aliasServerMsg}
+                hint={aliasHint}
+              >
                 <div className="flex items-center gap-1.5">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -1529,6 +1669,7 @@ export function LinkComposer() {
                         value={alias}
                         onChange={(e) => {
                           const v = e.target.value.replace(/\s+/g, "")
+                          autoAliasRef.current = null
                           optionUse.note("alias", v !== "")
                           setAlias(v)
                         }}
@@ -1570,7 +1711,18 @@ export function LinkComposer() {
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem
                         onSelect={() => {
+                          trackUiAction("alias_suggested", "random")
+                          const code = suggestRandomCode()
+                          autoAliasRef.current = { code, retries: 0 }
+                          setAlias(code)
+                        }}
+                      >
+                        Random code
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() => {
                           trackUiAction("alias_suggested", "words")
+                          autoAliasRef.current = null
                           optionUse.note("alias", true)
                           setAlias(suggestAlias())
                         }}
@@ -1580,6 +1732,7 @@ export function LinkComposer() {
                       <DropdownMenuItem
                         onSelect={() => {
                           trackUiAction("alias_suggested", "emoji")
+                          autoAliasRef.current = null
                           optionUse.note("alias", true)
                           setAlias(
                             suggestEmojiAlias(3, generateEmoji ?? undefined)
@@ -1594,6 +1747,7 @@ export function LinkComposer() {
                   <EmojiPicker
                     remaining={15 - aliasGraphemes}
                     onPick={(emoji) => {
+                      autoAliasRef.current = null
                       optionUse.note("alias", true)
                       setAlias((a) => a.replace(/\s+/g, "") + emoji)
                     }}
@@ -1601,7 +1755,15 @@ export function LinkComposer() {
                 </div>
               </Field>
 
-              <Field label="Tags">
+              <Field
+                label="Tags"
+                info={
+                  <InfoHint label="About tags">
+                    Group related links to filter them and view combined
+                    analytics.
+                  </InfoHint>
+                }
+              >
                 <TagPicker
                   selected={tagIds}
                   onChange={(next) => {
@@ -1619,35 +1781,39 @@ export function LinkComposer() {
                   {optionChips.map((c) => {
                     const Icon = c.icon
                     return (
-                      <button
-                        key={c.key}
-                        type="button"
-                        onClick={c.onClick}
-                        className={cn(
-                          "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors duration-150",
-                          c.hasError
-                            ? "border-destructive/60 bg-destructive/10 font-medium text-destructive"
-                            : c.active
-                              ? "border-foreground/30 bg-accent font-medium text-foreground dark:border-foreground/25"
-                              : "border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
-                        )}
-                      >
-                        {c.hasError ? (
-                          <CircleAlert className="size-3.5 text-destructive" />
-                        ) : c.active ? (
-                          <Check className="size-3.5 text-foreground" />
-                        ) : (
-                          <Icon className="size-3.5" strokeWidth={1.75} />
-                        )}
-                        <span>{c.label}</span>
-                        {c.badge ? (
-                          <span className="font-mono text-muted-foreground text-xs">
-                            {c.badge}
-                          </span>
-                        ) : (
-                          c.featureMark
-                        )}
-                      </button>
+                      <Tooltip key={c.key}>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={c.onClick}
+                            className={cn(
+                              "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors duration-150",
+                              c.hasError
+                                ? "border-destructive/60 bg-destructive/10 font-medium text-destructive"
+                                : c.active
+                                  ? "border-foreground/30 bg-accent font-medium text-foreground dark:border-foreground/25"
+                                  : "border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
+                            )}
+                          >
+                            {c.hasError ? (
+                              <CircleAlert className="size-3.5 text-destructive" />
+                            ) : c.active ? (
+                              <Check className="size-3.5 text-foreground" />
+                            ) : (
+                              <Icon className="size-3.5" strokeWidth={1.75} />
+                            )}
+                            <span>{c.label}</span>
+                            {c.badge ? (
+                              <span className="font-mono text-muted-foreground text-xs">
+                                {c.badge}
+                              </span>
+                            ) : (
+                              c.featureMark
+                            )}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>{c.tooltip}</TooltipContent>
+                      </Tooltip>
                     )
                   })}
                 </div>
@@ -1658,8 +1824,12 @@ export function LinkComposer() {
             <div className="min-w-0 space-y-5">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-foreground text-sm">
+                  <span className="flex items-center gap-1.5 font-medium text-foreground text-sm">
                     QR code
+                    <InfoHint label="About QR code">
+                      Live QR preview for your short link. Click to customize
+                      color, logo, and dot style.
+                    </InfoHint>
                   </span>
                   <Button
                     type="button"
@@ -1671,23 +1841,51 @@ export function LinkComposer() {
                     <Pencil />
                   </Button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openSub("qr")}
-                  className={cn(
-                    "flex w-full cursor-pointer items-center justify-center rounded-xl border bg-muted/30 py-4 transition-colors",
-                    qrProblem
-                      ? "border-destructive/60"
-                      : "border-border/60 hover:border-foreground/25"
-                  )}
-                >
-                  <QrPreview
-                    shortUrl={previewShortUrl}
-                    design={renderedQr}
-                    size={132}
-                    className="p-2"
-                  />
-                </button>
+                {hasAlias ? (
+                  <button
+                    type="button"
+                    onClick={() => openSub("qr")}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-center rounded-xl border bg-muted/30 py-4 transition-colors",
+                      qrProblem
+                        ? "border-destructive/60"
+                        : "border-border/60 hover:border-foreground/25"
+                    )}
+                  >
+                    <QrPreview
+                      shortUrl={previewShortUrl}
+                      design={renderedQr}
+                      size={132}
+                      className="p-2"
+                    />
+                  </button>
+                ) : (
+                  <div
+                    className={cn(
+                      "flex min-h-[182px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/30 px-4 py-6 text-center",
+                      qrProblem ? "border-destructive/60" : "border-border/60"
+                    )}
+                  >
+                    <QrCode
+                      className="size-6 text-muted-foreground/55"
+                      strokeWidth={1.5}
+                    />
+                    <p className="text-muted-foreground text-xs">
+                      Enter a short link to preview its QR code
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const code = suggestRandomCode()
+                        autoAliasRef.current = { code, retries: 0 }
+                        setAlias(code)
+                      }}
+                      className="cursor-pointer font-medium text-foreground text-xs underline underline-offset-4 transition-colors hover:text-foreground/80"
+                    >
+                      Generate code
+                    </button>
+                  </div>
+                )}
               </div>
 
               {showMeta && (
@@ -1695,6 +1893,10 @@ export function LinkComposer() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-medium text-foreground text-sm">
                       Social preview
+                      <InfoHint label="About social preview">
+                        Control the title, description, and image shown when
+                        this link is shared on social apps.
+                      </InfoHint>
                       <FeatureMark feature="custom_meta_tags" />
                     </span>
                     <div className="flex items-center gap-1.5">

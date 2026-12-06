@@ -1,6 +1,6 @@
 "use client"
 
-import { Info } from "lucide-react"
+import { CircleHelp } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -10,10 +10,9 @@ import {
 } from "@/components/ui/tooltip"
 
 /**
- * The one help-icon tooltip: a quiet glyph that explains BEHAVIOR on hover
- * or focus. It sits in label rows without shifting them (size-5 hit target,
- * size-3.5 glyph, muted at rest) and never carries color. Content rides the
- * standard inverted tooltip. Keyboard-reachable by being a real button.
+ * The one help-icon tooltip: a quiet `?` glyph that explains behavior on hover
+ * or focus. Sits next to modal titles and field labels without shifting them
+ * (size-5 hit target, size-3.5 glyph, muted at rest) and never carries color.
  */
 export function InfoHint({
   children,
@@ -33,11 +32,11 @@ export function InfoHint({
           type="button"
           aria-label={label}
           className={cn(
-            "flex size-5 shrink-0 cursor-help items-center justify-center text-muted-foreground/60 transition-colors duration-150 hover:text-foreground",
+            "inline-flex size-5 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/65 transition-colors duration-150 hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             className
           )}
         >
-          <Info className="size-3.5" strokeWidth={1.75} />
+          <CircleHelp className="size-3.5" strokeWidth={1.75} />
         </button>
       </TooltipTrigger>
       <TooltipContent>{children}</TooltipContent>

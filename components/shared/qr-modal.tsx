@@ -73,6 +73,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { InfoHint } from "@/components/dashboard/info-hint"
 import { Segmented } from "@/components/dashboard/segmented"
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/
@@ -761,7 +762,15 @@ export function QrSummaryCard({
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-medium text-[15px] text-foreground">QR code</h3>
+            <div className="flex items-center gap-1.5">
+              <h3 className="font-medium text-[15px] text-foreground">
+                QR code
+              </h3>
+              <InfoHint label="About QR codes">
+                Customize how this link&apos;s QR code looks when downloaded or
+                copied. Scans count in link analytics.
+              </InfoHint>
+            </div>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
               Scans land in this link&apos;s analytics.
             </p>
@@ -1004,45 +1013,53 @@ export function QrModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-[580px]">
-        <DialogHeader>
-          <DialogTitle>QR code</DialogTitle>
-          <DialogDescription>
-            Scans land in this link&apos;s analytics.
-          </DialogDescription>
-        </DialogHeader>
+        <TooltipProvider delayDuration={250}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-1.5">
+              QR code
+              <InfoHint label="About QR codes">
+                Style how this link&apos;s QR code renders when downloaded or
+                copied. Scans count in this link&apos;s analytics.
+              </InfoHint>
+            </DialogTitle>
+            <DialogDescription>
+              Scans land in this link&apos;s analytics.
+            </DialogDescription>
+          </DialogHeader>
 
-        <QrEditor
-          shortUrl={shortUrl}
-          design={shown}
-          edit={edit}
-          feature={feature}
-          logos={logos}
-        />
-
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-3">
-            {customized && (
-              <Button type="button" variant="ghost" onClick={resetToDefault}>
-                <RotateCcw data-icon="inline-start" />
-                Reset
-              </Button>
-            )}
-            <span className="text-[13px] text-muted-foreground">
-              {link && saveState === "saving"
-                ? "Saving…"
-                : link && saveState === "saved"
-                  ? "Saved"
-                  : null}
-            </span>
-          </div>
-          <QrExportActions
+          <QrEditor
             shortUrl={shortUrl}
-            alias={alias}
             design={shown}
-            disabled={!exportable}
-            primaryDownload
+            edit={edit}
+            feature={feature}
+            logos={logos}
           />
-        </div>
+
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-3">
+              {customized && (
+                <Button type="button" variant="ghost" onClick={resetToDefault}>
+                  <RotateCcw data-icon="inline-start" />
+                  Reset
+                </Button>
+              )}
+              <span className="text-[13px] text-muted-foreground">
+                {link && saveState === "saving"
+                  ? "Saving…"
+                  : link && saveState === "saved"
+                    ? "Saved"
+                    : null}
+              </span>
+            </div>
+            <QrExportActions
+              shortUrl={shortUrl}
+              alias={alias}
+              design={shown}
+              disabled={!exportable}
+              primaryDownload
+            />
+          </div>
+        </TooltipProvider>
       </DialogContent>
     </Dialog>
   )

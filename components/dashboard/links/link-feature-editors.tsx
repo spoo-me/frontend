@@ -375,16 +375,21 @@ export function metaFetchNotice(err: unknown): MetaFetchNotice {
 
 function Field({
   label,
+  info,
   hint,
   children,
 }: {
   label: string
+  info?: React.ReactNode
   hint?: string
   children: React.ReactNode
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="font-medium text-foreground text-sm">{label}</Label>
+      <span className="flex min-h-5 items-center gap-1.5">
+        <Label className="font-medium text-foreground text-sm">{label}</Label>
+        {info}
+      </span>
       {children}
       {hint && <p className="text-[13px] text-muted-foreground/70">{hint}</p>}
     </div>
@@ -556,14 +561,24 @@ export function GeoRulesEditor({
   const listRef = React.useRef<HTMLDivElement>(null)
   return (
     <div className="flex flex-col gap-3">
-      {!hideHeader && (
+      {hideHeader ? (
+        <span className="flex items-center gap-1.5">
+          <Label className="font-medium text-foreground text-sm">
+            Country rules
+          </Label>
+          <InfoHint label="About country rules">
+            Pick a country and destination URL. One rule per country, up to 50;
+            unmatched visitors follow the main destination.
+          </InfoHint>
+        </span>
+      ) : (
         <span className="flex items-center gap-1.5">
           <SectionLabel>Geo targeting</SectionLabel>
-          <FeatureMark feature="geo_targeting" />
           <InfoHint label="How geo targeting works">
             Matches the visitor&apos;s country at redirect time. One rule per
             country, up to 50; everyone else follows the destination.
           </InfoHint>
+          <FeatureMark feature="geo_targeting" />
         </span>
       )}
       <div
@@ -664,14 +679,24 @@ export function VariantsEditor({
   const listRef = React.useRef<HTMLDivElement>(null)
   return (
     <div className="flex flex-col gap-3">
-      {!hideHeader && (
+      {hideHeader ? (
+        <span className="flex items-center gap-1.5">
+          <Label className="font-medium text-foreground text-sm">
+            Variant URLs &amp; traffic split
+          </Label>
+          <InfoHint label="About traffic split">
+            Assign each variant a share from 1% to 100%. Whatever remains goes
+            to the main destination.
+          </InfoHint>
+        </span>
+      ) : (
         <span className="flex items-center gap-1.5">
           <SectionLabel>A/B testing</SectionLabel>
-          <FeatureMark feature="ab_variants" />
           <InfoHint label="How A/B testing works">
             Each weight is the percentage of visitors sent to that variant. The
             destination keeps whatever the weights leave over.
           </InfoHint>
+          <FeatureMark feature="ab_variants" />
         </span>
       )}
       <div
@@ -892,7 +917,15 @@ export function MetaTagsEditor({
           </p>
         </div>
       )}
-      <Field label="Social title">
+      <Field
+        label="Social title"
+        info={
+          <InfoHint label="About social title">
+            Headline shown in link preview cards. Required whenever you
+            customize social metadata.
+          </InfoHint>
+        }
+      >
         <div className="relative">
           <Input
             value={value.title}
@@ -909,7 +942,14 @@ export function MetaTagsEditor({
           )}
         </div>
       </Field>
-      <Field label="Social description">
+      <Field
+        label="Social description"
+        info={
+          <InfoHint label="About social description">
+            Short summary shown beneath the title in link preview cards.
+          </InfoHint>
+        }
+      >
         <div className="relative">
           <Textarea
             value={value.description}
@@ -933,6 +973,12 @@ export function MetaTagsEditor({
       </Field>
       <Field
         label="Social image"
+        info={
+          <InfoHint label="About social image">
+            Banner image for link preview cards. Paste an HTTPS URL or upload a
+            PNG, JPEG, or WebP under 512 KB.
+          </InfoHint>
+        }
         hint="PNG, JPEG, or WebP under 512 KB. 1200×630 works best."
       >
         <div className="flex items-center gap-1.5">
@@ -999,7 +1045,16 @@ export function MetaTagsEditor({
           />
         </div>
       </Field>
-      <Field label="Theme color" hint="Discord embed accent.">
+      <Field
+        label="Theme color"
+        info={
+          <InfoHint label="About theme color">
+            Accent bar color shown by platforms like Discord when unfurling this
+            link.
+          </InfoHint>
+        }
+        hint="Discord embed accent."
+      >
         <div
           className="flex flex-wrap items-center gap-2"
           onFocus={() => setPreviewOn("discord")}
