@@ -975,8 +975,8 @@ export function MetaTagsEditor({
         label="Social image"
         info={
           <InfoHint label="About social image">
-            Banner image for link preview cards. Paste an HTTPS URL or upload a
-            PNG, JPEG, or WebP under 512 KB.
+            Paste an HTTPS image URL or upload a file to replace the
+            destination&apos;s Open Graph banner.
           </InfoHint>
         }
         hint="PNG, JPEG, or WebP under 512 KB. 1200×630 works best."
@@ -1049,8 +1049,8 @@ export function MetaTagsEditor({
         label="Theme color"
         info={
           <InfoHint label="About theme color">
-            Accent bar color shown by platforms like Discord when unfurling this
-            link.
+            Hex color used for the sidebar stripe on embed cards in apps like
+            Discord.
           </InfoHint>
         }
         hint="Discord embed accent."

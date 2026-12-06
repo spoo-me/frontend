@@ -102,7 +102,7 @@ export function MetaPreviewSection({
             <h3 className="font-medium text-[15px] text-foreground">
               Social preview
             </h3>
-            <InfoHint label="About social previews">
+            <InfoHint label="About social preview">
               Control the Open Graph title, description, and image shown when
               this link is shared on social apps.
             </InfoHint>
@@ -249,9 +249,9 @@ function MetaTagsModal({
           <DialogHeader>
             <div className="flex items-center gap-1.5">
               <DialogTitle>Social preview</DialogTitle>
-              <InfoHint label="About social previews">
-                Override the Open Graph title, description, and image shown when
-                this link is shared on social apps.
+              <InfoHint label="About social preview">
+                Overrides the destination page&apos;s Open Graph card when
+                shared on X, Slack, Discord, WhatsApp, and LinkedIn.
               </InfoHint>
               <FeatureMark feature="custom_meta_tags" />
             </div>

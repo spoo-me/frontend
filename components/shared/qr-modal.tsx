@@ -595,147 +595,140 @@ export function QrEditor({
   const label = displayUrl ?? shortUrl.replace(/^https?:\/\//, "")
 
   return (
-    <TooltipProvider delayDuration={250}>
-      <div className="grid gap-6 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center">
-        <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 p-3.5">
-          <QrPreview shortUrl={shortUrl} design={design} size={152} />
-          {showUrl && (
-            <p
-              className="w-full truncate text-center font-mono text-muted-foreground text-xs"
-              translate="no"
-            >
-              {label}
+    <div className="grid gap-6 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center">
+      <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 p-3.5">
+        <QrPreview shortUrl={shortUrl} design={design} size={152} />
+        {showUrl && (
+          <p
+            className="w-full truncate text-center font-mono text-muted-foreground text-xs"
+            translate="no"
+          >
+            {label}
+          </p>
+        )}
+      </div>
+
+      <div className="min-w-0 space-y-4">
+        <div className="space-y-1.5">
+          <div className="text-[13px] text-muted-foreground">Color</div>
+          <ColorControl
+            value={design.fgColor}
+            onChange={(c) => edit("color", { fgColor: c })}
+          />
+          {problem && (
+            <p aria-live="polite" className="text-[13px] text-destructive">
+              {problem === "inverted"
+                ? "Needs a dark code."
+                : "Too light to scan."}
+              <button
+                type="button"
+                onClick={() =>
+                  edit("color", {
+                    fgColor: darkenUntilScannable(design.fgColor, QR_BG_COLOR),
+                  })
+                }
+                className="ml-2 cursor-pointer text-foreground underline underline-offset-4 transition-colors duration-150 hover:text-foreground/80"
+              >
+                Darken
+              </button>
             </p>
           )}
         </div>
 
-        <div className="min-w-0 space-y-4">
+        {feature !== "hidden" && (
           <div className="space-y-1.5">
-            <div className="text-[13px] text-muted-foreground">Color</div>
-            <ColorControl
-              value={design.fgColor}
-              onChange={(c) => edit("color", { fgColor: c })}
+            <span className="flex items-center gap-1.5">
+              <span className="text-[13px] text-muted-foreground">Logo</span>
+              {feature === "locked" && <FeatureMark feature="qr_custom_logo" />}
+            </span>
+            <LogoControl
+              design={design}
+              locked={feature === "locked"}
+              logos={logos}
+              onChange={(patch) => edit("logo", patch)}
             />
-            {problem && (
-              <p aria-live="polite" className="text-[13px] text-destructive">
-                {problem === "inverted"
-                  ? "Needs a dark code."
-                  : "Too light to scan."}
-                <button
-                  type="button"
-                  onClick={() =>
-                    edit("color", {
-                      fgColor: darkenUntilScannable(
-                        design.fgColor,
-                        QR_BG_COLOR
-                      ),
-                    })
-                  }
-                  className="ml-2 cursor-pointer text-foreground underline underline-offset-4 transition-colors duration-150 hover:text-foreground/80"
-                >
-                  Darken
-                </button>
-              </p>
-            )}
           </div>
+        )}
 
-          {feature !== "hidden" && (
-            <div className="space-y-1.5">
-              <span className="flex items-center gap-1.5">
-                <span className="text-[13px] text-muted-foreground">Logo</span>
-                {feature === "locked" && (
-                  <FeatureMark feature="qr_custom_logo" />
-                )}
-              </span>
-              <LogoControl
-                design={design}
-                locked={feature === "locked"}
-                logos={logos}
-                onChange={(patch) => edit("logo", patch)}
-              />
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-            <div className="space-y-1.5">
-              <div className="text-[13px] text-muted-foreground">Dots</div>
-              <Segmented<DotStyle>
-                value={design.dotStyle}
-                onChange={(v) => edit("dot", { dotStyle: v })}
-                options={[
-                  {
-                    value: "square",
-                    icon: DotSquareIcon,
-                    ariaLabel: "Square dots",
-                    tooltip: "Square",
-                  },
-                  {
-                    value: "rounded",
-                    icon: DotRoundedIcon,
-                    ariaLabel: "Rounded dots",
-                    tooltip: "Rounded",
-                  },
-                  {
-                    value: "extra-rounded",
-                    icon: DotBlobIcon,
-                    ariaLabel: "Connected dots",
-                    tooltip: "Connected",
-                  },
-                ]}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <div className="text-[13px] text-muted-foreground">Markers</div>
-              <Segmented<MarkerBorderStyle>
-                value={design.markerBorderStyle}
-                onChange={(v) => edit("marker", { markerBorderStyle: v })}
-                options={[
-                  {
-                    value: "square",
-                    icon: MarkerSquareIcon,
-                    ariaLabel: "Square markers",
-                    tooltip: "Square",
-                  },
-                  {
-                    value: "rounded-square",
-                    icon: MarkerRoundedIcon,
-                    ariaLabel: "Rounded markers",
-                    tooltip: "Rounded",
-                  },
-                  {
-                    value: "circle",
-                    icon: MarkerCircleIcon,
-                    ariaLabel: "Circle markers",
-                    tooltip: "Circle",
-                  },
-                ]}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <div className="text-[13px] text-muted-foreground">Center</div>
-              <Segmented<MarkerCenterStyle>
-                value={design.markerCenterStyle}
-                onChange={(v) => edit("center", { markerCenterStyle: v })}
-                options={[
-                  {
-                    value: "square",
-                    icon: CenterSquareIcon,
-                    ariaLabel: "Square marker centers",
-                    tooltip: "Square",
-                  },
-                  {
-                    value: "circle",
-                    icon: CenterCircleIcon,
-                    ariaLabel: "Circle marker centers",
-                    tooltip: "Circle",
-                  },
-                ]}
-              />
-            </div>
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <div className="space-y-1.5">
+            <div className="text-[13px] text-muted-foreground">Dots</div>
+            <Segmented<DotStyle>
+              value={design.dotStyle}
+              onChange={(v) => edit("dot", { dotStyle: v })}
+              options={[
+                {
+                  value: "square",
+                  icon: DotSquareIcon,
+                  ariaLabel: "Square dots",
+                  tooltip: "Square",
+                },
+                {
+                  value: "rounded",
+                  icon: DotRoundedIcon,
+                  ariaLabel: "Rounded dots",
+                  tooltip: "Rounded",
+                },
+                {
+                  value: "extra-rounded",
+                  icon: DotBlobIcon,
+                  ariaLabel: "Connected dots",
+                  tooltip: "Connected",
+                },
+              ]}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-[13px] text-muted-foreground">Markers</div>
+            <Segmented<MarkerBorderStyle>
+              value={design.markerBorderStyle}
+              onChange={(v) => edit("marker", { markerBorderStyle: v })}
+              options={[
+                {
+                  value: "square",
+                  icon: MarkerSquareIcon,
+                  ariaLabel: "Square markers",
+                  tooltip: "Square",
+                },
+                {
+                  value: "rounded-square",
+                  icon: MarkerRoundedIcon,
+                  ariaLabel: "Rounded markers",
+                  tooltip: "Rounded",
+                },
+                {
+                  value: "circle",
+                  icon: MarkerCircleIcon,
+                  ariaLabel: "Circle markers",
+                  tooltip: "Circle",
+                },
+              ]}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-[13px] text-muted-foreground">Center</div>
+            <Segmented<MarkerCenterStyle>
+              value={design.markerCenterStyle}
+              onChange={(v) => edit("center", { markerCenterStyle: v })}
+              options={[
+                {
+                  value: "square",
+                  icon: CenterSquareIcon,
+                  ariaLabel: "Square marker centers",
+                  tooltip: "Square",
+                },
+                {
+                  value: "circle",
+                  icon: CenterCircleIcon,
+                  ariaLabel: "Circle marker centers",
+                  tooltip: "Circle",
+                },
+              ]}
+            />
           </div>
         </div>
       </div>
-    </TooltipProvider>
+    </div>
   )
 }
 
@@ -766,9 +759,9 @@ export function QrSummaryCard({
               <h3 className="font-medium text-[15px] text-foreground">
                 QR code
               </h3>
-              <InfoHint label="About QR codes">
-                Customize how this link&apos;s QR code looks when downloaded or
-                copied. Scans count in link analytics.
+              <InfoHint label="About QR code">
+                Saved style applies to downloaded PNG, SVG, and JPEG exports for
+                this link.
               </InfoHint>
             </div>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
@@ -1017,9 +1010,9 @@ export function QrModal({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-1.5">
               QR code
-              <InfoHint label="About QR codes">
-                Style how this link&apos;s QR code renders when downloaded or
-                copied. Scans count in this link&apos;s analytics.
+              <InfoHint label="About QR code">
+                Changes save automatically and apply whenever you download or
+                copy this link&apos;s QR code.
               </InfoHint>
             </DialogTitle>
             <DialogDescription>

@@ -51,15 +51,38 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const handleOpenAutoFocus: React.ComponentProps<
+    typeof DialogPrimitive.Content
+  >["onOpenAutoFocus"] = (e) => {
+    onOpenAutoFocus?.(e)
+    if (e.defaultPrevented) return
+    const root = e.currentTarget as HTMLElement | null
+    if (!root || root.querySelector("[autofocus]")) return
+    const candidates = root.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+    const first = candidates[0]
+    if (!first?.hasAttribute("data-info-hint")) return
+    const next = Array.from(candidates).find(
+      (el) =>
+        !el.hasAttribute("data-info-hint") &&
+        !el.closest('[data-slot="dialog-close"]')
+    )
+    e.preventDefault()
+    ;(next ?? root).focus()
+  }
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={handleOpenAutoFocus}
         className={cn(
           // Centred with -translate-y-1/2, so without a height bound tall
           // content grows off BOTH edges of the viewport and the footer

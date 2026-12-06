@@ -204,9 +204,8 @@ function GeoRulesModal({
             <div className="flex items-center gap-1.5">
               <DialogTitle>Geo targeting</DialogTitle>
               <InfoHint label="How geo targeting works">
-                Matches the visitor&apos;s country at redirect time. One rule
-                per country, up to 50; everyone else follows the main
-                destination.
+                Country lookup runs at the edge using visitor IP. Rules take
+                effect right after saving.
               </InfoHint>
               <FeatureMark feature="geo_targeting" />
             </div>
@@ -454,8 +453,8 @@ function VariantsModal({
             <div className="flex items-center gap-1.5">
               <DialogTitle>A/B testing</DialogTitle>
               <InfoHint label="How A/B testing works">
-                Split clicks by percentage weight across alternate URLs. The
-                main destination keeps any remaining percentage.
+                Click analytics break down by variant so you can compare
+                performance across destinations.
               </InfoHint>
               <FeatureMark feature="ab_variants" />
             </div>
