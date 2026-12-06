@@ -1019,13 +1019,10 @@ export function LinkComposer() {
   const optionUse = useCreateOptionTracker("composer")
 
   const openRef = React.useRef(false)
-  const suppressChipTooltipRef = React.useRef(false)
+  const suppressChipTooltipUntilRef = React.useRef(0)
   const closeSub = React.useCallback(() => {
-    suppressChipTooltipRef.current = true
+    suppressChipTooltipUntilRef.current = performance.now() + 250
     setSub(null)
-    requestAnimationFrame(() => {
-      suppressChipTooltipRef.current = false
-    })
   }, [])
 
   React.useEffect(() => {
@@ -1350,12 +1347,9 @@ export function LinkComposer() {
           while (nextCode === alias) nextCode = suggestRandomCode()
           autoAliasRef.current = { code: nextCode, retries: 0 }
           setAlias(nextCode)
-          setServerAliasError({
-            alias: nextCode,
-            domain,
-            message:
-              "That random code was taken; generated a fresh one. Try again.",
-          })
+          toast.info(
+            "That random code was just taken. Generated a fresh one; click Create link again."
+          )
           return
         }
         setServerAliasError({ alias, domain, message: err.message })
@@ -1846,9 +1840,14 @@ export function LinkComposer() {
                         onClick={c.onClick}
                         onFocus={(e) => {
                           if (
-                            suppressChipTooltipRef.current ||
-                            !e.currentTarget.matches(":focus-visible")
+                            performance.now() <
+                            suppressChipTooltipUntilRef.current
                           ) {
+                            suppressChipTooltipUntilRef.current = 0
+                            e.preventDefault()
+                            return
+                          }
+                          if (!e.currentTarget.matches(":focus-visible")) {
                             e.preventDefault()
                           }
                         }}

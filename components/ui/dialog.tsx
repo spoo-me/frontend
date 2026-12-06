@@ -62,13 +62,15 @@ function DialogContent({
     onOpenAutoFocus?.(e)
     if (e.defaultPrevented) return
     const root = e.currentTarget as HTMLElement | null
-    if (!root || root.querySelector("[autofocus]")) return
-    const candidates = root.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    )
+    if (!root) return
+    const candidates = Array.from(
+      root.querySelectorAll<HTMLElement>(
+        'button:not([disabled]):not([tabindex="-1"]), [href]:not([tabindex="-1"]), input:not([disabled]):not([type="hidden"]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.getClientRects().length > 0)
     const first = candidates[0]
     if (!first?.hasAttribute("data-info-hint")) return
-    const next = Array.from(candidates).find(
+    const next = candidates.find(
       (el) =>
         !el.hasAttribute("data-info-hint") &&
         !el.closest('[data-slot="dialog-close"]')

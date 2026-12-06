@@ -1011,8 +1011,9 @@ export function QrModal({
             <DialogTitle className="flex items-center gap-1.5">
               QR code
               <InfoHint label="About QR code">
-                Changes save automatically and apply whenever you download or
-                copy this link&apos;s QR code.
+                {link
+                  ? "Changes save automatically and apply whenever you download or copy this link's QR code."
+                  : "Customize how this QR code looks before downloading or copying it."}
               </InfoHint>
             </DialogTitle>
             <DialogDescription>
