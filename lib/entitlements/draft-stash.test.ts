@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   clearDraft,
+  hasStashedDraft,
   stashDraft,
   takeComposerDraft,
   takeLinkDraft,
@@ -44,5 +45,13 @@ describe("draft stash", () => {
     stashDraft({ kind: "composer", draft: composerDraft as ComposerDraft })
     clearDraft()
     expect(takeComposerDraft()).toBeNull()
+  })
+
+  it("peeks at a stashed draft without consuming it", () => {
+    expect(hasStashedDraft()).toBe(false)
+    stashDraft({ kind: "composer", draft: composerDraft as ComposerDraft })
+    expect(hasStashedDraft()).toBe(true)
+    expect(takeComposerDraft()).toEqual(composerDraft)
+    expect(hasStashedDraft()).toBe(false)
   })
 })

@@ -1,3 +1,5 @@
+import { isFeatureName, isLimitName } from "./keys"
+
 /**
  * The return flow after checkout, as pure decisions so the page stays a
  * thin poller. The version the user left with is stashed before the
@@ -73,4 +75,34 @@ export function safeReturnPath(raw: string | null): string {
     (u.pathname === "/dashboard" || u.pathname.startsWith("/dashboard/"))
     ? `${u.pathname}${u.search}${u.hash}`
     : "/dashboard"
+}
+
+/** True when checkout was triggered from a specific locked feature or limit gate. */
+export function isFeatureGateSource(from: string | null): boolean {
+  return isFeatureName(from) || isLimitName(from)
+}
+
+export type PostUpgradeRouteInput = {
+  returnTo: string | null
+  from: string | null
+  hasDraft: boolean
+  proOnboardedAt: string | null | undefined
+}
+
+/**
+ * Resolves where to send the browser once payment lands:
+ * - Already onboarded on Pro: return straight to the target dashboard page.
+ * - Stashed form draft, or a specific feature/limit gate targeting a subpage:
+ *   return straight there so the user's in-progress task is never interrupted.
+ * - General upgrade for a first-time Pro account: send to /upgrade/welcome
+ *   (carrying a specific return path when one was requested).
+ */
+export function resolvePostUpgradePath(input: PostUpgradeRouteInput): string {
+  const target = safeReturnPath(input.returnTo)
+  if (input.proOnboardedAt) return target
+  if (input.hasDraft) return target
+  if (isFeatureGateSource(input.from) && target !== "/dashboard") return target
+  return target !== "/dashboard"
+    ? `/upgrade/welcome?return=${encodeURIComponent(target)}`
+    : "/upgrade/welcome"
 }

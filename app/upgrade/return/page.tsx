@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { LoaderCircle } from "lucide-react"
+import { Crown, LoaderCircle } from "lucide-react"
 
 import { trackUpgradeCompleted } from "@/lib/analytics"
+import { hasStashedDraft } from "@/lib/entitlements/draft-stash"
 import {
   clearStashedVersion,
   PATIENCE_MS,
@@ -12,22 +14,26 @@ import {
   planIsPaid,
   POLL_INTERVAL_MS,
   readStashedVersion,
+  resolvePostUpgradePath,
   safeReturnPath,
 } from "@/lib/entitlements/return-flow"
+import { useAuth } from "@/components/auth/auth-context"
 import { useEntitlements } from "@/hooks/use-entitlements"
+import { DitherSurface } from "@/components/plan/dither-surface"
+import { Button } from "@/components/ui/button"
 
 /**
- * Where checkout sends the browser back. Polls the entitlements every two
+ * Where checkout sends the browser back. Polls entitlements every two
  * seconds until the server's version moves past the one the user left
- * with and the plan reads as paid, then lands on the page that sent them.
- * Past a minute it says so calmly and keeps polling; a webhook can be late,
- * never wrong.
+ * with and the plan reads as paid, then routes to /upgrade/welcome for
+ * general first-time upgrades or straight back to the page that sent them.
  */
-export default function UpgradeReturnPage() {
+function UpgradeReturnContent() {
   const router = useRouter()
   const params = useSearchParams()
   const returnTo = safeReturnPath(params.get("return"))
   const from = params.get("from")
+  const { user, loading: authLoading } = useAuth()
   const { entitlements, refresh } = useEntitlements()
   const baseline = React.useRef<number | null>(null)
   const started = React.useRef(Date.now())
@@ -39,7 +45,7 @@ export default function UpgradeReturnPage() {
   }, [])
 
   React.useEffect(() => {
-    if (done) return
+    if (done || authLoading) return
     const version = entitlements?.version
     const paid = planIsPaid(entitlements?.plan)
     // No stash (a fresh tab): the first answer we see is the baseline, and
@@ -60,9 +66,15 @@ export default function UpgradeReturnPage() {
         waited_ms: Date.now() - started.current,
         ...(from ? { from } : {}),
       })
-      router.replace(returnTo)
+      const destination = resolvePostUpgradePath({
+        returnTo,
+        from,
+        hasDraft: hasStashedDraft(),
+        proOnboardedAt: user?.pro_onboarded_at ?? null,
+      })
+      router.replace(destination)
     }
-  }, [entitlements, done, from, returnTo, router])
+  }, [entitlements, done, authLoading, from, returnTo, router, user])
 
   React.useEffect(() => {
     if (done) return
@@ -74,23 +86,60 @@ export default function UpgradeReturnPage() {
   }, [done, refresh])
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-      <LoaderCircle
-        className="size-5 animate-spin text-muted-foreground"
-        aria-hidden
-      />
-      <div className="space-y-1">
-        <p className="font-medium text-foreground text-sm">
-          {patient
-            ? "Still confirming your payment"
-            : "Confirming your payment"}
-        </p>
-        <p className="max-w-xs text-muted-foreground text-xs leading-relaxed">
-          {patient
-            ? "The payment provider is taking longer than usual to confirm. This page keeps checking; you can also come back later, Pro switches on the moment it lands."
-            : "This takes a few seconds. You will land back where you were, with Pro switched on."}
-        </p>
+    <div className="flex flex-1 flex-col items-center justify-center py-8">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+        <div className="relative h-24 overflow-hidden border-border/60 border-b bg-muted/25">
+          <DitherSurface variant="band" phaseOffset={0.4} />
+          <div className="relative z-10 flex h-full items-end justify-between px-6 pb-3.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-0.5 font-medium text-brand text-xs">
+              <Crown className="size-3" aria-hidden />
+              Pro
+            </span>
+            <LoaderCircle
+              className="size-4 animate-spin text-muted-foreground"
+              aria-hidden
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2 p-6">
+          <h1 className="font-medium text-foreground text-lg tracking-tight">
+            {patient
+              ? "Still confirming your payment"
+              : "Confirming your payment"}
+          </h1>
+          <p className="text-[13px] text-muted-foreground leading-relaxed">
+            {patient
+              ? "The payment provider is taking longer than usual to confirm. This page keeps checking, or you can head back to the dashboard and Pro will switch on the moment it lands."
+              : "This takes a few seconds. You will continue automatically once Pro is active."}
+          </p>
+
+          {patient && (
+            <div className="pt-3">
+              <Button variant="outline" asChild>
+                <Link href={returnTo}>Return to dashboard</Link>
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
+  )
+}
+
+export default function UpgradeReturnPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="flex flex-1 items-center justify-center">
+          <LoaderCircle
+            className="size-5 animate-spin text-muted-foreground"
+            aria-hidden
+          />
+        </div>
+      }
+    >
+      <UpgradeReturnContent />
+    </React.Suspense>
   )
 }
