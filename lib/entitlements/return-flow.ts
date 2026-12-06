@@ -7,6 +7,7 @@ import { isFeatureName, isLimitName } from "./keys"
  * version moves past it.
  */
 const STASH_KEY = "spoo:upgrade:version"
+const BYPASS_KEY = "spoo:upgrade:welcome-bypass"
 
 export const POLL_INTERVAL_MS = 2000
 export const PATIENCE_MS = 60_000
@@ -34,6 +35,35 @@ export function readStashedVersion(): number | null {
 export function clearStashedVersion(): void {
   try {
     window.sessionStorage.removeItem(STASH_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Mark that the current tab intentionally bypassed or finished post-upgrade
+ * onboarding (for example, returning straight to a locked feature or stashed
+ * draft, or leaving /upgrade/welcome) so ProTour stays quiet for this session.
+ */
+export function markPostUpgradeBypass(): void {
+  try {
+    window.sessionStorage.setItem(BYPASS_KEY, "1")
+  } catch {
+    // ignore
+  }
+}
+
+export function isPostUpgradeBypassed(): boolean {
+  try {
+    return window.sessionStorage.getItem(BYPASS_KEY) === "1"
+  } catch {
+    return false
+  }
+}
+
+export function clearPostUpgradeBypass(): void {
+  try {
+    window.sessionStorage.removeItem(BYPASS_KEY)
   } catch {
     // ignore
   }

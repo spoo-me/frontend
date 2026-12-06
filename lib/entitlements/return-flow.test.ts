@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
+  clearPostUpgradeBypass,
   isFeatureGateSource,
+  isPostUpgradeBypassed,
+  markPostUpgradeBypass,
   paymentLanded,
   planIsPaid,
   resolvePostUpgradePath,
@@ -159,5 +162,45 @@ describe("resolvePostUpgradePath", () => {
         proOnboardedAt: "2026-11-01T00:00:00Z",
       })
     ).toBe("/dashboard")
+  })
+})
+
+describe("post-upgrade bypass storage", () => {
+  beforeEach(() => {
+    const store = new Map<string, string>()
+    vi.stubGlobal("window", {
+      sessionStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+        removeItem: (k: string) => void store.delete(k),
+      },
+    })
+  })
+
+  it("defaults to false, records bypass, and clears cleanly", () => {
+    expect(isPostUpgradeBypassed()).toBe(false)
+    markPostUpgradeBypass()
+    expect(isPostUpgradeBypassed()).toBe(true)
+    clearPostUpgradeBypass()
+    expect(isPostUpgradeBypassed()).toBe(false)
+  })
+
+  it("fails closed when sessionStorage throws", () => {
+    vi.stubGlobal("window", {
+      sessionStorage: {
+        getItem: () => {
+          throw new Error("blocked")
+        },
+        setItem: () => {
+          throw new Error("blocked")
+        },
+        removeItem: () => {
+          throw new Error("blocked")
+        },
+      },
+    })
+    expect(() => markPostUpgradeBypass()).not.toThrow()
+    expect(isPostUpgradeBypassed()).toBe(false)
+    expect(() => clearPostUpgradeBypass()).not.toThrow()
   })
 })

@@ -7,10 +7,15 @@ import { toast } from "sonner"
 
 import { completeProOnboarding, SpooApiError } from "@/lib/api"
 import { trackProOnboarding } from "@/lib/analytics"
-import { safeReturnPath } from "@/lib/entitlements/return-flow"
+import {
+  markPostUpgradeBypass,
+  planIsPaid,
+  safeReturnPath,
+} from "@/lib/entitlements/return-flow"
 import { useAuth } from "@/components/auth/auth-context"
 import { useEntitlements } from "@/hooks/use-entitlements"
 import { ProWelcomeModal } from "@/components/plan/pro-welcome-modal"
+import { Button } from "@/components/ui/button"
 
 function ProWelcomeContent() {
   const router = useRouter()
@@ -19,18 +24,19 @@ function ProWelcomeContent() {
   const hasCustomReturn = returnTo !== "/dashboard"
 
   const { user, setUser } = useAuth()
-  const { entitlements, settled } = useEntitlements()
+  const { entitlements, settled, isError, refresh } = useEntitlements()
 
   const startedTracked = React.useRef(false)
   const stampedRef = React.useRef(false)
+  const [retrying, setRetrying] = React.useState(false)
 
-  const isPro = entitlements?.plan.name === "pro"
+  const isPro = planIsPaid(entitlements?.plan)
 
   React.useEffect(() => {
-    if (settled && !isPro) {
+    if (settled && !isError && !isPro) {
       router.replace("/upgrade")
     }
-  }, [settled, isPro, router])
+  }, [settled, isError, isPro, router])
 
   React.useEffect(() => {
     if (
@@ -46,13 +52,14 @@ function ProWelcomeContent() {
 
   const stampOnboarding = React.useCallback(
     async (reason: "completed" | "dismissed") => {
+      markPostUpgradeBypass()
       if (stampedRef.current) return
       if (!user || user.pro_onboarded_at !== null) return
       stampedRef.current = true
+      setUser({ ...user, pro_onboarded_at: new Date().toISOString() })
       trackProOnboarding(reason)
       try {
         await completeProOnboarding()
-        setUser({ ...user, pro_onboarded_at: new Date().toISOString() })
       } catch (err) {
         if (err instanceof SpooApiError && err.status === 403) return
         toast.error(
@@ -68,6 +75,47 @@ function ProWelcomeContent() {
   function finish(reason: "completed" | "dismissed") {
     void stampOnboarding(reason)
     router.push(returnTo)
+  }
+
+  async function handleRetry() {
+    if (retrying) return
+    setRetrying(true)
+    try {
+      await refresh()
+    } finally {
+      setRetrying(false)
+    }
+  }
+
+  if (isError && !isPro) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border/60 bg-card p-6 text-center shadow-card">
+          <div className="space-y-1.5">
+            <h1 className="font-medium text-base text-foreground tracking-tight">
+              Couldn&apos;t load your plan
+            </h1>
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
+              Check your connection and try again to continue setting up Pro.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={retrying}
+            onClick={() => void handleRetry()}
+          >
+            {retrying && (
+              <LoaderCircle
+                className="size-3.5 animate-spin"
+                data-icon="inline-start"
+              />
+            )}
+            Retry
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   if (!settled || !isPro) {

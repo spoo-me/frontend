@@ -23,10 +23,10 @@ export function proxy(req: NextRequest) {
   if (hasSession) return NextResponse.next()
 
   const login = new URL("/login", req.url)
-  login.searchParams.set("next", req.nextUrl.pathname)
+  login.searchParams.set("next", `${req.nextUrl.pathname}${req.nextUrl.search}`)
   return NextResponse.redirect(login)
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/onboarding/:path*"],
+  matcher: ["/", "/dashboard/:path*", "/onboarding/:path*", "/upgrade/:path*"],
 }

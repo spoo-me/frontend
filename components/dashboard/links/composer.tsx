@@ -180,18 +180,33 @@ function subDialogFromTab(tab?: string): SubDialogKind | null {
   }
 }
 
-let queuedPreset: ComposerPreset | null = null
+type QueuedComposerPreset = {
+  preset: ComposerPreset
+  targetPath: string
+  expiresAt: number
+}
+
+const QUEUED_PRESET_TTL_MS = 15_000
+let queuedPreset: QueuedComposerPreset | null = null
 
 export function openLinkComposer(opts?: ComposerPreset) {
   window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: opts }))
 }
 
 /**
- * Queue the composer to open on the next `/dashboard*` mount or route change
- * (used when navigating out of `/upgrade/*`, which has its own layout shell).
+ * Queue the composer to open on the next matching `/dashboard*` mount or route
+ * change (used when navigating out of `/upgrade/*`, which has its own layout
+ * shell). Scoped to `targetPath` and expires after 15 seconds if unused.
  */
-export function queueLinkComposer(opts?: ComposerPreset) {
-  queuedPreset = opts ?? {}
+export function queueLinkComposer(
+  opts?: ComposerPreset,
+  targetPath = "/dashboard/links"
+) {
+  queuedPreset = {
+    preset: opts ?? {},
+    targetPath,
+    expiresAt: Date.now() + QUEUED_PRESET_TTL_MS,
+  }
 }
 
 /** Suggesters: memorable words, no lookalike characters. */
@@ -1112,9 +1127,15 @@ export function LinkComposer() {
       return
     }
     if (queuedPreset) {
-      const next = queuedPreset
-      queuedPreset = null
-      openLinkComposer(next)
+      if (Date.now() > queuedPreset.expiresAt) {
+        queuedPreset = null
+        return
+      }
+      if (pathname === queuedPreset.targetPath) {
+        const next = queuedPreset.preset
+        queuedPreset = null
+        openLinkComposer(next)
+      }
     }
   }, [pathname])
 
