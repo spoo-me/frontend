@@ -29,7 +29,16 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 
 const FQDN_RE =
-  /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i
+  /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/i
+
+function normalizeFqdnInput(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .replace(/\.$/, "")
+}
 
 function DnsCopyCell({ value }: { value: string }) {
   return (
@@ -148,10 +157,10 @@ function DnsRecordsBox({
 }
 
 export function ProWelcomeDomainStep({
-  onDomainReady,
+  onDirtyChange,
 }: {
-  onDomainReady: (fqdn: string | null) => void
-}) {
+  onDirtyChange?: (dirty: boolean) => void
+} = {}) {
   const queryClient = useQueryClient()
   const domainLimit = useLimit("custom_domains_max")
   const domainsQuery = useQuery({
@@ -170,30 +179,46 @@ export function ProWelcomeDomainStep({
   const [verifyNotes, setVerifyNotes] = React.useState<Record<string, string>>(
     {}
   )
+  const [verifyingIds, setVerifyingIds] = React.useState<ReadonlySet<string>>(
+    () => new Set()
+  )
 
-  const trimmed = fqdn.trim().toLowerCase()
-  const valid = FQDN_RE.test(trimmed)
+  const normalized = normalizeFqdnInput(fqdn)
+  const valid = FQDN_RE.test(normalized)
 
   const atLimit =
-    domainLimit !== undefined &&
-    domainLimit.max !== -1 &&
+    !domainLimit.unlimited &&
+    domainLimit.max > 0 &&
     items.length >= domainLimit.max
 
   React.useEffect(() => {
-    const preferred =
-      focusedDomain?.fqdn ??
-      items.find((d) => d.status === "ACTIVE")?.fqdn ??
-      items[0]?.fqdn ??
-      null
-    onDomainReady(preferred)
-  }, [focusedDomain, items, onDomainReady])
+    onDirtyChange?.(fqdn.trim().length > 0)
+  }, [fqdn, onDirtyChange])
+
+  React.useEffect(() => {
+    return () => onDirtyChange?.(false)
+  }, [onDirtyChange])
 
   const create = useMutation({
-    mutationFn: () => createCustomDomain(trimmed),
+    mutationFn: (host: string) => createCustomDomain(host),
     onSuccess: (dom) => {
       trackDomainAdded()
-      queryClient.invalidateQueries({ queryKey: ["domains"] })
-      queryClient.invalidateQueries({ queryKey: ["entitlements"] })
+      queryClient.setQueryData<{ items: CustomDomain[]; total: number }>(
+        ["domains"],
+        (old) =>
+          old
+            ? {
+                items: old.items.some((d) => d.id === dom.id)
+                  ? old.items.map((d) => (d.id === dom.id ? dom : d))
+                  : [...old.items, dom],
+                total: old.items.some((d) => d.id === dom.id)
+                  ? old.total
+                  : old.total + 1,
+              }
+            : { items: [dom], total: 1 }
+      )
+      void queryClient.invalidateQueries({ queryKey: ["domains"] })
+      void queryClient.invalidateQueries({ queryKey: ["entitlements"] })
       setFqdn("")
       setError(null)
       setAddingAnother(false)
@@ -213,8 +238,22 @@ export function ProWelcomeDomainStep({
 
   const verify = useMutation({
     mutationFn: (id: string) => verifyCustomDomain(id),
+    onMutate: (id) => {
+      setVerifyingIds((prev) => {
+        const next = new Set(prev)
+        next.add(id)
+        return next
+      })
+    },
     onSuccess: (next, id) => {
-      const prev = items.find((d) => d.id === id) ?? focusedDomain
+      const cached = queryClient.getQueryData<{
+        items: CustomDomain[]
+        total: number
+      }>(["domains"])
+      const prev =
+        cached?.items.find((d) => d.id === id) ??
+        items.find((d) => d.id === id) ??
+        focusedDomain
       if (next.status === "ACTIVE" && prev?.status !== "ACTIVE") {
         trackDomainVerified(
           next.created_at
@@ -228,8 +267,18 @@ export function ProWelcomeDomainStep({
             : null
         )
       }
-      queryClient.invalidateQueries({ queryKey: ["domains"] })
-      if (focusedDomain?.id === id) setFocusedDomain(next)
+      queryClient.setQueryData<{ items: CustomDomain[]; total: number }>(
+        ["domains"],
+        (old) =>
+          old
+            ? {
+                ...old,
+                items: old.items.map((d) => (d.id === id ? next : d)),
+              }
+            : old
+      )
+      void queryClient.invalidateQueries({ queryKey: ["domains"] })
+      setFocusedDomain((cur) => (cur?.id === id ? next : cur))
       if (next.status === "ACTIVE") {
         setVerifyNotes((prevNotes) => {
           const copy = { ...prevNotes }
@@ -251,13 +300,25 @@ export function ProWelcomeDomainStep({
         err instanceof SpooApiError ? err.message : "Couldn't check DNS."
       )
     },
+    onSettled: (_data, _err, id) => {
+      setVerifyingIds((prev) => {
+        if (!prev.has(id)) return prev
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
+    },
   })
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!valid || create.isPending) return
+    if (!normalized || create.isPending) return
+    if (!valid) {
+      setError("Enter a valid domain like go.yourdomain.com.")
+      return
+    }
     setError(null)
-    create.mutate()
+    create.mutate(normalized)
   }
 
   if (domainsQuery.isPending) {
@@ -269,18 +330,62 @@ export function ProWelcomeDomainStep({
     )
   }
 
+  if (domainsQuery.isError) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-col items-start gap-3 rounded-xl border border-border/60 bg-muted/25 p-4"
+      >
+        <p className="text-[13px] text-muted-foreground leading-relaxed">
+          Couldn&apos;t load your custom domains. Check your connection and try
+          again.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={domainsQuery.isFetching}
+          onClick={() => void domainsQuery.refetch()}
+        >
+          {domainsQuery.isFetching && (
+            <LoaderCircle
+              className="size-3.5 animate-spin"
+              data-icon="inline-start"
+            />
+          )}
+          Retry
+        </Button>
+      </div>
+    )
+  }
+
   // Newly added domain view (with immediate DNS records & verify button).
   if (focusedDomain && items.length <= 1 && !addingAnother) {
     const liveDomain =
       items.find((d) => d.id === focusedDomain.id) ?? focusedDomain
     return (
-      <div className="rounded-xl border border-border/60 bg-muted/15 p-4 sm:p-5">
-        <DnsRecordsBox
-          domain={liveDomain}
-          verifying={verify.isPending && verify.variables === liveDomain.id}
-          verifyNote={verifyNotes[liveDomain.id] ?? null}
-          onVerify={() => verify.mutate(liveDomain.id)}
-        />
+      <div className="space-y-4">
+        <div className="rounded-xl border border-border/60 bg-muted/15 p-4 sm:p-5">
+          <DnsRecordsBox
+            domain={liveDomain}
+            verifying={verifyingIds.has(liveDomain.id)}
+            verifyNote={
+              verifyNotes[liveDomain.id] ??
+              liveDomain.last_verification_error ??
+              null
+            }
+            onVerify={() => verify.mutate(liveDomain.id)}
+          />
+        </div>
+        {liveDomain.status === "ACTIVE" && !atLimit && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setAddingAnother(true)}
+          >
+            <Plus data-icon="inline-start" />
+            Add another domain
+          </Button>
+        )}
       </div>
     )
   }
@@ -343,10 +448,12 @@ export function ProWelcomeDomainStep({
                   <div className="mt-4 border-border/60 border-t pt-4">
                     <DnsRecordsBox
                       domain={dom}
-                      verifying={
-                        verify.isPending && verify.variables === dom.id
+                      verifying={verifyingIds.has(dom.id)}
+                      verifyNote={
+                        verifyNotes[dom.id] ??
+                        dom.last_verification_error ??
+                        null
                       }
-                      verifyNote={verifyNotes[dom.id] ?? null}
                       onVerify={() => verify.mutate(dom.id)}
                     />
                   </div>
@@ -380,7 +487,7 @@ export function ProWelcomeDomainStep({
             />
             <Button
               type="submit"
-              disabled={!valid || create.isPending}
+              disabled={!normalized || create.isPending}
               className="shrink-0"
             >
               {create.isPending && (

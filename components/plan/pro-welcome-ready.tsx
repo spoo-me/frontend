@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -13,6 +14,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import type { FeatureName } from "@/lib/api"
+import { useEntitlements, useLimit } from "@/hooks/use-entitlements"
 import {
   openLinkComposer,
   queueLinkComposer,
@@ -26,61 +29,9 @@ type Capability = {
   href: string
   cta: string
   icon: LucideIcon
+  features: readonly FeatureName[]
   composerTab?: "metadata" | "targeting"
 }
-
-const CAPABILITIES: readonly Capability[] = [
-  {
-    id: "domains",
-    title: "Custom domains",
-    description: "Connect up to five branded domains.",
-    href: "/dashboard/domains",
-    cta: "Manage",
-    icon: Globe,
-  },
-  {
-    id: "previews",
-    title: "Custom social previews",
-    description: "Control the title, description and share image per link.",
-    href: "/dashboard/links",
-    cta: "Create",
-    icon: ImageIcon,
-    composerTab: "metadata",
-  },
-  {
-    id: "routing",
-    title: "Geo, A/B and schedules",
-    description: "Route by country, split variants, or schedule a launch.",
-    href: "/dashboard/links",
-    cta: "Create",
-    icon: Route,
-    composerTab: "targeting",
-  },
-  {
-    id: "live",
-    title: "Live click stream",
-    description: "Watch clicks arrive across every link in real time.",
-    href: "/dashboard/live",
-    cta: "Open",
-    icon: Activity,
-  },
-  {
-    id: "analytics",
-    title: "Two-year analytics",
-    description: "Keep two years of click history with full viral tracking.",
-    href: "/dashboard/analytics",
-    cta: "View",
-    icon: ChartLine,
-  },
-  {
-    id: "qr",
-    title: "Branded QR codes",
-    description: "Put your logo in the center of every QR code.",
-    href: "/dashboard/settings",
-    cta: "Set logo",
-    icon: QrCode,
-  },
-]
 
 export function ProWelcomeReadyStep({
   onLaunch,
@@ -90,9 +41,80 @@ export function ProWelcomeReadyStep({
   hasVerifiedDomain?: boolean
 }) {
   const pathname = usePathname()
+  const { entitlements } = useEntitlements()
+  const domainLimit = useLimit("custom_domains_max")
+  const domainMax = domainLimit.max > 0 ? domainLimit.max : 5
+
+  const capabilities = React.useMemo<readonly Capability[]>(() => {
+    const all: readonly Capability[] = [
+      {
+        id: "domains",
+        title: "Custom domains",
+        description: domainLimit.unlimited
+          ? "Connect unlimited branded domains."
+          : `Connect up to ${domainMax} branded domains.`,
+        href: "/dashboard/domains",
+        cta: "Manage",
+        icon: Globe,
+        features: ["custom_domains"],
+      },
+      {
+        id: "previews",
+        title: "Custom social previews",
+        description: "Control the title, description and share image per link.",
+        href: "/dashboard/links",
+        cta: "Create",
+        icon: ImageIcon,
+        features: ["custom_meta_tags"],
+        composerTab: "metadata",
+      },
+      {
+        id: "routing",
+        title: "Geo, A/B and schedules",
+        description: "Route by country, split variants, or schedule a launch.",
+        href: "/dashboard/links",
+        cta: "Create",
+        icon: Route,
+        features: ["geo_targeting", "ab_variants", "link_scheduling"],
+        composerTab: "targeting",
+      },
+      {
+        id: "live",
+        title: "Live click stream",
+        description: "Watch clicks arrive across every link in real time.",
+        href: "/dashboard/live",
+        cta: "Open",
+        icon: Activity,
+        features: ["live_click_stream"],
+      },
+      {
+        id: "analytics",
+        title: "Two-year analytics",
+        description:
+          "Keep two years of click history with full viral tracking.",
+        href: "/dashboard/analytics",
+        cta: "View",
+        icon: ChartLine,
+        features: ["analytics_extra_views", "viral_full_tracking"],
+      },
+      {
+        id: "qr",
+        title: "Branded QR codes",
+        description: "Put your logo in the center of every QR code.",
+        href: "/dashboard/settings",
+        cta: "Set logo",
+        icon: QrCode,
+        features: ["qr_custom_logo"],
+      },
+    ]
+    return all.filter((item) =>
+      item.features.some((key) => entitlements?.features[key] !== "hidden")
+    )
+  }, [domainLimit.unlimited, domainMax, entitlements?.features])
+
   return (
     <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-muted/25">
-      {CAPABILITIES.map((item) => {
+      {capabilities.map((item) => {
         const Icon = item.icon
         const done = item.id === "domains" && hasVerifiedDomain
         const ctaLabel =
@@ -137,13 +159,22 @@ export function ProWelcomeReadyStep({
 
             <Link
               href={item.href}
-              onClick={() => {
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.button !== 0
+                ) {
+                  return
+                }
                 onLaunch()
                 if (item.composerTab) {
                   if (pathname === item.href) {
                     openLinkComposer({ tab: item.composerTab })
                   } else {
-                    queueLinkComposer({ tab: item.composerTab })
+                    queueLinkComposer({ tab: item.composerTab }, item.href)
                   }
                 }
               }}

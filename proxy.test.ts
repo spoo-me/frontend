@@ -44,4 +44,19 @@ describe("proxy", () => {
     const res = proxy(request("/dashboard", "access_token=x"))
     expect(passesThrough(res)).toBe(true)
   })
+
+  it("bounces a signed-out visitor off /upgrade routes, preserving next and query", () => {
+    const res = proxy(
+      request("/upgrade/return?return=%2Fdashboard%2Flinks&from=plan")
+    )
+    expect(res.status).toBe(307)
+    expect(res.headers.get("location")).toBe(
+      "https://spoo.me/login?next=%2Fupgrade%2Freturn%3Freturn%3D%252Fdashboard%252Flinks%26from%3Dplan"
+    )
+  })
+
+  it("lets a signed-in visitor into /upgrade routes", () => {
+    const res = proxy(request("/upgrade/welcome", "access_token=x"))
+    expect(passesThrough(res)).toBe(true)
+  })
 })

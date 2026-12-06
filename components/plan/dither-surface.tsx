@@ -64,12 +64,9 @@ export function DitherSurface({
   intensityScale?: number
 }) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
+  const timeRef = React.useRef(0)
+  const mountedAtRef = React.useRef<number | null>(null)
   const { resolvedTheme } = useTheme()
-  const [mounted, setMounted] = React.useState(false)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
 
   React.useEffect(() => {
     const canvas = canvasRef.current
@@ -77,7 +74,7 @@ export function DitherSurface({
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    const isLight = mounted && resolvedTheme === "light"
+    const isLight = resolvedTheme === "light"
     const stagePal = isLight ? LIGHT_STAGE : DARK_STAGE
     const bandPal = isLight ? LIGHT_BAND : DARK_BAND
 
@@ -88,21 +85,31 @@ export function DitherSurface({
     let imageData: ImageData | null = null
     let rafId = 0
     let lastTick = 0
-    let time = 0
-    const mountedAt = performance.now()
+    if (mountedAtRef.current === null) {
+      mountedAtRef.current = performance.now()
+    }
+
+    function currentPulse(now: number): number {
+      if (reduced) return 1
+      const start = mountedAtRef.current ?? now
+      const elapsed = Math.min(
+        1,
+        Math.max(0, (now - start) / PULSE_DURATION_MS)
+      )
+      return 1 - Math.pow(1 - elapsed, 3)
+    }
 
     function resize() {
       if (!canvas || !ctx) return
-      const rect = canvas.getBoundingClientRect()
-      const nextCols = Math.max(1, Math.floor(rect.width / CELL_PX))
-      const nextRows = Math.max(1, Math.floor(rect.height / CELL_PX))
+      const nextCols = Math.max(1, Math.floor(canvas.clientWidth / CELL_PX))
+      const nextRows = Math.max(1, Math.floor(canvas.clientHeight / CELL_PX))
       if (nextCols === cols && nextRows === rows && imageData) return
       cols = nextCols
       rows = nextRows
       canvas.width = cols
       canvas.height = rows
       imageData = ctx.createImageData(cols, rows)
-      draw(time, reduced ? 1 : 0)
+      draw(timeRef.current, currentPulse(performance.now()))
     }
 
     function draw(t: number, pulse: number) {
@@ -190,10 +197,8 @@ export function DitherSurface({
       if (document.hidden) return
       if (now - lastTick < FRAME_INTERVAL_MS) return
       lastTick = now
-      time += 0.022
-      const elapsed = Math.min(1, (now - mountedAt) / PULSE_DURATION_MS)
-      const easedPulse = 1 - Math.pow(1 - elapsed, 3)
-      draw(time, easedPulse)
+      timeRef.current += 0.022
+      draw(timeRef.current, currentPulse(now))
     }
 
     function onMotionChange(e: MediaQueryListEvent) {
@@ -222,7 +227,7 @@ export function DitherSurface({
       observer.disconnect()
       motionQuery.removeEventListener("change", onMotionChange)
     }
-  }, [mounted, resolvedTheme, variant, phaseOffset, intensityScale])
+  }, [resolvedTheme, variant, phaseOffset, intensityScale])
 
   return (
     <canvas

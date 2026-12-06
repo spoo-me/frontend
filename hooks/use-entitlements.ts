@@ -98,6 +98,8 @@ export function useEntitlements(): {
   /** True once a REAL server answer (or failure) exists; placeholder data
       does not count. Guards that redirect should wait for this. */
   settled: boolean
+  isError: boolean
+  isPlaceholderData: boolean
   /** Refetch now; resolves when the fresh answer is in the cache. */
   refresh: () => Promise<Entitlements | null>
 } {
@@ -135,13 +137,20 @@ export function useEntitlements(): {
   const status = q.data?.plan.status ?? null
   const name = q.data?.plan.name ?? null
   React.useEffect(() => {
-    if (!q.isFetched || name === null || userId === null) return
+    if (
+      !q.isFetched ||
+      q.isPlaceholderData ||
+      name === null ||
+      userId === null
+    ) {
+      return
+    }
     if (lastTracked === undefined || lastTracked.userId !== userId)
       trackPlanResolved(name)
     else if (lastTracked.name !== name || lastTracked.status !== status)
       trackPlanChanged(lastTracked, { name, status })
     lastTracked = { userId, name, status }
-  }, [q.isFetched, name, status, userId])
+  }, [q.isFetched, q.isPlaceholderData, name, status, userId])
 
   const refetch = q.refetch
   const refresh = React.useCallback(async () => {
@@ -151,7 +160,10 @@ export function useEntitlements(): {
 
   return {
     entitlements: userId ? (q.data ?? null) : null,
-    settled: userId !== null && (q.isFetched || q.isError),
+    settled:
+      userId !== null && !q.isPlaceholderData && (q.isFetched || q.isError),
+    isError: userId !== null && q.isError,
+    isPlaceholderData: userId !== null && q.isPlaceholderData,
     refresh,
   }
 }

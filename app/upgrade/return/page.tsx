@@ -8,7 +8,9 @@ import { Crown, LoaderCircle } from "lucide-react"
 import { trackUpgradeCompleted } from "@/lib/analytics"
 import { hasStashedDraft } from "@/lib/entitlements/draft-stash"
 import {
+  clearPostUpgradeBypass,
   clearStashedVersion,
+  markPostUpgradeBypass,
   PATIENCE_MS,
   paymentLanded,
   planIsPaid,
@@ -34,7 +36,8 @@ function UpgradeReturnContent() {
   const returnTo = safeReturnPath(params.get("return"))
   const from = params.get("from")
   const { user, loading: authLoading } = useAuth()
-  const { entitlements, refresh } = useEntitlements()
+  const { entitlements, settled, isPlaceholderData, refresh } =
+    useEntitlements()
   const baseline = React.useRef<number | null>(null)
   const started = React.useRef(Date.now())
   const [patient, setPatient] = React.useState(false)
@@ -45,7 +48,7 @@ function UpgradeReturnContent() {
   }, [])
 
   React.useEffect(() => {
-    if (done || authLoading) return
+    if (done || authLoading || !user || isPlaceholderData || !settled) return
     const version = entitlements?.version
     const paid = planIsPaid(entitlements?.plan)
     // No stash (a fresh tab): the first answer we see is the baseline, and
@@ -72,18 +75,33 @@ function UpgradeReturnContent() {
         hasDraft: hasStashedDraft(),
         proOnboardedAt: user?.pro_onboarded_at ?? null,
       })
+      if (destination.startsWith("/upgrade/welcome")) {
+        clearPostUpgradeBypass()
+      } else {
+        markPostUpgradeBypass()
+      }
       router.replace(destination)
     }
-  }, [entitlements, done, authLoading, from, returnTo, router, user])
+  }, [
+    entitlements,
+    settled,
+    isPlaceholderData,
+    done,
+    authLoading,
+    from,
+    returnTo,
+    router,
+    user,
+  ])
 
   React.useEffect(() => {
-    if (done) return
+    if (done || authLoading || !user) return
     const poll = window.setInterval(() => {
       void refresh()
       if (Date.now() - started.current > PATIENCE_MS) setPatient(true)
     }, POLL_INTERVAL_MS)
     return () => window.clearInterval(poll)
-  }, [done, refresh])
+  }, [done, authLoading, user, refresh])
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center py-8">

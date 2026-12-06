@@ -89,7 +89,7 @@ export function sampleAuroraStage(
   const r = Math.hypot(dx, dy)
   const angle = Math.atan2(dy, dx)
 
-  // Bottom vignette so the stage melts seamlessly into the #09090b modal body.
+  // Bottom vignette so the stage melts seamlessly into the modal card surface.
   const bottomFade =
     ny < 0.68 ? 1 : ny >= 1 ? 0 : clamp01(1 - (ny - 0.68) / 0.32)
   const sideFade = 0.35 + 0.65 * Math.sin(clamp01(nx) * Math.PI)

@@ -43,7 +43,7 @@ declare global {
 let initialized = false
 let onPaddleEvent: ((event: { name: string }) => void) | null = null
 
-export default function UpgradeCheckoutPage() {
+function UpgradeCheckoutContent() {
   const router = useRouter()
   const params = useSearchParams()
   const { user, loading: authLoading } = useAuth()
@@ -137,5 +137,22 @@ export default function UpgradeCheckoutPage() {
         Back to plans
       </Link>
     </div>
+  )
+}
+
+export default function UpgradeCheckoutPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="flex flex-1 items-center justify-center">
+          <LoaderCircle
+            className="size-5 animate-spin text-muted-foreground"
+            aria-hidden
+          />
+        </div>
+      }
+    >
+      <UpgradeCheckoutContent />
+    </React.Suspense>
   )
 }

@@ -30,7 +30,7 @@ import { PortalButton } from "@/components/plan/plan-banner"
  * state in the headers and one checkout button that asks the server for a
  * checkout link and follows it.
  */
-export default function UpgradePage() {
+function UpgradePageContent() {
   const params = useSearchParams()
   const rawFrom = params.get("from")
   const from =
@@ -167,5 +167,22 @@ export default function UpgradePage() {
         14-day refund on every payment.
       </p>
     </div>
+  )
+}
+
+export default function UpgradePage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="flex flex-1 items-center justify-center">
+          <LoaderCircle
+            className="size-5 animate-spin text-muted-foreground"
+            aria-hidden
+          />
+        </div>
+      }
+    >
+      <UpgradePageContent />
+    </React.Suspense>
   )
 }
