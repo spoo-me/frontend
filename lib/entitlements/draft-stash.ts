@@ -41,6 +41,10 @@ function read(): StashedDraft | null {
   }
 }
 
+export function hasStashedDraft(): boolean {
+  return read() !== null
+}
+
 export function takeComposerDraft(): ComposerDraft | null {
   const d = read()
   if (d?.kind !== "composer") return null

@@ -180,8 +180,18 @@ function subDialogFromTab(tab?: string): SubDialogKind | null {
   }
 }
 
+let queuedPreset: ComposerPreset | null = null
+
 export function openLinkComposer(opts?: ComposerPreset) {
   window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: opts }))
+}
+
+/**
+ * Queue the composer to open on the next `/dashboard*` mount or route change
+ * (used when navigating out of `/upgrade/*`, which has its own layout shell).
+ */
+export function queueLinkComposer(opts?: ComposerPreset) {
+  queuedPreset = opts ?? {}
 }
 
 /** Suggesters: memorable words, no lookalike characters. */
@@ -1092,11 +1102,20 @@ export function LinkComposer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, queryClient])
 
-  // Back from checkout: the draft parked by the upsell reopens the composer.
+  // Back from checkout or /upgrade/welcome: reopen parked drafts or queued composer launches.
   React.useEffect(() => {
     if (!pathname.startsWith("/dashboard")) return
     const parked = takeComposerDraft()
-    if (parked) openLinkComposer({ draft: parked })
+    if (parked) {
+      queuedPreset = null
+      openLinkComposer({ draft: parked })
+      return
+    }
+    if (queuedPreset) {
+      const next = queuedPreset
+      queuedPreset = null
+      openLinkComposer(next)
+    }
   }, [pathname])
 
   const domains = useQuery({

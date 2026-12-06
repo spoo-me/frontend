@@ -23,6 +23,9 @@ const SEGMENT_TITLES: Record<string, string> = Object.fromEntries(
   )
 )
 SEGMENT_TITLES.settings = "Settings"
+SEGMENT_TITLES.welcome = "Pro setup"
+SEGMENT_TITLES.return = "Confirming payment"
+SEGMENT_TITLES.checkout = "Checkout"
 
 function Breadcrumb() {
   const pathname = usePathname()

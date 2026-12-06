@@ -79,6 +79,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             sheet's bottom even when their content is short. */}
           <main className="flex flex-1 flex-col px-4 py-6 sm:px-6">
             <PlanBanner />
+            <ProTour />
             {children}
           </main>
           {/* Scrolling content dissolves into the sheet's bottom edge. Light
@@ -88,7 +89,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
         <DashboardCommandMenu />
         <LinkComposer />
-        <ProTour />
         <SearchParamsKeeper />
         <SetupChecklist />
         <ShortcutsHelp />
